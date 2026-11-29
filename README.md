@@ -29,3 +29,9 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - Úkol „kdokoli ze směny“ vidí jen ti, kdo mají ten den směnu. Úkol pro skupinu vidí jen její členové a objeví se jen ve dny, kdy skupina pracuje.
 - Kdo dnes nemá směnu, vidí upozornění a datum další směny.
 - Demo data se kvůli tomu jednou obnovila (poznámky k demu zůstaly).
+
+## Testovací notifikace
+- Zvonek 🔔 nahoře vedle názvu: ukázková oznámení (začátek směny, chybějící úkoly, teplota mimo limit, nový dokument, denní souhrn) poskládaná z dat dema.
+- Bez serveru – aplikace je pošle sama sobě přes service worker; volitelně se zpožděním 10 s, aby šlo zamknout telefon.
+- Klepnutí na notifikaci otevře příslušnou obrazovku (Průvodce, Přehled, Školení).
+- iPhone: jen v aplikaci přidané na plochu (iOS 16.4+).

@@ -272,6 +272,15 @@ td.warn-text{color:#6b3a00}
 .wz-sumlist{text-align:left;margin:18px 0 0;border-top:1px solid var(--line)}
 .wz-donelist summary{cursor:pointer;font-weight:700}
 body.walk .tabs{display:none}
+.bell-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:3px 8px;font-size:15px;cursor:pointer;line-height:1.3}
+.ntf{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fafbf9}
+.ntf .ic{width:38px;height:38px;border-radius:9px;flex:none;background:url(icons/icon-192.png) center/cover}
+.ntf .grow{flex:1;min-width:0}
+.ntf .t{font-weight:700;font-size:14px}
+.ntf .b{font-size:13px;color:#3b423e}
+.ntf .w{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.nstate{border-radius:10px;padding:9px 12px;font-size:14px;margin:10px 0 14px}
+.nstate.ok{background:var(--accent-weak);color:#14532f}.nstate.warn{background:var(--warn-weak);color:#6b3a00}.nstate.bad{background:var(--bad-weak);color:var(--bad)}
 /* Skupiny a směny */
 .grp{padding:12px 0;border-top:1px solid var(--line)}
 .grp-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
@@ -337,7 +346,7 @@ body.wzrun .fab-l{display:none}
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand">HACCP deník <span class="badge">DEMO</span> <button class="install-btn hidden" id="installBtn" data-act="install">⬇ Nainstalovat</button></div>
+    <div class="brand">HACCP deník <span class="badge">DEMO</span> <button class="install-btn hidden" id="installBtn" data-act="install">⬇ Nainstalovat</button><button class="bell-btn" data-act="notif-open" title="Vyzkoušet notifikace" aria-label="Vyzkoušet notifikace">🔔</button></div>
     <div class="seg-switch" id="roleSwitch">
       <button data-act="role" data-role="staff">Zaměstnanec</button>
       <button data-act="role" data-role="walk" title="Úkoly krok za krokem – hlavně pro mobil">Průvodce</button>
@@ -1445,6 +1454,83 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.target.classList.contains('temp-in')||e.target.classList.contains('note-in'))){e.preventDefault();e.target.closest('.row,.wz-card').querySelector('[data-act="save-temp"],[data-act="save-check"]').click()}
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+/* ================= Testovací notifikace (bez serveru) ================= */
+function notifState(){
+  if(isIOS&&!isStandalone()) return 'ios';
+  if(!('Notification' in window)||!('serviceWorker' in navigator)) return 'none';
+  return Notification.permission; // default | granted | denied
+}
+/** Ukázkové notifikace poskládané z aktuálních dat dema */
+function notifSamples(){
+  const me=db.employees.find(e=>e.id===ui.me)?ui.me:(db.employees[0]||{}).id, d=ui.date, rm=recMap();
+  const mine=occurrences(d).filter(o=>visibleTo(o,me)), pend=mine.filter(o=>!rm[o.key]);
+  const nm=o=>(o.dev?o.dev.name:o.task.name)+(o.slot?' ('+o.slot.toLowerCase()+')':'');
+  const yd=addDays(d,-1), yo=occurrences(yd), ydone=yo.filter(o=>rm[o.key]), ydev=ydone.filter(o=>rm[o.key].ok===false||rm[o.key].partial), ymiss=yo.filter(o=>!rm[o.key]);
+  const fr=db.devices.find(isTempDev), tr=db.trainings[db.trainings.length-1], open=db.issues.filter(i=>!i.solution).length;
+  return [
+    {id:'shift',who:'zaměstnanec',open:'walk',title:'☀ Začíná směna – '+db.business.name,
+      body:pend.length?`Dnes máš ${pend.length} ${pend.length===1?'úkol':pend.length<5?'úkoly':'úkolů'}. Začni třeba: ${nm(pend[0])}.`:'Dnes nemáš žádné úkoly. Hezkou směnu!'},
+    {id:'left',who:'zaměstnanec',open:'walk',title:'⏰ Za hodinu končí směna',
+      body:pend.length?`Ještě ${pend.length===1?'chybí 1 úkol':pend.length<5?'chybí '+pend.length+' úkoly':'chybí '+pend.length+' úkolů'}: ${pend.slice(0,3).map(nm).join(', ')}${pend.length>3?' a další':''}. Klepni a projdi je.`:'Všechno máš hotové. Díky!'},
+    {id:'temp',who:'majitel',open:'dash',title:`⚠ ${fr?fr.name:'Lednice'}: 8,4 °C`,
+      body:`Limit je ${fr?limitLabel(fr):'0 až 5 °C'}. Zapsal(a) ${empName(me)} v ${nowTime()} – zavolaný servis, suroviny přeskladané.`},
+    {id:'train',who:'zaměstnanec',open:'training',title:'📄 Nový dokument ke školení',
+      body:tr?`„${tr.title}“ – přečti si ho a v aplikaci potvrď, že mu rozumíš.`:'Majitel nahrál nový dokument – přečti si ho a potvrď.'},
+    {id:'sum',who:'majitel',open:'dash',title:`📊 Včera splněno ${ydone.length} z ${yo.length}`,
+      body:[ymiss.length?'Nesplněno: '+ymiss.slice(0,2).map(o=>o.task.name+(o.slot?' ('+o.slot.toLowerCase()+')':'')).join(', ')+(ymiss.length>2?' a další':'')+'.':'Nic nechybí.',
+        ydev.length?`Odchylky: ${ydev.length}.`:'', open?`Otevřené závady: ${open}.`:''].filter(Boolean).join(' ')}
+  ];
+}
+function notifStateHtml(){
+  const st=notifState();
+  return ({granted:['ok','✓ Oznámení jsou povolená.'],
+    default:['warn','Po prvním klepnutí na „Poslat“ se prohlížeč zeptá, jestli může zobrazovat oznámení – dej Povolit.'],
+    denied:['bad','Oznámení jsou v tomhle prohlížeči zakázaná. Povol je v nastavení webu (ikona zámku vedle adresy → Oznámení), pak to zkus znovu.'],
+    ios:['warn','Na iPhonu a iPadu fungují oznámení jen v aplikaci přidané na plochu (iOS 16.4 a novější). Přidej si ji přes Sdílet → Přidat na plochu a otevři ji odtamtud.'],
+    none:['bad','Tenhle prohlížeč oznámení z webových aplikací neumí.']}[st]);
+}
+function notifForm(){
+  const [cls,txt]=notifStateHtml(), mob=matchMedia('(pointer:coarse)').matches;
+  return `<h2>🔔 Vyzkoušet notifikace</h2>
+  <p class="hint" style="margin:0">Takhle by chodila upozornění v ostré verzi. V demu nejsou ze serveru – aplikace je pošle sama sobě, aby šlo vidět, jak vypadají na telefonu. Klepnutím na notifikaci se otevře příslušná obrazovka.</p>
+  <div class="nstate ${cls}" id="nState">${txt}</div>
+  <label class="inline-check" style="margin-bottom:12px"><input type="checkbox" id="ntfDelay" ${mob?'checked':''}> poslat za 10 sekund (stihneš zamknout telefon nebo přepnout jinam)</label>
+  ${notifSamples().map((n,i)=>`<div class="ntf"><div class="ic"></div><div class="grow"><div class="w">pro: ${n.who}</div><div class="t">${esc(n.title)}</div><div class="b">${esc(n.body)}</div></div>
+    <button class="btn sm primary" data-act="notif-send" data-i="${i}">Poslat</button></div>`).join('')}
+  <p class="hint">Na počítači se oznámení ukáže v rohu obrazovky – pokud nemáš zapnutý režim Nerušit. V ostré verzi by je posílal server podle rozpisu směn, i když je aplikace zavřená.</p>
+  <div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`;
+}
+const swReady=()=>'serviceWorker' in navigator?Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),3000))]):Promise.resolve(null);
+A['notif-open']=()=>openModal(notifForm(),true);
+A['notif-send']=async el=>{
+  const st=notifState();
+  if(st==='ios'){toast('Nejdřív přidej aplikaci na plochu');return}
+  if(st==='none'){toast('Tenhle prohlížeč oznámení neumí');return}
+  if(Notification.permission==='default'){
+    const p=await Notification.requestPermission();
+    const box=$('#nState'); if(box){const [c,t]=notifStateHtml();box.className='nstate '+c;box.textContent=t}
+    if(p!=='granted'){toast('Oznámení nejsou povolená');return}
+  }
+  if(Notification.permission!=='granted'){toast('Oznámení jsou zakázaná – povol je v nastavení prohlížeče');return}
+  const n=notifSamples()[Number(el.dataset.i)], dl=$('#ntfDelay'), delay=dl&&dl.checked?10000:0;
+  const options={body:n.body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'haccp-'+n.id,renotify:true,vibrate:[200,100,200],data:{open:n.open}};
+  const reg=await swReady();
+  try{
+    if(reg&&reg.active) reg.active.postMessage({type:'notify',delay,title:n.title,options});
+    else setTimeout(()=>{const x=new Notification(n.title,options);x.onclick=()=>{window.focus();openTarget(n.open);x.close()}},delay);
+    toast(delay?'Notifikace přijde za 10 s – zamkni telefon nebo přepni jinam':'Odesláno');
+  }catch(e){toast('Notifikaci se nepodařilo zobrazit')}
+};
+/** Otevře obrazovku, na kterou míří notifikace */
+function openTarget(o){
+  if(!o) return;
+  if(o==='walk'){ui.role='walk';ui.wPhase='plan';ui.wView=null}
+  else if(o==='dash'){ui.role='owner';ui.tab.owner='dash';ui.empId=null}
+  else if(o==='training'){ui.role='staff';ui.tab.staff='training'}
+  saveUi();closeModal();render();window.scrollTo(0,0);
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='open')openTarget(e.data.open)});
+
 /* ================= PWA: instalace a offline ================= */
 const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1467,6 +1553,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 render();
 updateInstallBtn();
+{const op=new URLSearchParams(location.search).get('open');if(op){history.replaceState(null,'',location.pathname+location.hash);openTarget(op)}}
 </script>
 </body>
 </html>
