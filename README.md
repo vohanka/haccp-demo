@@ -35,3 +35,8 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - Bez serveru – aplikace je pošle sama sobě přes service worker; volitelně se zpožděním 10 s, aby šlo zamknout telefon.
 - Klepnutí na notifikaci otevře příslušnou obrazovku (Průvodce, Přehled, Školení).
 - iPhone: jen v aplikaci přidané na plochu (iOS 16.4+).
+
+## PDF záznamů pro kontrolu
+- „📄 PDF – uložit / sdílet“ v Záznamech pro kontrolu vytvoří PDF přímo v aplikaci (jsPDF + písmo DejaVu Sans kvůli diakritice, ve složce `vendor/`, licence tamtéž).
+- Na mobilu otevře nabídku sdílení (Tisk, Uložit do Souborů, Mail, WhatsApp…), na počítači PDF stáhne.
+- „🖨 Tisk“ použije tisk prohlížeče; v aplikaci na ploše iPhonu, kde tisk nefunguje, místo toho otevře PDF.

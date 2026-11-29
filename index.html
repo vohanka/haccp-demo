@@ -582,7 +582,8 @@ function resHtml(r){
   if(r.kind==='temp') return num(r.value)+' °C';
   return '✓'+(r.steps&&r.steps.length?` <span class="small">${(r.stepsDone||[]).length}/${r.steps.length} bodů</span>`:'');
 }
-const recNote=r=>[r.corrective,r.partial?'Neodškrtnuto: '+missingSteps(r).join(', '):'',r.note,r.editedTime?`Opraveno ${r.editedTime} (${empName(r.editedBy)})`:''].filter(Boolean).map(esc).join('<br>');
+const recNoteParts=r=>[r.corrective,r.partial?'Neodškrtnuto: '+missingSteps(r).join(', '):'',r.note,r.editedTime?`Opraveno ${r.editedTime} (${empName(r.editedBy)})`:''].filter(Boolean);
+const recNote=r=>recNoteParts(r).map(esc).join('<br>');
 function copyText(txt,msg){
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(msg),()=>{
     const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(msg)});
@@ -1118,7 +1119,7 @@ function trForm(tr){
 }
 
 /* ================= MAJITEL: Záznamy pro kontrolu ================= */
-function viewRecords(){
+function recordsData(){
   const from=ui.recFrom||addDays(ui.date,-6), to=ui.recTo||ui.date, f=ui.recFilter, rm=recMap();
   let rows=[];
   for(const r of db.records) if(r.date>=from&&r.date<=to) rows.push({date:r.date,time:r.time,task:r.taskName,dev:[r.deviceName,r.slot].filter(Boolean).join(' · '),kind:r.kind,r});
@@ -1132,9 +1133,13 @@ function viewRecords(){
   const so=x=>x.time||(x.o&&x.o.slot==='Ráno'?'08:00':x.o&&x.o.slot==='Večer'?'21:00':'12:00');
   rows.sort((a,b)=>a.date.localeCompare(b.date)||so(a).localeCompare(so(b))||a.task.localeCompare(b.task));
   const iss=db.issues.filter(i=>i.date>=from&&i.date<=to);
+  return {from,to,f,rows,iss};
+}
+function viewRecords(){
+  const {from,to,f,rows,iss}=recordsData(); pdfPrep();
   let h=`<div class="print-only"><h1>${esc(db.business.name)} – záznamy HACCP</h1><p>Období ${fmtD(from)} – ${fmtD(to)} · vytištěno ${fmtD(REAL_TODAY)} ${nowTime()}</p></div>
-  <div class="page-head no-print"><div><h1>Záznamy pro kontrolu</h1><div class="sub">Všechno na jednom místě – když přijde kontrola, vytiskneš nebo uložíš jako PDF.</div></div>
-    <div class="head-actions"><button class="btn primary" data-act="rec-print">🖨 Tisk / uložit PDF</button></div></div>
+  <div class="page-head no-print"><div><h1>Záznamy pro kontrolu</h1><div class="sub">Všechno na jednom místě – když přijde kontrola, uložíš jako PDF, pošleš nebo vytiskneš.</div></div>
+    <div class="head-actions"><button class="btn" data-act="rec-print">🖨 Tisk</button><button class="btn primary" data-act="rec-pdf">📄 PDF – uložit / sdílet</button></div></div>
   <div class="card no-print"><div class="filters">
     <label>Od<input type="date" value="${from}" data-change="rec-from"></label>
     <label>Do<input type="date" value="${to}" data-change="rec-to"></label>
@@ -1156,6 +1161,84 @@ function viewRecords(){
     return `<tr><td>${esc(e.name)}</td><td>${esc(t.title)}</td><td>${a?fmtD(a.date)+' '+a.time:'<span class="pill bad">nepotvrzeno</span>'}</td></tr>`})).join('')||'<tr><td colspan="3" class="small">—</td></tr>'}</tbody></table></div></div>`;
   return h;
 }
+
+/* ---- PDF záznamů (funguje i tam, kde tisk z prohlížeče nejde – např. aplikace na ploše iPhonu) ---- */
+const loadScript=src=>new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=rej;document.head.appendChild(x)});
+const ab2b64=buf=>{const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
+let _pdfLib=null, _pdfReady=false;
+/** Načte knihovnu a písmo s diakritikou dopředu, aby PDF po klepnutí vzniklo hned */
+function pdfPrep(){
+  if(!_pdfLib) _pdfLib=loadScript('vendor/jspdf.umd.min.js').then(()=>loadScript('vendor/jspdf.plugin.autotable.min.js'))
+    .then(()=>Promise.all(['vendor/DejaVuSans.ttf','vendor/DejaVuSans-Bold.ttf'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.arrayBuffer()}).then(ab2b64))))
+    .then(f=>{_pdfReady=true;return f}).catch(e=>{_pdfLib=null;throw e});
+  _pdfLib.catch(()=>{});
+  return _pdfLib;
+}
+function buildPdf(fonts){
+  const {jsPDF}=window.jspdf, doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  doc.addFileToVFS('DejaVuSans.ttf',fonts[0]);doc.addFont('DejaVuSans.ttf','DejaVu','normal');
+  doc.addFileToVFS('DejaVuSans-Bold.ttf',fonts[1]);doc.addFont('DejaVuSans-Bold.ttf','DejaVu','bold');
+  const {from,to,rows,iss}=recordsData(), W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+  const st={font:'DejaVu',fontSize:8,cellPadding:1.6,overflow:'linebreak',lineColor:[227,230,225],lineWidth:0.1};
+  const hs={font:'DejaVu',fontStyle:'bold',fillColor:[29,111,71],textColor:255};
+  const head=(t,y)=>{doc.setFont('DejaVu','bold');doc.setFontSize(12);doc.setTextColor(27,33,30);doc.text(t,14,y)};
+  let y=16;
+  doc.setFont('DejaVu','bold');doc.setFontSize(16);doc.text(db.business.name+' – záznamy HACCP',14,y);
+  doc.setFont('DejaVu','normal');doc.setFontSize(9);doc.setTextColor(105,113,108);
+  doc.text(`Období ${fmtD(from)} – ${fmtD(to)} · vytvořeno ${fmtD(REAL_TODAY)} ${nowTime()}`,14,y+6);
+  const next=(gap)=>{let ny=doc.lastAutoTable.finalY+gap;if(ny>H-30){doc.addPage();ny=16}return ny};
+  // záznamy
+  head(`Záznamy úkolů a teplot (${rows.length})`,y+16);
+  const bad=[];
+  const body=rows.map(x=>{const r=x.r;let res;
+    if(r){res=r.kind==='temp'?`${num(r.value)} °C${r.ok===false?' – MIMO LIMIT':''}\nlimit ${num(r.min)} až ${num(r.max)} °C`
+      :'hotovo'+(r.steps&&r.steps.length?` ${(r.stepsDone||[]).length}/${r.steps.length} bodů`:'')+(r.partial?' – NEÚPLNÉ':'');
+      bad.push(r.ok===false||!!r.partial)}
+    else {res=STAT[x.s][0].toUpperCase();bad.push(true)}
+    return [fmtShort(x.date),x.time,x.task,x.dev,res,r?empName(r.by):'',r?recNoteParts(r).join('\n'):''];});
+  doc.autoTable({startY:y+19,styles:st,headStyles:hs,margin:{left:14,right:14},
+    head:[['Datum','Čas','Úkol','Zařízení · směna','Výsledek','Provedl(a)','Poznámka / nápravné opatření']],
+    body:body.length?body:[['','','Ve zvoleném období nejsou žádné záznamy.','','','','']],
+    columnStyles:{0:{cellWidth:14},1:{cellWidth:12},2:{cellWidth:52},3:{cellWidth:50},4:{cellWidth:36},5:{cellWidth:30}},
+    didParseCell:d=>{if(d.section==='body'&&bad[d.row.index]&&(d.column.index===4||d.column.index===6))d.cell.styles.textColor=[168,83,0]}});
+  // závady
+  y=next(10); head(`Závady a nápravná opatření (${iss.length})`,y);
+  doc.autoTable({startY:y+3,styles:st,headStyles:hs,margin:{left:14,right:14},head:[['Datum','Zařízení','Co se stalo','Řešení','Nahlásil(a)']],
+    body:iss.length?iss.map(i=>[fmtShort(i.date)+' '+i.time,i.deviceName||'—',i.description,i.solution||'OTEVŘENÁ',empName(i.by)]):[['','','Žádné závady.','','']],
+    columnStyles:{0:{cellWidth:24},1:{cellWidth:45},4:{cellWidth:32}}});
+  // školení
+  y=next(10); head('Proškolení zaměstnanců',y);
+  doc.autoTable({startY:y+3,styles:st,headStyles:hs,margin:{left:14,right:14},head:[['Zaměstnanec','Dokument','Potvrzeno']],
+    body:db.employees.flatMap(e=>db.trainings.map(t=>{const a=db.acks.find(x=>x.trainingId===t.id&&x.employeeId===e.id);return [e.name,t.title,a?fmtD(a.date)+' '+a.time:'NEPOTVRZENO']}))});
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('DejaVu','normal');doc.setFontSize(8);doc.setTextColor(105,113,108);
+    doc.text(`${db.business.name} · záznamy HACCP ${fmtShort(from)}–${fmtShort(to)}`,14,H-8);doc.text(`Strana ${i} z ${n}`,W-14,H-8,{align:'right'})}
+  return {blob:doc.output('blob'),name:`HACCP-zaznamy-${from}_${to}.pdf`};
+}
+function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+let _pdfOut=null;
+/** Na mobilu nabídne PDF ke sdílení (Tisk, Uložit do souborů, Mail…), jinde ho stáhne */
+async function deliverPdf(out){
+  const file=new File([out.blob],out.name,{type:'application/pdf'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:out.name});return}
+    catch(e){if(e.name==='AbortError')return;
+      _pdfOut=out; openModal(`<h2>PDF je připravené</h2><p>${esc(out.name)}</p><p class="hint">V nabídce sdílení najdeš Tisk, Uložit do Souborů, Mail i WhatsApp.</p>
+        <div class="actions"><button class="btn" data-act="pdf-dl">Stáhnout</button><button class="btn primary" data-act="pdf-share">Sdílet / tisknout</button></div>`);return}
+  }
+  dlBlob(out.blob,out.name); toast('PDF staženo');
+}
+const actRecPdf=async el=>{
+  const lbl=el.textContent;
+  try{
+    if(_pdfReady){deliverPdf(buildPdf(await _pdfLib));return}   // písmo už je načtené → sdílení hned v rámci klepnutí
+    el.disabled=true; el.textContent='Připravuji PDF…';
+    const out=buildPdf(await pdfPrep()); el.disabled=false; el.textContent=lbl; deliverPdf(out);
+  }catch(e){el.disabled=false;el.textContent=lbl;toast('PDF se nepodařilo vytvořit – zkontroluj připojení k internetu')}
+};
+const actPdfShare=()=>{if(!_pdfOut)return;const o=_pdfOut;closeModal();
+  navigator.share({files:[new File([o.blob],o.name,{type:'application/pdf'})],title:o.name}).catch(e=>{if(e.name!=='AbortError')dlBlob(o.blob,o.name)})};
+const actPdfDl=()=>{if(_pdfOut){dlBlob(_pdfOut.blob,_pdfOut.name);closeModal()}};
 
 /* ================= Pozvánka pro nového zaměstnance ================= */
 const OBKEY='haccp-demo-onb';
@@ -1390,7 +1473,7 @@ const A={
     if(!save()){tr.file=null;save();toast('PDF se do dema nevešlo – prohlížeč má na data jen pár MB. Zkus menší soubor.');return}
     closeModal();render();toast('Dokument uložen')},
   'tr-del':el=>{if(!confirm('Smazat dokument včetně potvrzení?'))return;const id=el.dataset.id;db.trainings=db.trainings.filter(t=>t.id!==id);db.acks=db.acks.filter(a=>a.trainingId!==id);save();render()},
-  'rec-print':()=>window.print(),
+  'rec-print':el=>{if(isIOS&&isStandalone()){toast('Aplikace na ploše iPhonu tisknout neumí – otevírám PDF, v nabídce zvol Tisk');A['rec-pdf'](el.nextElementSibling||el);return}window.print()},
   'notes-open':()=>{openModal(notesForm(),true);setTimeout(()=>{const t=$('#noteText');if(t)t.focus()},50)},
   'note-add':()=>{const t=$('#noteText').value.trim();if(!t){toast('Napiš poznámku');return}
     const n=new Date();notes.push({id:uid(),when:n.getDate()+'. '+(n.getMonth()+1)+'. '+n.getFullYear()+' '+nowTime(),ctx:ctxLabel(),text:t});
@@ -1454,6 +1537,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.target.classList.contains('temp-in')||e.target.classList.contains('note-in'))){e.preventDefault();e.target.closest('.row,.wz-card').querySelector('[data-act="save-temp"],[data-act="save-check"]').click()}
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+Object.assign(A,{'rec-pdf':actRecPdf,'pdf-share':actPdfShare,'pdf-dl':actPdfDl});
+
 /* ================= Testovací notifikace (bez serveru) ================= */
 function notifState(){
   if(isIOS&&!isStandalone()) return 'ios';
