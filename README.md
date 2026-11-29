@@ -22,3 +22,10 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - „Přeskočit – udělám později“ pošle úkol na konec; na závěr shrnutí, co je hotové a co zbývá.
 - Úkoly běží přes celou obrazovku (bez horní lišty, na Androidu i v režimu celé obrazovky prohlížeče); ✕ vlevo nahoře vrací na plán.
 - „‹ Předchozí“ vrací i na už splněné kroky – je vidět, co a kdy se zapsalo, dá se to opravit („Uložit opravu“, v záznamech pak „Opraveno HH:MM“) nebo pokračovat „Dál →“.
+
+## Skupiny a směny (dlouhý – krátký týden)
+- Majitel → Zaměstnanci → „Skupiny a směny“: skupiny (party), jejich členové a rozpis na 14 dní.
+- Rozpis skupiny: dlouhý – krátký týden (dny dlouhého týdne + který má skupina tento týden), pevné dny, nebo bez rozpisu (brigádníci).
+- Úkol „kdokoli ze směny“ vidí jen ti, kdo mají ten den směnu. Úkol pro skupinu vidí jen její členové a objeví se jen ve dny, kdy skupina pracuje.
+- Kdo dnes nemá směnu, vidí upozornění a datum další směny.
+- Demo data se kvůli tomu jednou obnovila (poznámky k demu zůstaly).
