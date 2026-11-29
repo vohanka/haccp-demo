@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HACCP deník – demo</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#1b211e;--muted:#69716c;--line:#e3e6e1;--accent:#1d6f47;--accent-weak:#e5f1ea;--warn:#a85300;--warn-weak:#fdf1e3;--bad:#b3261e;--bad-weak:#fcebe9;--r:12px;--shadow:0 1px 2px rgba(0,0,0,.04),0 1px 8px rgba(0,0,0,.04)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+h1{font-size:22px;margin:0;line-height:1.2}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:16px;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px}
+.brand{font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.badge{font-size:11px;font-weight:700;letter-spacing:.06em;background:var(--warn-weak);color:var(--warn);padding:2px 6px;border-radius:6px}
+.seg-switch{display:inline-flex;background:#eef0ec;border-radius:10px;padding:3px}
+.seg-switch button{border:0;background:transparent;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg-switch button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.who{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.who select{width:auto;padding:5px 8px;color:var(--ink);font-weight:600}
+.who b{color:var(--ink)}
+.spacer{flex:1}
+.datenav{display:flex;align-items:center;gap:4px}
+.icon{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:18px;line-height:1}
+.date-label{min-width:140px;text-align:center;font-weight:600;font-size:14px;line-height:1.2}
+.date-label em{display:block;font-style:normal;font-size:11px;color:var(--warn);font-weight:600}
+.tabs{border-top:1px solid var(--line)}
+.tabs-in{max-width:1100px;margin:0 auto;display:flex;gap:2px;padding:0 10px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 110px}
+.page-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.sub{color:var(--muted);font-size:14px;margin-top:3px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card > h3{margin-bottom:10px}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#c4c9c2}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ghost-bad{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;color:var(--accent);cursor:pointer;padding:4px;font-weight:600;text-decoration:underline;font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--accent-weak);color:var(--accent)}
+.pill.warn{background:var(--warn-weak);color:var(--warn)}
+.pill.bad{background:var(--bad-weak);color:var(--bad)}
+.pill.muted{background:#eef0ec;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:28px}
+.progress-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+.bar{height:8px;background:#eceee9;border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.inline-check{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer}
+.task-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.meta{color:var(--muted);font-size:13px;margin-top:2px}
+.count{font-weight:700;color:var(--muted);font-size:14px;white-space:nowrap}
+.all-done .count{color:var(--accent)}
+.all-done .count::before{content:"✓ "}
+.instr{margin-top:8px;font-size:14px}
+.instr summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13px}
+.instr p{margin:6px 0 0;color:#3b423e}
+.rows{margin-top:10px;border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row-main{flex:1 1 180px;min-width:0}
+.row-title{font-weight:600}
+.row-sub{font-size:13px;color:var(--muted)}
+.row-input{display:flex;gap:6px;align-items:center}
+.row-input .temp-in{width:100px}
+.row-input .note-in{width:220px}
+.row-result{text-align:right}
+.row-result .small{font-size:12px;color:var(--muted)}
+.row.done .row-title::before{content:"✓ ";color:var(--accent)}
+.row.dev .row-title::before{content:"⚠ ";color:var(--warn)}
+.row.dev .row-result b{color:var(--warn)}
+.row-note{flex-basis:100%;font-size:13px;color:#3b423e;background:#f6f7f4;border-radius:8px;padding:6px 10px}
+.row-note.warnbox{background:var(--warn-weak);color:#6b3a00}
+.corr{flex-basis:100%;background:var(--warn-weak);border-radius:10px;padding:10px 12px}
+.warnmsg{font-weight:600;color:#6b3a00;font-size:14px}
+.hidden{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid #e6c49c;background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
+.chip:hover{background:#fffaf3}
+input[type=text],input[type=number],input[type=date],select,textarea{border:1px solid #d3d8d1;border-radius:9px;padding:8px 10px;background:#fff;width:100%}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(29,111,71,.35);border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.stat .v{font-size:26px;font-weight:700;line-height:1.15}
+.stat .l{color:var(--muted);font-size:13px}
+.stat.ok .v{color:var(--accent)}.stat.warn .v{color:var(--warn)}.stat.bad .v{color:var(--bad)}
+.alert{border-left:4px solid var(--warn)}
+.alert.bad{border-left-color:var(--bad)}
+.alert ul{margin:6px 0 0;padding-left:18px}
+.alert li{margin:4px 0}
+.week{display:flex;gap:10px;align-items:stretch;height:150px;padding-top:4px}
+.daybar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.daybar-track{flex:1;width:100%;max-width:46px;background:#eef0ec;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
+.daybar-track span{width:100%;display:block}
+.daybar-track span.ok{background:var(--accent)}.daybar-track span.mid{background:#d39a2c}.daybar-track span.low{background:var(--bad)}
+.daybar-l{font-size:12px;color:var(--muted);text-align:center;line-height:1.25}
+.daybar.cur .daybar-l{color:var(--ink);font-weight:700}
+.daybar .dot{position:absolute;top:-2px;right:calc(50% - 26px);width:10px;height:10px;border-radius:50%;background:var(--warn);border:2px solid #fff}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td .small{font-size:12px;color:var(--muted)}
+td.warn-text{color:#6b3a00}
+.list-item{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.li-main{flex:1 1 260px;min-width:0}
+.li-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12px;background:#f0f2ee;border-radius:6px;padding:2px 8px}
+.tag.ok{background:var(--accent-weak);color:var(--accent)}
+.tag.bad{background:var(--bad-weak);color:var(--bad)}
+.inactive{opacity:.55}
+.toggle{font-size:13px;color:var(--muted);display:flex;gap:4px;align-items:center;margin-right:6px;cursor:pointer}
+.issue{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.issue:last-child{border-bottom:0}
+.issue .small{font-size:12px;color:var(--muted)}
+#modal .overlay{position:fixed;inset:0;background:rgba(20,25,22,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow-y:auto;z-index:50}
+.dialog{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.dialog.wide{max-width:780px}
+.dialog label.f,.dialog .field{display:block;margin-bottom:12px;font-size:14px;font-weight:600}
+.dialog label.f > input,.dialog label.f > select,.dialog label.f > textarea{margin-top:4px;font-weight:400}
+.lbl{display:block;margin-bottom:5px}
+.lbl small,.f small{font-weight:400;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.ck{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:400;cursor:pointer;font-size:14px}
+.kind-temp .ck.notemp{display:none}
+.days{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.day{cursor:pointer;position:relative}
+.day input{position:absolute;opacity:0;pointer-events:none}
+.day span{display:inline-block;width:40px;text-align:center;padding:7px 0;border:1px solid var(--line);border-radius:8px;font-weight:600;font-size:14px}
+.day input:checked + span{background:var(--accent);border-color:var(--accent);color:#fff}
+.radios{display:flex;flex-direction:column;gap:6px}
+.radios label{display:flex;gap:8px;align-items:center;font-weight:400;cursor:pointer}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--muted);font-weight:400}
+.doc-scroll{max-height:45vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:4px 14px;background:#fafbf9;font-size:14px}
+.ack{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px;cursor:pointer}
+.email{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+.email-h{background:#f6f7f4;padding:10px 14px;border-bottom:1px solid var(--line);line-height:1.7}
+.email-b{padding:4px 14px 12px}
+.email-b h4{margin:14px 0 6px;font-size:14px}
+.email-b ul{margin:0;padding-left:18px}
+.email-b li{margin:3px 0}
+.fab{position:fixed;right:16px;bottom:16px;z-index:30;background:#24302a;color:#fff;border:0;border-radius:99px;padding:12px 18px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.fab .n{background:#fff;color:#24302a;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px}
+.note-item{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.note-item > div{flex:1;white-space:pre-wrap}
+.note-item .ctx{font-size:12px;color:var(--muted)}
+.notes-list{max-height:35vh;overflow-y:auto}
+.danger-zone{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#24302a;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.demo-foot{text-align:center;font-size:12px;color:var(--muted);margin-top:28px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.filters label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.filters label.inline-check{flex-direction:row;font-weight:400;padding-bottom:8px}
+.filters input[type=date]{width:auto}
+.filters select{width:auto}
+.print-only{display:none}
+.edit-name{cursor:pointer}
+.edit-name:hover::after{content:" ✎";color:var(--muted);font-size:16px}
+@media (max-width:640px){
+  .topbar-in{gap:8px 10px;padding:8px 12px}
+  .spacer{display:none}
+  .datenav{width:100%;justify-content:space-between}
+  main{padding:14px 12px 110px}
+  h1{font-size:20px}
+  .row-input{width:100%}
+  .row-input .temp-in,.row-input .note-in{flex:1;width:auto}
+  .row-result{text-align:left}
+  .two{grid-template-columns:1fr}
+  .fab{padding:10px 14px;right:12px;bottom:12px}
+}
+@media print{
+  .topbar,.tabs,.fab,.no-print,#modal,.toast,.demo-foot{display:none!important}
+  .print-only{display:block!important}
+  body{background:#fff;font-size:12px}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border:0;padding:0;margin-bottom:16px}
+  table{font-size:11px}
+  th,td{padding:4px 6px}
+  tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">HACCP deník <span class="badge">DEMO</span></div>
+    <div class="seg-switch" id="roleSwitch">
+      <button data-act="role" data-role="staff">Zaměstnanec</button>
+      <button data-act="role" data-role="owner">Majitel</button>
+    </div>
+    <div class="who" id="whoBox"></div>
+    <div class="spacer"></div>
+    <div class="datenav" id="dateNav"></div>
+  </div>
+  <nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
+</header>
+<main id="main"></main>
+<button class="fab" data-act="notes-open" id="fab"></button>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= Pomocné funkce ================= */
+const KEY='haccp-demo-v1', UIKEY='haccp-demo-ui', NKEY='haccp-demo-notes';
+const DAYS=['Po','Út','St','Čt','Pá','So','Ne'];
+const ALL_DAYS=[1,2,3,4,5,6,7];
+const DEVICE_TYPES={
+  fridge:{label:'Lednice',temp:true,min:0,max:5},
+  freezer:{label:'Mrazák',temp:true,min:-25,max:-18},
+  vitrine:{label:'Chladicí vitrína',temp:true,min:0,max:5},
+  ice:{label:'Výrobník ledu',temp:false},
+  dish:{label:'Myčka',temp:false},
+  wc:{label:'WC',temp:false},
+  other:{label:'Jiné',temp:false}
+};
+const CHIPS=['Dveře byly pootevřené – zavřeno','Zboží přesunuto do jiné lednice','Přeměřeno po 30 min – v pořádku','Zavolán servis','Potraviny vyřazeny'];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ds=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
+const parseD=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const addDays=(d,n)=>{const x=parseD(d);x.setDate(x.getDate()+n);return ds(x)};
+const dow=d=>(parseD(d).getDay()+6)%7+1;
+const fmtD=d=>{const x=parseD(d);return ['ne','po','út','st','čt','pá','so'][x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'. '+x.getFullYear()};
+const fmtShort=d=>{const x=parseD(d);return x.getDate()+'. '+(x.getMonth()+1)+'.'};
+const nowTime=()=>{const n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes())};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const num=v=>v==null||v===''?'':String(v).replace('.',',');
+const round1=v=>Math.round(v*10)/10;
+const isTempDev=d=>!!d&&typeof d.min==='number'&&typeof d.max==='number';
+const limitLabel=d=>isTempDev(d)?num(d.min)+' až '+num(d.max)+' °C':'';
+const daysLabel=days=>days.length===7?'každý den':[...days].sort().map(i=>DAYS[i-1]).join(', ');
+const REAL_TODAY=ds(new Date());
+
+/* ================= Data ================= */
+function seed(){
+  const today=REAL_TODAY;
+  const data={version:1,business:{name:'Bistro U Lípy'},
+    employees:[{id:'e1',name:'Petr Novák'},{id:'e2',name:'Jana Dvořáková'},{id:'e3',name:'Tomáš (brigáda)'}],
+    devices:[
+      {id:'d1',name:'Lednice – kuchyň',type:'fridge',min:0,max:5},
+      {id:'d2',name:'Lednice – bar',type:'fridge',min:0,max:5},
+      {id:'d3',name:'Mrazák – sklad',type:'freezer',min:-25,max:-18},
+      {id:'d4',name:'Výrobník ledu – bar',type:'ice',min:null,max:null},
+      {id:'d5',name:'WC hosté',type:'wc',min:null,max:null},
+      {id:'d6',name:'WC personál',type:'wc',min:null,max:null}],
+    tasks:[
+      {id:'t1',name:'Kontrola teplot',kind:'temp',deviceIds:['d1','d2','d3'],days:ALL_DAYS.slice(),slots:2,assignee:null,active:true,instructions:'Odečti teplotu z teploměru uvnitř zařízení a zapiš ji. Když je mimo limit, napiš, co se stalo a jak jsi to vyřešil.'},
+      {id:'t2',name:'Úklid WC',kind:'check',deviceIds:['d5','d6'],days:ALL_DAYS.slice(),slots:2,assignee:null,active:true,instructions:'Doplnit papír a mýdlo, umýt umyvadlo, mísu a podlahu, vynést koš.'},
+      {id:'t3',name:'Úklid a dezinfekce pracovních ploch',kind:'check',deviceIds:[],days:ALL_DAYS.slice(),slots:1,assignee:'e2',active:true,instructions:'Po skončení výroby umýt a vydezinfikovat pracovní plochy, prkénka a nože.'},
+      {id:'t4',name:'Kontrola dat spotřeby surovin',kind:'check',deviceIds:['d1','d2'],days:ALL_DAYS.slice(),slots:1,assignee:'e1',active:true,instructions:'Projít lednici, prošlé suroviny vyřadit a zapsat do poznámky, co se vyhodilo.'},
+      {id:'t5',name:'Čištění a dezinfekce výrobníku ledu',kind:'check',deviceIds:['d4'],days:[1],slots:1,assignee:'e1',active:true,instructions:'Vypnout, vysypat led, umýt, vydezinfikovat, opláchnout, nechat oschnout a znovu zapnout.'},
+      {id:'t6',name:'Velký úklid skladu',kind:'check',deviceIds:[],days:[5],slots:1,assignee:'e3',active:true,instructions:'Vytřít podlahu, setřít regály, zkontrolovat, že nic neleží na zemi.'}],
+    records:[],issues:[],
+    trainings:[
+      {id:'tr1',title:'Hygienické zásady (HACCP) pro zaměstnance',body:`Toto je vzorový text pro demo. Skutečné znění si provozovna upraví podle svého HACCP plánu.
+
+1. Ruce si myj vždy před začátkem práce, po návratu z WC, po práci se syrovým masem, vejci a odpadky a po kouření. Mýdlo, teplá voda, jednorázový ručník.
+
+2. V kuchyni nos čistý pracovní oděv a pokrývku hlavy. Prstýnky, hodinky a náramky sundej.
+
+3. Když máš průjem, zvracíš, máš horečku nebo hnisavé poranění na rukou, nahlas to vedoucímu dřív, než začneš pracovat s potravinami.
+
+4. Syrové a tepelně upravené potraviny skladuj odděleně. Používej barevně odlišená prkénka.
+
+5. Teploty v lednicích a mrazácích kontroluj podle plánu v aplikaci. Když je teplota mimo limit, zapiš, co se stalo a co jsi udělal.
+
+6. Suroviny po datu spotřeby nepoužívej. Otevřené balení označ datem otevření.
+
+7. Každou závadu na zařízení (lednice, myčka, výrobník ledu…) hned nahlas přes aplikaci.`},
+      {id:'tr2',title:'BOZP – základní poučení',body:`Toto je vzorový text pro demo. Skutečné znění dodá provozovatel nebo jeho technik BOZP.
+
+1. Nos pevnou protiskluzovou obuv. Rozlitou tekutinu na podlaze hned utři nebo označ.
+
+2. S noži pracuj na stabilní podložce. Padající nůž nechytej. Nože neodkládej do dřezu pod vodu.
+
+3. S čisticími a dezinfekčními prostředky pracuj v rukavicích, nemíchej je a nepřelévej do neoznačených lahví.
+
+4. Horké nádobí a olej přenášej opatrně, používej chňapky.
+
+5. Nepoužívej poškozené elektrické spotřebiče ani prodlužovačky. Závadu nahlas.
+
+6. Na vysoké regály nelez po židlích ani bednách, použij štafle.
+
+7. Každý úraz, i drobný, nahlas vedoucímu. Lékárnička je na místě, které určí provozovna.
+
+8. Únikové cesty a hasicí přístroj nesmí být ničím zastavěné.`}],
+    acks:[
+      {trainingId:'tr1',employeeId:'e1',date:addDays(today,-12),time:'09:15'},
+      {trainingId:'tr1',employeeId:'e2',date:addDays(today,-11),time:'14:02'},
+      {trainingId:'tr2',employeeId:'e1',date:addDays(today,-12),time:'09:21'}]
+  };
+  // historie posledních 14 dní
+  let s=20261129; const rnd=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
+  const seedTime=slot=>{const h=slot==='Ráno'?7+Math.floor(rnd()*2):slot==='Večer'?20+Math.floor(rnd()*2):10+Math.floor(rnd()*7);return pad(h)+':'+pad(Math.floor(rnd()*60))};
+  for(let i=14;i>=1;i--){
+    const d=addDays(today,-i);
+    for(const o of occurrences(d,data)){
+      const special=i===2&&o.dev&&o.dev.id==='d2'&&o.slot==='Večer';
+      if(rnd()<0.06&&!special) continue; // občas se něco nesplní
+      const by=o.task.assignee||data.employees[Math.floor(rnd()*data.employees.length)].id;
+      const r=makeRecord(o,{by,time:seedTime(o.slot)});
+      if(o.task.kind==='temp') r.value=o.dev.type==='freezer'?round1(-21.5+rnd()*2.5):round1(2+rnd()*2.4);
+      if(special){r.value=8.4;r.ok=false;r.corrective='Dveře lednice zůstaly pootevřené. Dovřeno, nápoje zkontrolovány, přeměřeno po 30 minutách: 4,1 °C.'}
+      if(o.task.id==='t4'&&i===5) r.note='Vyřazen jogurt a 2× smetana po datu spotřeby.';
+      data.records.push(r);
+    }
+  }
+  data.issues.push({id:uid(),date:addDays(today,-3),time:'18:40',deviceId:'d4',deviceName:'Výrobník ledu – bar',description:'Výrobník přestal vyrábět led, ucpaný přívod vody.',solution:'Vyčištěn filtr na přívodu, výrobník znovu spuštěn, led z doby poruchy vyhozen.',by:'e1'});
+  return data;
+}
+function makeRecord(o,extra){
+  return Object.assign({id:uid(),key:o.key,taskId:o.task.id,taskName:o.task.name,kind:o.task.kind,date:o.date,
+    deviceId:o.dev?o.dev.id:null,deviceName:o.dev?o.dev.name:'',min:o.dev?o.dev.min:null,max:o.dev?o.dev.max:null,
+    slot:o.slot,by:ui.me,time:nowTime(),ok:true},extra||{});
+}
+/** Výskyty úkolů pro daný den: úkol × zařízení × směna (ráno/večer) */
+function occurrences(d,data){
+  data=data||db; const out=[], dw=dow(d);
+  for(const t of data.tasks){
+    if(t.active===false||!t.days.includes(dw)) continue;
+    const slots=t.slots===2?['Ráno','Večer']:[''];
+    let devs=t.deviceIds.map(id=>data.devices.find(x=>x.id===id)).filter(Boolean);
+    if(t.kind==='temp') devs=devs.filter(isTempDev);
+    const targets=devs.length?devs:(t.kind==='temp'?[]:[null]);
+    for(const sl of slots) for(const dev of targets)
+      out.push({key:t.id+'|'+d+'|'+(dev?dev.id:'')+'|'+sl,task:t,dev,slot:sl,date:d});
+  }
+  return out;
+}
+function loadDb(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===1)return x}catch(e){}return null}
+let ui={role:'staff',me:null,tab:{staff:'today',owner:'dash'},showAll:false};
+try{Object.assign(ui,JSON.parse(localStorage.getItem(UIKEY)||'{}'))}catch(e){}
+ui.date=REAL_TODAY; ui.recFrom=null; ui.recTo=null; ui.recFilter='all'; ui.recMissed=true;
+let db=loadDb(); if(!db){db=seed();localStorage.setItem(KEY,JSON.stringify(db))}
+let notes=[]; try{notes=JSON.parse(localStorage.getItem(NKEY)||'[]')}catch(e){}
+let _rm=null;
+const recMap=()=>{if(!_rm){_rm={};for(const r of db.records)_rm[r.key]=r}return _rm};
+function save(){_rm=null;localStorage.setItem(KEY,JSON.stringify(db))}
+function saveUi(){localStorage.setItem(UIKEY,JSON.stringify({role:ui.role,me:ui.me,tab:ui.tab,showAll:ui.showAll}))}
+function saveNotes(){localStorage.setItem(NKEY,JSON.stringify(notes))}
+const empName=id=>{if(id==='owner')return 'Majitel';const e=db.employees.find(x=>x.id===id);return e?e.name:'Bývalý zaměstnanec'};
+const devById=id=>db.devices.find(x=>x.id===id);
+function stat(o){const r=recMap()[o.key];if(r)return r.ok===false?'dev':'done';return o.date<ui.date?'missed':'pending'}
+const STAT={done:['Hotovo','ok'],dev:['Odchylka','warn'],pending:['Čeká','muted'],missed:['Nesplněno','bad']};
+const pill=s=>`<span class="pill ${STAT[s][1]}">${STAT[s][0]}</span>`;
+const occLabel=o=>[o.dev?o.dev.name:'',o.slot].filter(Boolean).join(' · ')||'—';
+function findOcc(key){return occurrences(key.split('|')[1]).find(o=>o.key===key)}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2400)}
+const paras=txt=>esc(txt).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
+
+/* ================= Horní lišta a záložky ================= */
+const TABS={staff:[['today','Dnes'],['training','Školení']],
+  owner:[['dash','Přehled'],['tasks','Úkoly'],['devices','Zařízení'],['people','Zaměstnanci'],['training','Školení'],['records','Záznamy pro kontrolu']]};
+function renderTop(){
+  document.querySelectorAll('#roleSwitch button').forEach(b=>b.classList.toggle('on',b.dataset.role===ui.role));
+  if(ui.role==='staff'){
+    if(!db.employees.find(e=>e.id===ui.me)) ui.me=db.employees[0]?db.employees[0].id:null;
+    $('#whoBox').innerHTML=db.employees.length?`Jsem <select data-change="me">${db.employees.map(e=>`<option value="${e.id}" ${e.id===ui.me?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`:'';
+  } else $('#whoBox').innerHTML=`Provozovna <b>${esc(db.business.name)}</b>`;
+  const sim=ui.date!==REAL_TODAY;
+  $('#dateNav').innerHTML=`<button class="icon" data-act="day-prev" title="Předchozí den">‹</button>
+    <div class="date-label" title="Pro testování můžeš přepínat dny – uvidíš opakované úkoly a historii">${fmtD(ui.date)}${sim?'<em>simulovaný den</em>':''}</div>
+    <button class="icon" data-act="day-next" title="Další den">›</button>${sim?'<button class="link" data-act="day-today">dnes</button>':''}`;
+  $('#fab').innerHTML=`💬 Poznámka k demu${notes.length?`<span class="n">${notes.length}</span>`:''}`;
+}
+function renderTabs(){
+  const cur=ui.tab[ui.role];
+  $('#tabs').innerHTML=TABS[ui.role].map(([k,l])=>`<button data-act="tab" data-tab="${k}" class="${k===cur?'on':''}">${l}</button>`).join('');
+}
+const VIEWS={staff:{today:viewToday,training:viewTrainingStaff},
+  owner:{dash:viewDash,tasks:viewTasks,devices:viewDevices,people:viewPeople,training:viewTrainingOwner,records:viewRecords}};
+function render(){
+  renderTop();
+  if(!VIEWS[ui.role][ui.tab[ui.role]]) ui.tab[ui.role]=TABS[ui.role][0][0];
+  renderTabs();
+  $('#main').innerHTML=VIEWS[ui.role][ui.tab[ui.role]]()+
+    `<div class="demo-foot">Demo verze · data se ukládají jen v tomto prohlížeči · přepínač Zaměstnanec / Majitel nahoře zatím nahrazuje přihlášení</div>`;
+}
+
+/* ================= ZAMĚSTNANEC: Dnes ================= */
+function viewToday(){
+  if(!db.employees.length) return `<div class="card empty">Zatím tu nejsou žádní zaměstnanci. Přepni nahoře na <b>Majitel</b> a přidej je.</div>`;
+  const d=ui.date, me=ui.me, rm=recMap();
+  const all=occurrences(d);
+  const list=ui.showAll?all:all.filter(o=>!o.task.assignee||o.task.assignee===me);
+  const doneN=list.filter(o=>rm[o.key]).length;
+  const pct=list.length?Math.round(doneN/list.length*100):100;
+  let h=`<div class="page-head"><div><h1>Dnešní úkoly</h1><div class="sub">${fmtD(d)} · ${esc(empName(me))}</div></div>
+    <div class="head-actions"><button class="btn" data-act="issue-new">⚠ Nahlásit závadu</button></div></div>
+    <div class="card"><div class="progress-top"><b>Hotovo ${doneN} z ${list.length}</b>
+    <label class="inline-check"><input type="checkbox" data-change="show-all" ${ui.showAll?'checked':''}> zobrazit i úkoly kolegů</label></div>
+    <div class="bar"><span style="width:${pct}%"></span></div></div>`;
+  if(!list.length) h+=`<div class="card empty">Na dnešek nemáš žádné úkoly. 🎉</div>`;
+  const groups=new Map();
+  for(const o of list){if(!groups.has(o.task.id))groups.set(o.task.id,[]);groups.get(o.task.id).push(o)}
+  for(const os of groups.values()){
+    const t=os[0].task, gd=os.filter(o=>rm[o.key]).length;
+    h+=`<div class="card ${gd===os.length?'all-done':''}">
+      <div class="task-head"><div><h3>${esc(t.name)}</h3>
+      <div class="meta">${t.kind==='temp'?'🌡 Zapsat teplotu':'☑ Odškrtnout'} · ${t.assignee?'úkol pro: '+esc(empName(t.assignee)):'kdokoli ze směny'}</div></div>
+      <span class="count">${gd}/${os.length}</span></div>
+      ${t.instructions?`<details class="instr"><summary>Jak na to</summary><p>${esc(t.instructions)}</p></details>`:''}
+      <div class="rows">${os.map(rowHtml).join('')}</div></div>`;
+  }
+  const iss=db.issues.filter(i=>i.date===d);
+  if(iss.length) h+=`<div class="card"><h3>Nahlášené závady dnes</h3>${iss.map(i=>issueHtml(i,false)).join('')}</div>`;
+  return h;
+}
+function rowHtml(o){
+  const r=recMap()[o.key], t=o.task, k=esc(o.key);
+  const title=o.dev?esc(o.dev.name):(o.slot||'Splnit dnes');
+  const sub=[o.dev&&o.slot?o.slot:'',t.kind==='temp'?'limit '+limitLabel(o.dev):''].filter(Boolean).join(' · ');
+  if(r){
+    return `<div class="row done ${r.ok===false?'dev':''}">
+      <div class="row-main"><div class="row-title">${title}</div><div class="row-sub">${esc(sub)}</div></div>
+      <div class="row-result"><b>${t.kind==='temp'?num(r.value)+' °C':'Hotovo'}</b><div class="small">${esc(empName(r.by))} · ${r.time}</div></div>
+      <button class="link" data-act="undo" data-key="${k}">zrušit</button>
+      ${r.corrective?`<div class="row-note warnbox"><b>Nápravné opatření:</b> ${esc(r.corrective)}</div>`:''}
+      ${r.note?`<div class="row-note">Poznámka: ${esc(r.note)}</div>`:''}</div>`;
+  }
+  if(t.kind==='temp'){
+    return `<div class="row" data-key="${k}">
+      <div class="row-main"><div class="row-title">${title}</div><div class="row-sub">${esc(sub)}</div></div>
+      <div class="row-input"><input class="temp-in" type="number" step="0.1" placeholder="°C" data-min="${o.dev.min}" data-max="${o.dev.max}">
+      <button class="btn primary" data-act="save-temp" data-key="${k}">Uložit</button></div>
+      <div class="corr hidden"><div class="warnmsg">⚠ Teplota je mimo limit (${limitLabel(o.dev)}). Co se stalo a jak jste to vyřešili?</div>
+      <div class="chips">${CHIPS.map(c=>`<button class="chip" data-act="chip" data-text="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <textarea class="corr-in" rows="2" placeholder="Např. dveře byly pootevřené – zavřeno, přeměřeno za 30 min: 4 °C"></textarea></div></div>`;
+  }
+  return `<div class="row" data-key="${k}">
+    <div class="row-main"><div class="row-title">${title}</div><div class="row-sub">${esc(sub)}</div></div>
+    <div class="row-input"><input class="note-in" type="text" placeholder="Poznámka (nepovinné)">
+    <button class="btn primary" data-act="save-check" data-key="${k}">Hotovo</button></div></div>`;
+}
+function issueHtml(i,ownerActions){
+  return `<div class="issue"><div><b>${esc(i.deviceName||'Bez zařízení')}</b> – ${esc(i.description)} ${i.solution?'<span class="pill ok">vyřešeno</span>':'<span class="pill bad">otevřená</span>'}</div>
+    ${i.solution?`<div>Řešení: ${esc(i.solution)}</div>`:''}
+    <div class="small">${fmtD(i.date)} ${i.time} · nahlásil(a) ${esc(empName(i.by))}</div>
+    ${ownerActions&&!i.solution?`<button class="btn sm" data-act="issue-solve" data-id="${i.id}" style="margin-top:6px">Doplnit řešení</button>`:''}</div>`;
+}
+
+/* ================= ZAMĚSTNANEC: Školení ================= */
+function viewTrainingStaff(){
+  let h=`<div class="page-head"><div><h1>Školení a pravidla</h1><div class="sub">Přečti si dokument až do konce a potvrď, že mu rozumíš.</div></div></div>`;
+  if(!db.trainings.length) return h+`<div class="card empty">Žádné dokumenty ke školení.</div>`;
+  return h+db.trainings.map(tr=>{
+    const a=db.acks.find(x=>x.trainingId===tr.id&&x.employeeId===ui.me);
+    return `<div class="card list-item"><div class="li-main"><h3>${esc(tr.title)}</h3>
+      <div class="meta">${a?`<span class="pill ok">Potvrzeno ${fmtShort(a.date)} ${a.time}</span>`:'<span class="pill bad">Čeká na potvrzení</span>'}</div></div>
+      <div class="li-actions"><button class="btn ${a?'':'primary'}" data-act="tr-read" data-id="${tr.id}">${a?'Zobrazit':'Přečíst a potvrdit'}</button></div></div>`;
+  }).join('');
+}
+
+/* ================= MAJITEL: Přehled ================= */
+function viewDash(){
+  const d=ui.date, occ=occurrences(d), rm=recMap();
+  const done=occ.filter(o=>rm[o.key]).length, devN=occ.filter(o=>stat(o)==='dev').length;
+  const openIss=db.issues.filter(i=>!i.solution);
+  const missingTr=[];
+  for(const tr of db.trainings) for(const e of db.employees) if(!db.acks.find(a=>a.trainingId===tr.id&&a.employeeId===e.id)) missingTr.push(`<b>${esc(e.name)}</b> – ${esc(tr.title)}`);
+  let bars='';
+  for(let i=6;i>=0;i--){
+    const dd=addDays(d,-i), oc=occurrences(dd), dn=oc.filter(o=>rm[o.key]).length;
+    const p=oc.length?Math.round(dn/oc.length*100):100, hasDev=oc.some(o=>stat(o)==='dev');
+    bars+=`<div class="daybar ${i===0?'cur':''}" title="${fmtD(dd)}: splněno ${dn} z ${oc.length}${hasDev?', odchylka teploty':''}">
+      ${hasDev?'<i class="dot"></i>':''}<div class="daybar-track"><span class="${p===100||(dd>=REAL_TODAY&&i===0)?'ok':p>=85?'mid':'low'}" style="height:${Math.max(p,3)}%"></span></div>
+      <div class="daybar-l">${DAYS[dow(dd)-1]} ${fmtShort(dd)}<br><b>${p} %</b></div></div>`;
+  }
+  let h=`<div class="page-head"><div><h1 class="edit-name" data-act="biz-rename" title="Přejmenovat provozovnu">${esc(db.business.name)}</h1><div class="sub">Přehled dne – ${fmtD(d)}</div></div>
+    <div class="head-actions"><button class="btn" data-act="report-open">📧 Denní report</button></div></div>
+    <div class="stats">
+      <div class="stat ${done===occ.length?'ok':''}"><div class="v">${done}/${occ.length}</div><div class="l">splněno dnes</div></div>
+      <div class="stat ${occ.length-done?'':'ok'}"><div class="v">${occ.length-done}</div><div class="l">${d<REAL_TODAY?'nesplněno':'zbývá udělat'}</div></div>
+      <div class="stat ${devN?'warn':''}"><div class="v">${devN}</div><div class="l">odchylek teploty</div></div>
+      <div class="stat ${openIss.length?'bad':''}"><div class="v">${openIss.length}</div><div class="l">otevřených závad</div></div>
+    </div>`;
+  if(openIss.length) h+=`<div class="card alert bad"><h3>Otevřené závady</h3>${openIss.map(i=>issueHtml(i,true)).join('')}</div>`;
+  if(missingTr.length) h+=`<div class="card alert"><h3>Chybí potvrzení školení</h3><ul>${missingTr.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  h+=`<div class="card"><h3>Posledních 7 dní</h3><div class="week">${bars}</div></div>`;
+  h+=`<div class="card"><h3>Úkoly dne</h3>${occ.length?`<div class="table-wrap"><table><thead><tr><th>Úkol</th><th>Zařízení · směna</th><th>Komu</th><th>Stav</th><th>Výsledek</th><th>Kdo · kdy</th></tr></thead><tbody>
+    ${occ.map(o=>{const r=rm[o.key],s=stat(o);return `<tr><td>${esc(o.task.name)}</td><td>${esc(occLabel(o))}</td><td>${o.task.assignee?esc(empName(o.task.assignee)):'<span class="small">kdokoli</span>'}</td><td>${pill(s)}</td>
+      <td class="${s==='dev'?'warn-text':''}">${r?(r.kind==='temp'?num(r.value)+' °C':'✓'):''}${r&&r.corrective?`<div class="small">${esc(r.corrective)}</div>`:''}${r&&r.note?`<div class="small">${esc(r.note)}</div>`:''}</td>
+      <td>${r?esc(empName(r.by))+' · '+r.time:''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Na tento den nejsou naplánované žádné úkoly.</div>'}</div>`;
+  return h;
+}
+function reportHtml(d){
+  const occ=occurrences(d), rm=recMap(), done=occ.filter(o=>rm[o.key]).length;
+  const notDone=occ.filter(o=>!rm[o.key]), devs=occ.filter(o=>stat(o)==='dev'), iss=db.issues.filter(i=>i.date===d);
+  const pct=occ.length?Math.round(done/occ.length*100):100;
+  return `<h2>Náhled denního reportu</h2>
+  <div class="email"><div class="email-h"><div><b>Od:</b> HACCP deník</div><div><b>Komu:</b> majitel provozovny</div>
+  <div><b>Předmět:</b> ${esc(db.business.name)} – ${fmtD(d)} – splněno ${done} z ${occ.length}</div></div>
+  <div class="email-b"><h4>Souhrn</h4><p style="margin:0">Splněno <b>${done} z ${occ.length}</b> úkolů (${pct} %).</p>
+  ${notDone.length?`<h4>❌ Nesplněno (${notDone.length})</h4><ul>${notDone.map(o=>`<li>${esc(o.task.name)}${occLabel(o)!=='—'?' – '+esc(occLabel(o)):''}${o.task.assignee?' – měl(a) udělat '+esc(empName(o.task.assignee)):''}</li>`).join('')}</ul>`:''}
+  ${devs.length?`<h4>⚠ Odchylky teplot (${devs.length})</h4><ul>${devs.map(o=>{const r=rm[o.key];return `<li><b>${esc(occLabel(o))}: ${num(r.value)} °C</b> (limit ${limitLabel(o.dev)}) – ${esc(empName(r.by))} ${r.time}<br>Nápravné opatření: ${esc(r.corrective)}</li>`}).join('')}</ul>`:''}
+  ${iss.length?`<h4>🔧 Závady (${iss.length})</h4><ul>${iss.map(i=>`<li>${esc(i.deviceName||'Bez zařízení')}: ${esc(i.description)}${i.solution?' – vyřešeno: '+esc(i.solution):' – <b>otevřená</b>'}</li>`).join('')}</ul>`:''}
+  ${!notDone.length&&!devs.length&&!iss.length?'<h4>✅ Všechno v pořádku</h4>':''}
+  </div></div><p class="hint">V ostré verzi tohle přijde majiteli automaticky e-mailem na konci dne.</p>
+  <div class="actions"><button class="btn primary" data-act="close">Zavřít</button></div>`;
+}
+
+/* ================= MAJITEL: Úkoly ================= */
+const TEMPLATES=[
+  {name:'Kontrola teplot lednic a mrazáků',kind:'temp',devTypes:['fridge','freezer','vitrine'],days:ALL_DAYS,slots:2,instructions:'Odečti teplotu z teploměru uvnitř zařízení a zapiš ji. Když je mimo limit, napiš, co se stalo a jak jsi to vyřešil.'},
+  {name:'Úklid WC',kind:'check',devTypes:['wc'],days:ALL_DAYS,slots:2,instructions:'Doplnit papír a mýdlo, umýt umyvadlo, mísu a podlahu, vynést koš.'},
+  {name:'Úklid a dezinfekce pracovních ploch',kind:'check',devTypes:[],days:ALL_DAYS,slots:1,instructions:'Po skončení výroby umýt a vydezinfikovat pracovní plochy, prkénka a nože.'},
+  {name:'Kontrola dat spotřeby surovin',kind:'check',devTypes:['fridge'],days:ALL_DAYS,slots:1,instructions:'Projít lednici, prošlé suroviny vyřadit a zapsat do poznámky.'},
+  {name:'Čištění a dezinfekce výrobníku ledu',kind:'check',devTypes:['ice'],days:[1],slots:1,instructions:'Vypnout, vysypat led, umýt, vydezinfikovat, opláchnout, nechat oschnout a zapnout.'},
+  {name:'Sanitace myčky nádobí',kind:'check',devTypes:['dish'],days:ALL_DAYS,slots:1,instructions:'Vypustit, vyčistit sítka, doplnit chemii.'},
+  {name:'Vynesení odpadu a dezinfekce nádob',kind:'check',devTypes:[],days:ALL_DAYS,slots:1,instructions:'Vynést odpad, umýt a vydezinfikovat koše.'},
+  {name:'Velký úklid skladu',kind:'check',devTypes:[],days:[5],slots:1,instructions:'Vytřít podlahu, setřít regály, nic nesmí ležet na zemi.'},
+  {name:'Kontrola lékárničky',kind:'check',devTypes:[],days:[1],slots:1,instructions:'Zkontrolovat obsah a data spotřeby, chybějící doplnit.'}
+];
+function viewTasks(){
+  let h=`<div class="page-head"><div><h1>Úkoly</h1><div class="sub">Co se má v provozovně dělat a kdy. Zaměstnanci to uvidí v záložce Dnes.</div></div>
+    <div class="head-actions"><button class="btn" data-act="tpl-open">+ Ze šablon</button><button class="btn primary" data-act="task-new">+ Nový úkol</button></div></div>`;
+  if(!db.tasks.length) return h+`<div class="card empty">Zatím žádné úkoly. Začni třeba přes <b>Ze šablon</b>.</div>`;
+  return h+db.tasks.map(t=>{
+    const devs=t.deviceIds.map(devById).filter(Boolean);
+    return `<div class="card list-item ${t.active===false?'inactive':''}"><div class="li-main"><h3>${esc(t.name)}</h3>
+      <div class="meta">${t.kind==='temp'?'🌡 Kontrola teploty':'☑ Úkol k odškrtnutí'} · ${daysLabel(t.days)} · ${t.slots===2?'2× denně (ráno, večer)':'1× denně'} · ${t.assignee?esc(empName(t.assignee)):'kdokoli ze směny'}</div>
+      ${devs.length?`<div class="tags">${devs.map(dv=>`<span class="tag">${esc(dv.name)}</span>`).join('')}</div>`:''}</div>
+      <div class="li-actions"><label class="toggle"><input type="checkbox" data-change="task-active" data-id="${t.id}" ${t.active!==false?'checked':''}> aktivní</label>
+      <button class="btn sm" data-act="task-edit" data-id="${t.id}">Upravit</button><button class="btn sm ghost-bad" data-act="task-del" data-id="${t.id}">Smazat</button></div></div>`;
+  }).join('');
+}
+function taskForm(t){
+  t=t||{name:'',kind:'check',deviceIds:[],days:ALL_DAYS.slice(),slots:1,assignee:null,instructions:''};
+  return `<h2>${t.id?'Upravit úkol':'Nový úkol'}</h2>
+  <label class="f">Název<input type="text" name="name" value="${esc(t.name)}" placeholder="Např. Úklid WC"></label>
+  <div class="field"><span class="lbl">Typ</span><div class="radios">
+    <label><input type="radio" name="kind" value="check" data-change="task-kind" ${t.kind!=='temp'?'checked':''}> Úkol k odškrtnutí (hotovo / nehotovo)</label>
+    <label><input type="radio" name="kind" value="temp" data-change="task-kind" ${t.kind==='temp'?'checked':''}> Kontrola teploty (zapisuje se číslo)</label></div></div>
+  <div class="field"><span class="lbl">Zařízení <small>– nepovinné; u každého vybraného zařízení vznikne samostatný řádek</small></span>
+    <div class="checks">${db.devices.map(dv=>`<label class="ck ${isTempDev(dv)?'':'notemp'}"><input type="checkbox" name="dev" value="${dv.id}" ${t.deviceIds.includes(dv.id)?'checked':''}> ${esc(dv.name)}</label>`).join('')||'<span class="hint">Nejdřív přidej zařízení v záložce Zařízení.</span>'}</div></div>
+  <div class="field"><span class="lbl">Ve které dny</span><div class="days">${DAYS.map((n,i)=>`<label class="day"><input type="checkbox" name="day" value="${i+1}" ${t.days.includes(i+1)?'checked':''}><span>${n}</span></label>`).join('')}
+    <button class="link" data-act="days-all">každý den</button></div></div>
+  <div class="two"><label class="f">Kolikrát za den<select name="slots"><option value="1">1× denně</option><option value="2" ${t.slots===2?'selected':''}>2× denně (ráno a večer)</option></select></label>
+  <label class="f">Kdo to dělá<select name="assignee"><option value="">Kdokoli ze směny</option>${db.employees.map(e=>`<option value="${e.id}" ${e.id===t.assignee?'selected':''}>${esc(e.name)}</option>`).join('')}</select></label></div>
+  <label class="f">Postup pro zaměstnance <small>– nepovinné</small><textarea name="instructions" rows="3">${esc(t.instructions)}</textarea></label>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="task-save" data-id="${t.id||''}">Uložit</button></div>`;
+}
+function tplForm(){
+  const have=new Set(db.tasks.map(t=>t.name));
+  return `<h2>Přidat úkoly ze šablon</h2><p class="hint">Nejčastější úkoly v gastru. Zařízení se přiřadí automaticky podle typu, potom je můžeš upravit.</p>
+  <div class="radios" style="margin-top:10px">${TEMPLATES.map((tp,i)=>`<label><input type="checkbox" name="tpl" value="${i}" ${have.has(tp.name)?'disabled':''}> ${esc(tp.name)} <span class="hint">– ${daysLabel(tp.days)}${tp.slots===2?', 2× denně':''}${have.has(tp.name)?' · už máte':''}</span></label>`).join('')}</div>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="tpl-add">Přidat vybrané</button></div>`;
+}
+
+/* ================= MAJITEL: Zařízení ================= */
+function viewDevices(){
+  let h=`<div class="page-head"><div><h1>Zařízení</h1><div class="sub">Lednice, mrazáky, výrobníky ledu, WC… U chlazení nastav teplotní limit.</div></div>
+    <div class="head-actions"><button class="btn primary" data-act="dev-new">+ Přidat zařízení</button></div></div>`;
+  if(!db.devices.length) return h+`<div class="card empty">Zatím žádná zařízení.</div>`;
+  return h+db.devices.map(dv=>{
+    const used=db.tasks.filter(t=>t.deviceIds.includes(dv.id)).map(t=>t.name);
+    return `<div class="card list-item"><div class="li-main"><h3>${esc(dv.name)}</h3>
+      <div class="meta">${esc((DEVICE_TYPES[dv.type]||DEVICE_TYPES.other).label)} · ${isTempDev(dv)?'limit '+limitLabel(dv):'bez měření teploty'}</div>
+      ${used.length?`<div class="tags">${used.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:'<div class="meta">Zatím není v žádném úkolu.</div>'}</div>
+      <div class="li-actions"><button class="btn sm" data-act="dev-edit" data-id="${dv.id}">Upravit</button><button class="btn sm ghost-bad" data-act="dev-del" data-id="${dv.id}">Smazat</button></div></div>`;
+  }).join('');
+}
+function devForm(dv){
+  dv=dv||{name:'',type:'fridge',min:0,max:5};
+  const temp=(DEVICE_TYPES[dv.type]||{}).temp;
+  return `<h2>${dv.id?'Upravit zařízení':'Nové zařízení'}</h2>
+  <label class="f">Název<input type="text" name="name" value="${esc(dv.name)}" placeholder="Např. Lednice – bar"></label>
+  <label class="f">Typ<select name="type" data-change="dev-type">${Object.entries(DEVICE_TYPES).map(([k,v])=>`<option value="${k}" ${k===dv.type?'selected':''}>${v.label}</option>`).join('')}</select></label>
+  <div class="two temp-fields ${temp?'':'hidden'}"><label class="f">Minimální teplota (°C)<input type="number" step="0.5" name="min" value="${dv.min??''}"></label>
+  <label class="f">Maximální teplota (°C)<input type="number" step="0.5" name="max" value="${dv.max??''}"></label></div>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="dev-save" data-id="${dv.id||''}">Uložit</button></div>`;
+}
+
+/* ================= MAJITEL: Zaměstnanci ================= */
+function viewPeople(){
+  const from=addDays(ui.date,-6);
+  let h=`<div class="page-head"><div><h1>Zaměstnanci</h1><div class="sub">Kdo v provozovně plní úkoly. Přihlašování dořešíme v ostré verzi – teď se zaměstnanec vybírá nahoře.</div></div>
+    <div class="head-actions"><button class="btn primary" data-act="emp-new">+ Přidat zaměstnance</button></div></div>`;
+  if(!db.employees.length) return h+`<div class="card empty">Zatím žádní zaměstnanci.</div>`;
+  return h+`<div class="card"><div class="table-wrap"><table><thead><tr><th>Jméno</th><th>Záznamů za 7 dní</th><th>Přiřazené úkoly</th><th>Školení</th><th></th></tr></thead><tbody>
+  ${db.employees.map(e=>{
+    const n=db.records.filter(r=>r.by===e.id&&r.date>=from&&r.date<=ui.date).length;
+    const tasks=db.tasks.filter(t=>t.assignee===e.id).map(t=>esc(t.name)).join(', ')||'<span class="small">jen společné úkoly</span>';
+    const tr=db.trainings.map(t=>{const a=db.acks.find(x=>x.trainingId===t.id&&x.employeeId===e.id);return `<span class="tag ${a?'ok':'bad'}" title="${esc(t.title)}">${a?'✓':'✗'} ${esc(t.title.split(' ')[0])}</span>`}).join(' ');
+    return `<tr><td><b>${esc(e.name)}</b></td><td>${n}</td><td>${tasks}</td><td><div class="tags" style="margin:0">${tr}</div></td>
+      <td style="white-space:nowrap"><button class="btn sm" data-act="emp-edit" data-id="${e.id}">Upravit</button> <button class="btn sm ghost-bad" data-act="emp-del" data-id="${e.id}">Smazat</button></td></tr>`;
+  }).join('')}</tbody></table></div></div>`;
+}
+
+/* ================= MAJITEL: Školení ================= */
+function viewTrainingOwner(){
+  let h=`<div class="page-head"><div><h1>Školení</h1><div class="sub">Dokumenty, které si zaměstnanci musí přečíst a potvrdit (HACCP, BOZP, provozní řád…).</div></div>
+    <div class="head-actions"><button class="btn primary" data-act="tr-new">+ Nový dokument</button></div></div>`;
+  if(!db.trainings.length) return h+`<div class="card empty">Zatím žádné dokumenty.</div>`;
+  return h+db.trainings.map(tr=>{
+    const st=db.employees.map(e=>{const a=db.acks.find(x=>x.trainingId===tr.id&&x.employeeId===e.id);
+      return `<span class="tag ${a?'ok':'bad'}">${esc(e.name)}${a?' · '+fmtShort(a.date):' · chybí'}</span>`}).join('');
+    const n=db.employees.filter(e=>db.acks.find(x=>x.trainingId===tr.id&&x.employeeId===e.id)).length;
+    return `<div class="card list-item"><div class="li-main"><h3>${esc(tr.title)}</h3><div class="meta">Potvrdilo ${n} z ${db.employees.length}</div><div class="tags">${st}</div></div>
+      <div class="li-actions"><button class="btn sm" data-act="tr-read" data-id="${tr.id}">Náhled</button><button class="btn sm" data-act="tr-edit" data-id="${tr.id}">Upravit</button><button class="btn sm ghost-bad" data-act="tr-del" data-id="${tr.id}">Smazat</button></div></div>`;
+  }).join('');
+}
+function trForm(tr){
+  tr=tr||{title:'',body:''};
+  return `<h2>${tr.id?'Upravit dokument':'Nový dokument'}</h2>
+  <label class="f">Název<input type="text" name="title" value="${esc(tr.title)}" placeholder="Např. Provozní řád kuchyně"></label>
+  <label class="f">Text <small>– odstavce odděl prázdným řádkem</small><textarea name="body" rows="12">${esc(tr.body)}</textarea></label>
+  ${tr.id?'<p class="hint">Po úpravě textu zůstanou dosavadní potvrzení platná. (V ostré verzi by šlo vyžádat nové potvrzení.)</p>':''}
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="tr-save" data-id="${tr.id||''}">Uložit</button></div>`;
+}
+
+/* ================= MAJITEL: Záznamy pro kontrolu ================= */
+function viewRecords(){
+  const from=ui.recFrom||addDays(ui.date,-6), to=ui.recTo||ui.date, f=ui.recFilter, rm=recMap();
+  let rows=[];
+  for(const r of db.records) if(r.date>=from&&r.date<=to) rows.push({date:r.date,time:r.time,task:r.taskName,dev:[r.deviceName,r.slot].filter(Boolean).join(' · '),kind:r.kind,r});
+  if(ui.recMissed&&from<=to){
+    let d=from,guard=0;
+    while(d<=to&&guard++<400){for(const o of occurrences(d)) if(!rm[o.key]) rows.push({date:d,time:'',task:o.task.name,dev:occLabel(o),kind:o.task.kind,o,s:stat(o)});d=addDays(d,1)}
+  }
+  if(f==='temp') rows=rows.filter(x=>x.kind==='temp');
+  if(f==='check') rows=rows.filter(x=>x.kind==='check');
+  if(f==='dev') rows=rows.filter(x=>!x.r||x.r.ok===false);
+  const so=x=>x.time||(x.o&&x.o.slot==='Ráno'?'08:00':x.o&&x.o.slot==='Večer'?'21:00':'12:00');
+  rows.sort((a,b)=>a.date.localeCompare(b.date)||so(a).localeCompare(so(b))||a.task.localeCompare(b.task));
+  const iss=db.issues.filter(i=>i.date>=from&&i.date<=to);
+  let h=`<div class="print-only"><h1>${esc(db.business.name)} – záznamy HACCP</h1><p>Období ${fmtD(from)} – ${fmtD(to)} · vytištěno ${fmtD(REAL_TODAY)} ${nowTime()}</p></div>
+  <div class="page-head no-print"><div><h1>Záznamy pro kontrolu</h1><div class="sub">Všechno na jednom místě – když přijde kontrola, vytiskneš nebo uložíš jako PDF.</div></div>
+    <div class="head-actions"><button class="btn primary" data-act="rec-print">🖨 Tisk / uložit PDF</button></div></div>
+  <div class="card no-print"><div class="filters">
+    <label>Od<input type="date" value="${from}" data-change="rec-from"></label>
+    <label>Do<input type="date" value="${to}" data-change="rec-to"></label>
+    <label>Zobrazit<select data-change="rec-filter">
+      <option value="all" ${f==='all'?'selected':''}>Všechny záznamy</option><option value="temp" ${f==='temp'?'selected':''}>Jen teploty</option>
+      <option value="check" ${f==='check'?'selected':''}>Jen úkoly</option><option value="dev" ${f==='dev'?'selected':''}>Jen odchylky a nesplněné</option></select></label>
+    <label class="inline-check"><input type="checkbox" data-change="rec-missed" ${ui.recMissed?'checked':''}> i nesplněné úkoly</label>
+  </div><p class="hint" style="margin:10px 0 0">V ostré verzi se u každého záznamu ukládá skutečný čas zápisu, takže nejde nic dopsat zpětně.</p></div>
+  <div class="card"><h3>Záznamy úkolů a teplot (${rows.length})</h3>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Datum</th><th>Čas</th><th>Úkol</th><th>Zařízení · směna</th><th>Výsledek</th><th>Provedl(a)</th><th>Poznámka / nápravné opatření</th></tr></thead><tbody>
+  ${rows.map(x=>{const r=x.r;
+    const res=r?(r.kind==='temp'?`${num(r.value)} °C${r.ok===false?' <span class="pill warn">mimo limit</span>':''}<div class="small">limit ${num(r.min)} až ${num(r.max)} °C</div>`:'✓ hotovo'):pill(x.s);
+    return `<tr><td style="white-space:nowrap">${fmtShort(x.date)}</td><td>${x.time}</td><td>${esc(x.task)}</td><td>${esc(x.dev)}</td><td>${res}</td><td>${r?esc(empName(r.by)):''}</td>
+      <td class="${r&&r.corrective?'warn-text':''}">${r&&r.corrective?esc(r.corrective):''}${r&&r.note?esc(r.note):''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Ve zvoleném období nejsou žádné záznamy.</div>'}</div>
+  <div class="card"><h3>Závady a nápravná opatření (${iss.length})</h3>${iss.length?`<div class="table-wrap"><table><thead><tr><th>Datum</th><th>Zařízení</th><th>Co se stalo</th><th>Řešení</th><th>Nahlásil(a)</th></tr></thead><tbody>
+  ${iss.map(i=>`<tr><td style="white-space:nowrap">${fmtShort(i.date)} ${i.time}</td><td>${esc(i.deviceName||'—')}</td><td>${esc(i.description)}</td><td>${i.solution?esc(i.solution):'<span class="pill bad">otevřená</span>'}</td><td>${esc(empName(i.by))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Žádné závady.</div>'}</div>
+  <div class="card"><h3>Proškolení zaměstnanců</h3><div class="table-wrap"><table><thead><tr><th>Zaměstnanec</th><th>Dokument</th><th>Potvrzeno</th></tr></thead><tbody>
+  ${db.employees.flatMap(e=>db.trainings.map(t=>{const a=db.acks.find(x=>x.trainingId===t.id&&x.employeeId===e.id);
+    return `<tr><td>${esc(e.name)}</td><td>${esc(t.title)}</td><td>${a?fmtD(a.date)+' '+a.time:'<span class="pill bad">nepotvrzeno</span>'}</td></tr>`})).join('')||'<tr><td colspan="3" class="small">—</td></tr>'}</tbody></table></div></div>`;
+  return h;
+}
+
+/* ================= Poznámky k demu ================= */
+function ctxLabel(){const tab=TABS[ui.role].find(x=>x[0]===ui.tab[ui.role]);return (ui.role==='owner'?'Majitel':'Zaměstnanec')+' · '+(tab?tab[1]:'')}
+function notesForm(){
+  return `<h2>Poznámky k demu</h2>
+  <p class="hint">Napiš, co je blbě, co chybí nebo co by se hodilo. Uloží se k tomu, na které obrazovce jsi byl. Poznámky zůstanou i po obnovení demo dat.</p>
+  <textarea id="noteText" rows="3" placeholder="Např. U lednic by se hodila fotka teploměru…"></textarea>
+  <div class="hint" style="margin-top:4px">Obrazovka: <b>${esc(ctxLabel())}</b></div>
+  <div class="actions" style="margin-top:8px"><button class="btn primary" data-act="note-add">Uložit poznámku</button></div>
+  <h3 style="margin-top:8px">Uložené poznámky (${notes.length})</h3>
+  <div class="notes-list">${notes.length?notes.slice().reverse().map(n=>`<div class="note-item"><div><div class="ctx">${esc(n.when)} · ${esc(n.ctx)}</div>${esc(n.text)}</div><button class="link" data-act="note-del" data-id="${n.id}" title="Smazat">✕</button></div>`).join(''):'<p class="hint">Zatím nic.</p>'}</div>
+  ${notes.length?`<div class="actions"><button class="btn" data-act="notes-copy">Kopírovat vše</button><button class="btn" data-act="notes-dl">Stáhnout jako .txt</button></div>`:''}
+  <div class="danger-zone"><button class="btn danger" data-act="reset-demo">Obnovit demo data</button><span class="hint">Vrátí ukázkovou provozovnu do původního stavu. Poznámky zůstanou.</span></div>
+  <div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`;
+}
+const notesText=()=>notes.map(n=>`[${n.when}] ${n.ctx}\n${n.text}\n`).join('\n');
+
+/* ================= Modální okno ================= */
+function openModal(html,wide){$('#modal').innerHTML=`<div class="overlay" data-act="close-overlay"><div class="dialog ${wide?'wide':''}" role="dialog">${html}</div></div>`;return $('#modal .dialog')}
+function closeModal(){$('#modal').innerHTML=''}
+const dlg=()=>$('#modal .dialog');
+const val=n=>{const el=dlg().querySelector(`[name="${n}"]`);return el?el.value.trim():''};
+const checked=n=>[...dlg().querySelectorAll(`[name="${n}"]:checked`)].map(x=>x.value);
+
+/* ================= Akce (kliknutí) ================= */
+const A={
+  role:el=>{ui.role=el.dataset.role;saveUi();render();window.scrollTo(0,0)},
+  tab:el=>{ui.tab[ui.role]=el.dataset.tab;saveUi();render();window.scrollTo(0,0)},
+  'day-prev':()=>{ui.date=addDays(ui.date,-1);render()},
+  'day-next':()=>{ui.date=addDays(ui.date,1);render()},
+  'day-today':()=>{ui.date=REAL_TODAY;render()},
+  close:()=>closeModal(),
+  'close-overlay':(el,e)=>{if(e.target===el)closeModal()},
+  chip:el=>{const ta=el.closest('.corr').querySelector('textarea');ta.value=(ta.value?ta.value.replace(/\s+$/,'')+'. ':'')+el.dataset.text;ta.focus()},
+  'save-temp':el=>{
+    const row=el.closest('.row'), o=findOcc(el.dataset.key); if(!o) return;
+    const raw=row.querySelector('.temp-in').value, v=parseFloat(String(raw).replace(',','.'));
+    if(isNaN(v)){toast('Zadej teplotu');row.querySelector('.temp-in').focus();return}
+    const ok=v>=o.dev.min&&v<=o.dev.max, corr=row.querySelector('.corr-in').value.trim();
+    if(!ok&&!corr){row.querySelector('.corr').classList.remove('hidden');toast('Teplota je mimo limit – vyplň, co se stalo a jak jsi to vyřešil');row.querySelector('.corr-in').focus();return}
+    db.records.push(makeRecord(o,{value:round1(v),ok,corrective:ok?'':corr}));save();render();
+    toast(ok?'Uloženo ✓':'Uloženo s nápravným opatřením');
+  },
+  'save-check':el=>{
+    const row=el.closest('.row'), o=findOcc(el.dataset.key); if(!o) return;
+    db.records.push(makeRecord(o,{note:row.querySelector('.note-in').value.trim()}));save();render();toast('Hotovo ✓');
+  },
+  undo:el=>{if(!confirm('Zrušit tento záznam?'))return;db.records=db.records.filter(r=>r.key!==el.dataset.key);save();render()},
+  'issue-new':()=>openModal(`<h2>Nahlásit závadu</h2>
+    <label class="f">Zařízení<select name="dev"><option value="">— bez zařízení —</option>${db.devices.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></label>
+    <label class="f">Co se stalo<textarea name="desc" rows="3" placeholder="Např. lednice na baru nechladí, teplota 12 °C"></textarea></label>
+    <label class="f">Jak jste to vyřešili <small>– když to ještě není vyřešené, nech prázdné, majitel uvidí otevřenou závadu</small><textarea name="sol" rows="2"></textarea></label>
+    <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="issue-save">Nahlásit</button></div>`),
+  'issue-save':()=>{
+    const desc=val('desc'); if(!desc){toast('Popiš, co se stalo');return}
+    const dv=devById(val('dev'));
+    db.issues.push({id:uid(),date:ui.date,time:nowTime(),deviceId:dv?dv.id:null,deviceName:dv?dv.name:'',description:desc,solution:val('sol'),by:ui.role==='staff'?ui.me:'owner'});
+    save();closeModal();render();toast('Závada nahlášena');
+  },
+  'issue-solve':el=>{const i=db.issues.find(x=>x.id===el.dataset.id);const s=prompt('Jak byla závada vyřešena?');if(i&&s&&s.trim()){i.solution=s.trim();save();render()}},
+  'tr-read':el=>{
+    const tr=db.trainings.find(x=>x.id===el.dataset.id); if(!tr) return;
+    const staff=ui.role==='staff', a=staff&&db.acks.find(x=>x.trainingId===tr.id&&x.employeeId===ui.me);
+    const d=openModal(`<h2>${esc(tr.title)}</h2><div class="doc-scroll" id="docScroll">${paras(tr.body)}</div>
+      ${staff?(a?`<p><span class="pill ok">Potvrzeno ${fmtD(a.date)} ${a.time}</span></p>`:
+      `<label class="ack"><input type="checkbox" id="ackChk" data-change="ack-chk" disabled> <span>Přečetl(a) jsem celý dokument, rozumím mu a budu se jím řídit.</span></label><div class="hint" id="ackHint">Dočti text až dolů, pak půjde potvrdit.</div>`):'<p class="hint">Náhled – takhle dokument uvidí zaměstnanec.</p>'}
+      <div class="actions"><button class="btn" data-act="close">Zavřít</button>${staff&&!a?`<button class="btn primary" id="ackBtn" data-act="tr-ack" data-id="${tr.id}" disabled>Potvrdit</button>`:''}</div>`,true);
+    const sc=d.querySelector('#docScroll'), chk=d.querySelector('#ackChk');
+    if(chk){const test=()=>{if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-8){chk.disabled=false;const hn=d.querySelector('#ackHint');if(hn)hn.textContent='Teď můžeš potvrdit.'}};sc.addEventListener('scroll',test);test()}
+  },
+  'tr-ack':el=>{db.acks.push({trainingId:el.dataset.id,employeeId:ui.me,date:ui.date,time:nowTime()});save();closeModal();render();toast('Potvrzeno ✓')},
+  'biz-rename':()=>{const n=prompt('Název provozovny',db.business.name);if(n&&n.trim()){db.business.name=n.trim();save();render()}},
+  'report-open':()=>openModal(reportHtml(ui.date),true),
+  'task-new':()=>{const d=openModal(taskForm(),true);d.classList.toggle('kind-temp',false)},
+  'task-edit':el=>{const t=db.tasks.find(x=>x.id===el.dataset.id);const d=openModal(taskForm(t),true);d.classList.toggle('kind-temp',t.kind==='temp')},
+  'days-all':()=>dlg().querySelectorAll('[name="day"]').forEach(c=>c.checked=true),
+  'task-save':el=>{
+    const name=val('name'), kind=checked('kind')[0]||'check', days=checked('day').map(Number);
+    let devs=checked('dev'); if(kind==='temp') devs=devs.filter(id=>isTempDev(devById(id)));
+    if(!name){toast('Vyplň název');return}
+    if(!days.length){toast('Vyber aspoň jeden den');return}
+    if(kind==='temp'&&!devs.length){toast('U kontroly teploty vyber aspoň jedno zařízení s limitem');return}
+    const data={name,kind,deviceIds:devs,days,slots:Number(val('slots')),assignee:val('assignee')||null,instructions:val('instructions')};
+    const id=el.dataset.id;
+    if(id) Object.assign(db.tasks.find(x=>x.id===id),data); else db.tasks.push(Object.assign({id:uid(),active:true},data));
+    save();closeModal();render();toast('Úkol uložen');
+  },
+  'task-del':el=>{if(!confirm('Smazat úkol? Už provedené záznamy zůstanou v historii.'))return;db.tasks=db.tasks.filter(t=>t.id!==el.dataset.id);save();render()},
+  'tpl-open':()=>openModal(tplForm()),
+  'tpl-add':()=>{
+    const sel=checked('tpl').map(Number); if(!sel.length){toast('Vyber aspoň jednu šablonu');return}
+    for(const i of sel){const tp=TEMPLATES[i];
+      let devs=db.devices.filter(d=>tp.devTypes.includes(d.type)); if(tp.kind==='temp') devs=devs.filter(isTempDev);
+      db.tasks.push({id:uid(),name:tp.name,kind:tp.kind,deviceIds:devs.map(d=>d.id),days:tp.days.slice(),slots:tp.slots,assignee:null,instructions:tp.instructions,active:true})}
+    save();closeModal();render();toast('Přidáno '+sel.length+' úkolů');
+  },
+  'dev-new':()=>openModal(devForm()),
+  'dev-edit':el=>openModal(devForm(devById(el.dataset.id))),
+  'dev-save':el=>{
+    const name=val('name'), type=val('type'); if(!name){toast('Vyplň název');return}
+    let min=null,max=null;
+    if(DEVICE_TYPES[type].temp){min=parseFloat(val('min').replace(',','.'));max=parseFloat(val('max').replace(',','.'));
+      if(isNaN(min)||isNaN(max)||min>=max){toast('Zadej platný teplotní limit (minimum menší než maximum)');return}}
+    const id=el.dataset.id;
+    if(id) Object.assign(devById(id),{name,type,min,max}); else db.devices.push({id:uid(),name,type,min,max});
+    save();closeModal();render();toast('Zařízení uloženo');
+  },
+  'dev-del':el=>{if(!confirm('Smazat zařízení? Odebere se i z úkolů, historie záznamů zůstane.'))return;
+    const id=el.dataset.id; db.devices=db.devices.filter(d=>d.id!==id); db.tasks.forEach(t=>t.deviceIds=t.deviceIds.filter(x=>x!==id)); save();render()},
+  'emp-new':()=>openModal(empForm()),
+  'emp-edit':el=>openModal(empForm(db.employees.find(e=>e.id===el.dataset.id))),
+  'emp-save':el=>{const name=val('name');if(!name){toast('Vyplň jméno');return}
+    const id=el.dataset.id; if(id) db.employees.find(e=>e.id===id).name=name; else db.employees.push({id:uid(),name});
+    save();closeModal();render()},
+  'emp-del':el=>{if(!confirm('Smazat zaměstnance? Jeho úkoly přejdou na „kdokoli ze směny“, historie zůstane.'))return;
+    const id=el.dataset.id; db.employees=db.employees.filter(e=>e.id!==id); db.tasks.forEach(t=>{if(t.assignee===id)t.assignee=null}); save();render()},
+  'tr-new':()=>openModal(trForm(),true),
+  'tr-edit':el=>openModal(trForm(db.trainings.find(t=>t.id===el.dataset.id)),true),
+  'tr-save':el=>{const title=val('title'),body=dlg().querySelector('[name="body"]').value;if(!title){toast('Vyplň název');return}
+    const id=el.dataset.id; if(id) Object.assign(db.trainings.find(t=>t.id===id),{title,body}); else db.trainings.push({id:uid(),title,body});
+    save();closeModal();render()},
+  'tr-del':el=>{if(!confirm('Smazat dokument včetně potvrzení?'))return;const id=el.dataset.id;db.trainings=db.trainings.filter(t=>t.id!==id);db.acks=db.acks.filter(a=>a.trainingId!==id);save();render()},
+  'rec-print':()=>window.print(),
+  'notes-open':()=>{openModal(notesForm(),true);setTimeout(()=>{const t=$('#noteText');if(t)t.focus()},50)},
+  'note-add':()=>{const t=$('#noteText').value.trim();if(!t){toast('Napiš poznámku');return}
+    const n=new Date();notes.push({id:uid(),when:n.getDate()+'. '+(n.getMonth()+1)+'. '+n.getFullYear()+' '+nowTime(),ctx:ctxLabel(),text:t});
+    saveNotes();renderTop();openModal(notesForm(),true);toast('Poznámka uložena')},
+  'note-del':el=>{notes=notes.filter(n=>n.id!==el.dataset.id);saveNotes();renderTop();openModal(notesForm(),true)},
+  'notes-copy':()=>{const txt=notesText();
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Zkopírováno – můžeš vložit do zprávy'),()=>{
+      const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Zkopírováno')})},
+  'notes-dl':()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([notesText()],{type:'text/plain;charset=utf-8'}));a.download='poznamky-haccp-demo.txt';a.click()},
+  'reset-demo':()=>{if(!confirm('Obnovit demo data? Všechny změny v úkolech, zařízeních a záznamech se smažou. Poznámky zůstanou.'))return;
+    db=seed();save();ui.date=REAL_TODAY;closeModal();render();toast('Demo data obnovena')}
+};
+function empForm(e){e=e||{name:''};return `<h2>${e.id?'Upravit zaměstnance':'Nový zaměstnanec'}</h2>
+  <label class="f">Jméno<input type="text" name="name" value="${esc(e.name)}" placeholder="Např. Karel Svoboda"></label>
+  <p class="hint">V ostré verzi sem přibude e-mail nebo telefon pro přihlášení a role (admin / zaměstnanec).</p>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="emp-save" data-id="${e.id||''}">Uložit</button></div>`}
+
+/* ================= Změny formulářových prvků ================= */
+const C={
+  me:el=>{ui.me=el.value;saveUi();render()},
+  'show-all':el=>{ui.showAll=el.checked;saveUi();render()},
+  'task-kind':el=>dlg().classList.toggle('kind-temp',el.value==='temp'),
+  'task-active':el=>{const t=db.tasks.find(x=>x.id===el.dataset.id);t.active=el.checked;save();render()},
+  'dev-type':el=>{const ty=DEVICE_TYPES[el.value], box=dlg().querySelector('.temp-fields');box.classList.toggle('hidden',!ty.temp);
+    if(ty.temp){dlg().querySelector('[name="min"]').value=ty.min;dlg().querySelector('[name="max"]').value=ty.max}},
+  'ack-chk':el=>{$('#ackBtn').disabled=!el.checked},
+  'rec-from':el=>{if(el.value){ui.recFrom=el.value;render()}},
+  'rec-to':el=>{if(el.value){ui.recTo=el.value;render()}},
+  'rec-filter':el=>{ui.recFilter=el.value;render()},
+  'rec-missed':el=>{ui.recMissed=el.checked;render()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act])A[el.dataset.act](el,e)});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-change]');if(el&&C[el.dataset.change])C[el.dataset.change](el,e)});
+document.addEventListener('input',e=>{
+  if(!e.target.classList.contains('temp-in')) return;
+  const el=e.target, v=parseFloat(el.value.replace(',','.')), corr=el.closest('.row').querySelector('.corr');
+  corr.classList.toggle('hidden',isNaN(v)||(v>=Number(el.dataset.min)&&v<=Number(el.dataset.max)));
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#modal').innerHTML){closeModal();return}
+  if(e.key==='Enter'&&(e.target.classList.contains('temp-in')||e.target.classList.contains('note-in'))){e.preventDefault();e.target.closest('.row').querySelector('.btn.primary').click()}
+});
+render();
+</script>
+</body>
+</html>
