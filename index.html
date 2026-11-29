@@ -2,8 +2,17 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HACCP deník – demo</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Kontrola teplot, úkoly, závady a školení pro gastro provozovny.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HACCP deník">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1b211e;--muted:#69716c;--line:#e3e6e1;--accent:#1d6f47;--accent-weak:#e5f1ea;--warn:#a85300;--warn-weak:#fdf1e3;--bad:#b3261e;--bad-weak:#fcebe9;--r:12px;--shadow:0 1px 2px rgba(0,0,0,.04),0 1px 8px rgba(0,0,0,.04)}
 *{box-sizing:border-box}
@@ -13,7 +22,10 @@ h1{font-size:22px;margin:0;line-height:1.2}
 h2{font-size:19px;margin:0 0 12px}
 h3{font-size:16px;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.install-btn{border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:9px;padding:5px 10px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.steps{margin:8px 0 0;padding-left:20px}
+.steps li{margin:6px 0}
 .topbar-in{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px}
 .brand{font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .badge{font-size:11px;font-weight:700;letter-spacing:.06em;background:var(--warn-weak);color:var(--warn);padding:2px 6px;border-radius:6px}
@@ -154,7 +166,7 @@ td.warn-text{color:#6b3a00}
 .email-b h4{margin:14px 0 6px;font-size:14px}
 .email-b ul{margin:0;padding-left:18px}
 .email-b li{margin:3px 0}
-.fab{position:fixed;right:16px;bottom:16px;z-index:30;background:#24302a;color:#fff;border:0;border-radius:99px;padding:12px 18px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:#24302a;color:#fff;border:0;border-radius:99px;padding:12px 18px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .fab .n{background:#fff;color:#24302a;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px}
 .note-item{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px;display:flex;gap:8px;align-items:flex-start}
 .note-item > div{flex:1;white-space:pre-wrap}
@@ -182,7 +194,7 @@ td.warn-text{color:#6b3a00}
   .row-input .temp-in,.row-input .note-in{flex:1;width:auto}
   .row-result{text-align:left}
   .two{grid-template-columns:1fr}
-  .fab{padding:10px 14px;right:12px;bottom:12px}
+  .fab{padding:10px 14px;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 @media print{
   .topbar,.tabs,.fab,.no-print,#modal,.toast,.demo-foot{display:none!important}
@@ -199,7 +211,7 @@ td.warn-text{color:#6b3a00}
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand">HACCP deník <span class="badge">DEMO</span></div>
+    <div class="brand">HACCP deník <span class="badge">DEMO</span> <button class="install-btn hidden" id="installBtn" data-act="install">⬇ Nainstalovat</button></div>
     <div class="seg-switch" id="roleSwitch">
       <button data-act="role" data-role="staff">Zaměstnanec</button>
       <button data-act="role" data-role="owner">Majitel</button>
@@ -830,7 +842,28 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#modal').innerHTML){closeModal();return}
   if(e.key==='Enter'&&(e.target.classList.contains('temp-in')||e.target.classList.contains('note-in'))){e.preventDefault();e.target.closest('.row').querySelector('.btn.primary').click()}
 });
+/* ================= PWA: instalace a offline ================= */
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let installEvt=null;
+function updateInstallBtn(){$('#installBtn').classList.toggle('hidden',isStandalone()||!(installEvt||isIOS))}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;updateInstallBtn()});
+window.addEventListener('appinstalled',()=>{installEvt=null;updateInstallBtn();toast('Aplikace je nainstalovaná')});
+A.install=()=>{
+  if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;updateInstallBtn()});return}
+  openModal(`<h2>Nainstalovat na plochu</h2>
+    <p>Na iPhonu a iPadu se aplikace instaluje ručně v Safari:</p>
+    <ol class="steps"><li>Dole klepni na <b>Sdílet</b> (čtvereček se šipkou nahoru).</li>
+    <li>Vyber <b>Přidat na plochu</b>.</li><li>Potvrď <b>Přidat</b>. Ikona HACCP deník se objeví na ploše.</li></ol>
+    <p class="hint">Pozor: nainstalovaná aplikace má na iPhonu vlastní data, oddělená od Safari. Poznámky k demu si proto před instalací zkopíruj.</p>
+    <div class="actions"><button class="btn primary" data-act="close">Rozumím</button></div>`);
+};
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 render();
+updateInstallBtn();
 </script>
 </body>
 </html>
