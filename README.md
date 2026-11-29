@@ -14,3 +14,9 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - Úkoly: opakování týdně i měsíčně (např. 2. pondělí v měsíci), checklist s body k odškrtnutí.
 - Školení: nahrání vlastního PDF (HACCP, BOZP), pozvánka odkazem pro nového zaměstnance.
 - Zaměstnanci: karty s aktivitou a detail – co má hotové a co ne.
+
+## Průvodce (krok za krokem)
+- Třetí volba nahoře „Průvodce“ (nebo tlačítko „Projít krok za krokem“ v Dnes) – hlavně pro mobil.
+- Nejdřív plán na dnes: úkoly se dají šipkami seřadit, pořadí se pamatuje. Klepnutím na úkol se začne rovnou jím.
+- Pak jeden úkol přes celou obrazovku (teplota s velkými − / +, checklist s velkými body) → „Hotovo, další →“.
+- „Přeskočit – udělám později“ pošle úkol na konec; na závěr shrnutí, co je hotové a co zbývá.
