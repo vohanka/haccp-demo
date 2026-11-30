@@ -315,7 +315,61 @@ body.wzrun .fab-l{display:none}
 .wz-fin .wz-sumlist{flex:1}
 .edit-name{cursor:pointer}
 .edit-name:hover::after{content:" ✎";color:var(--muted);font-size:16px}
+/* Mrazák */
+.stock-tools{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+.sgroups{margin-top:6px}
+.sgrp{border-top:1px solid var(--line)}
+.sgrp summary{display:flex;gap:10px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}
+.sgrp summary::-webkit-details-marker{display:none}
+.sgrp summary::before{content:"›";font-size:20px;line-height:1;color:var(--muted);transition:transform .15s;width:12px;flex:none}
+.sgrp[open] summary::before{transform:rotate(90deg)}
+.sgrp .grow{flex:1;min-width:0}
+.sgrp .small{font-size:12px;color:var(--muted)}
+.sq{font-weight:800;white-space:nowrap}
+.bagrow{display:flex;gap:10px;align-items:center;width:100%;border:0;border-top:1px dashed var(--line);background:none;padding:9px 4px 9px 22px;cursor:pointer;text-align:left;font-size:14px;color:var(--ink)}
+.bagrow:hover{background:#f6f7f4}
+.bagrow .grow{flex:1;min-width:0}
+.chev{color:var(--muted);font-size:18px}
+.code{font-family:ui-monospace,Consolas,monospace;font-weight:700;background:#eef0ec;border-radius:6px;padding:1px 6px;font-size:13px;white-space:nowrap}
+.code.big{font-size:17px;padding:3px 9px}
+.code-btn{font-family:ui-monospace,Consolas,monospace;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;cursor:pointer;color:var(--ink);margin:2px 0}
+.bag-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0;font-size:14px}
+.kv span{display:block;font-size:12px;color:var(--muted)}
+.kv small{color:var(--muted)}
+.bag-acts{display:flex;flex-direction:column;gap:8px}
+.bag-acts .btn{padding:13px;font-size:16px;white-space:normal}
+.trash-box{border:1px solid #f3c9c4;background:var(--bad-weak);border-radius:10px;padding:10px 12px}
+.trash-box .opt{background:#fff}
+.scan-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.scan-top h2{margin:0}
+.dialog.scan{max-width:520px}
+.scan-box{position:relative;background:#111;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:46vh;width:100%}
+.scan-box video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-frame{position:absolute;inset:16% 24%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.22);transition:border-color .15s}
+.scan-box.hit .scan-frame{border-color:#4ade80}
+#scanMsg{margin:8px 0;min-height:20px}
+#scanMsg.ok{color:var(--accent);font-weight:700}
+#scanMsg.bad{color:var(--bad);font-weight:700}
+.scan-manual{display:flex;gap:6px}
+.demo-links{font-size:12px;color:var(--muted);margin-top:4px}
+.demo-links .link{font-size:12px}
+.batch-sum{background:var(--accent-weak);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px;color:#14532f}
+.blist{margin-top:10px;border-top:1px solid var(--line)}
+.brow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.brow .grow{flex:1}
+.brow .bqty{width:100px;text-align:right;font-weight:700}
+.row-radios{flex-direction:row!important;gap:18px!important;flex-wrap:wrap}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+details.more summary small{color:var(--muted);font-weight:400}
+.cat-list{border-bottom:1px dashed var(--line);max-height:46vh;overflow-y:auto}
+.cat-row{padding-left:4px}
+.cat-row .small{display:block;font-size:12px;color:var(--muted)}
+.chip.flav{border-color:var(--line);cursor:default;display:inline-flex;align-items:center;gap:2px}
+.chip.flav .link{padding:0 2px;text-decoration:none;color:var(--muted)}
 @media (max-width:640px){
+  .dialog.scan{padding:14px}
+  #modal .overlay{padding:16px 8px}
   .topbar-in{gap:8px 10px;padding:8px 12px}
   .spacer{display:none}
   .datenav{width:100%;justify-content:space-between}
@@ -459,13 +513,14 @@ function seed(){
       {id:'d1',name:'Lednice – kuchyň',type:'fridge',min:0,max:5,preset:3},
       {id:'d2',name:'Lednice – bar',type:'fridge',min:0,max:5,preset:3},
       {id:'d3',name:'Mrazák – sklad',type:'freezer',min:-25,max:-18,preset:-20},
+      {id:'d9',name:'Mrazák – kuchyň',type:'freezer',min:-25,max:-18,preset:-20},
       {id:'d4',name:'Výrobník ledu – bar',type:'ice',min:null,max:null},
       {id:'d7',name:'Pracovní plocha – studená kuchyně',type:'surface',min:null,max:null},
       {id:'d8',name:'Pracovní plocha – teplá kuchyně',type:'surface',min:null,max:null},
       {id:'d5',name:'WC hosté',type:'wc',min:null,max:null},
       {id:'d6',name:'WC personál',type:'wc',min:null,max:null}],
     tasks:[
-      {id:'t1',name:'Kontrola teplot',kind:'temp',deviceIds:['d1','d2','d3'],freq:'weekly',days:W.slice(),slots:2,assignee:null,active:true,steps:[],
+      {id:'t1',name:'Kontrola teplot',kind:'temp',deviceIds:['d1','d2','d3','d9'],freq:'weekly',days:W.slice(),slots:2,assignee:null,active:true,steps:[],
         instructions:'Odečti teplotu z teploměru uvnitř zařízení. Předvolenou hodnotu dolaď tlačítky − a +, nebo ji přepiš.'},
       {id:'t2',name:'Úklid WC',kind:'check',deviceIds:['d5','d6'],freq:'weekly',days:W.slice(),slots:2,assignee:null,active:true,instructions:'',
         steps:['Doplnit papír, mýdlo a ručníky','Umýt umyvadlo a baterii','Umýt a vydezinfikovat mísu','Vytřít podlahu','Vynést koš']},
@@ -540,7 +595,54 @@ function seed(){
     }
   }
   data.issues.push({id:uid(),date:addDays(today,-3),time:'18:40',deviceId:'d4',deviceName:'Výrobník ledu – bar',description:'Výrobník přestal vyrábět led, ucpaný přívod vody.',solution:'Vyčištěn filtr na přívodu, výrobník znovu spuštěn, led z doby poruchy vyhozen.',by:'e1'});
+  data.stock=seedStock(today);
+  for(const e of data.employees) if(STOCK_PERMS[e.id]) e.perms=Object.assign({},STOCK_PERMS[e.id]);
   return data;
+}
+/* ---- Mrazák: ukázkový obsah (číselníky + zavakuované vaky) ---- */
+const STOCK_PERMS={e1:{stock:true,catalog:true},e2:{stock:true},e5:{stock:true,catalog:true,prices:true}};
+function seedStock(today){
+  const items=[
+    {id:'s1',name:'Krkovice',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2,price:189},
+    {id:'s2',name:'Kachní prsa',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2,price:420},
+    {id:'s3',name:'Hovězí líčka',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2,price:380},
+    {id:'s4',name:'Vepřový bůček',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2,price:169},
+    {id:'s5',name:'Kuřecí stehna',unit:'kg',fridgeDays:3,freezerMonths:3,thawDays:1,price:129},
+    {id:'s6',name:'Jehněčí kolínka',unit:'ks',fridgeDays:5,freezerMonths:4,thawDays:2,price:165},
+    {id:'s7',name:'Losos – filet',unit:'kg',fridgeDays:2,freezerMonths:2,thawDays:1,price:520},
+    {id:'s8',name:'Hovězí vývar',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2,price:60},
+    {id:'s9',name:'Telecí kýta',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2,price:450}];
+  const flavors=['BBQ marináda','Česnek a tymián','Sůl a pepř','Asijská marináda','Rozmarýn','Medová glazura','Bez ochucení'].map((n,i)=>({id:'f'+(i+1),name:n}));
+  const bags=[]; let n=1;
+  // várka: cnt vaků; states = stav každého vaku [stav, zařízení, od kdy]
+  const add=(itemId,flavor,vac,sv,qty,unit,frozen,dev,cnt,by,extra,after)=>{
+    for(let i=0;i<cnt;i++){
+      const code='M-'+String(n++).padStart(4,'0'), hist=[{d:vac,t:'14:'+pad(10+i),by,a:frozen&&frozen===vac?'freeze':'fridge',dev:frozen&&frozen===vac?dev:'d1'}];
+      const b={id:uid(),code,itemId,flavor,vacDate:vac,sv,qty,unit,state:frozen?'freezer':'fridge',deviceId:frozen?dev:'d1',stateDate:frozen||vac,frozenAt:frozen||null,by,hist};
+      if(frozen&&frozen!==vac) hist.push({d:frozen,t:'09:'+pad(20+i),by,a:'freeze',dev});
+      Object.assign(b,extra||{}); if(after) after(b,i); bags.push(b);
+    }
+  };
+  const T=d=>addDays(today,-d);
+  add('s2','Sůl a pepř',T(252),null,1,'kg',T(249),'d3',6,'e1');
+  add('s1','BBQ marináda',T(21),{t:65,h:12},3,'kg',T(16),'d3',10,'e5',{supplier:'Maso Kubík',lot:'DL 2611-07'},(b,i)=>{
+    if(i<2){b.state='used';b.stateDate=T(4-i);b.hist.push({d:T(5-i),t:'16:05',by:'e2',a:'thaw',dev:'d1'},{d:T(4-i),t:'18:30',by:'e2',a:'used'})}
+    else if(i===2){b.state='thaw';b.deviceId='d1';b.stateDate=T(1);b.hist.push({d:T(1),t:'15:40',by:'e2',a:'thaw',dev:'d1'})}});
+  add('s3','Česnek a tymián',T(40),{t:68,h:24},1.5,'kg',T(36),'d3',6,'e5');
+  add('s5','Asijská marináda',T(125),null,2,'kg',T(122),'d9',5,'e1');
+  add('s7','',T(50),null,1.2,'kg',T(48),'d9',4,'e5',{supplier:'Rybárna Vltava'});
+  add('s6','Rozmarýn',T(30),{t:70,h:18},2,'ks',T(26),'d9',8,'e5');
+  add('s4','Medová glazura',T(6),{t:64,h:20},2.5,'kg',null,null,6,'e1');
+  add('s8','',T(1),null,2,'kg',null,null,4,'e2');
+  add('s9','Bez ochucení',T(140),null,2.4,'kg',T(137),'d3',1,'e1',{state:'trash',stateDate:T(9),reason:'Spálené mrazem (porušený obal)'},
+    b=>b.hist.push({d:T(9),t:'11:15',by:'e5',a:'trash',note:'Spálené mrazem (porušený obal)'}));
+  return {items,flavors,bags,labels:{next:61}};
+}
+/** Starší uložená data z dema doplní o Mrazák (bez smazání toho, co si kdo naklikal) */
+function addStock(x){
+  if(!x.devices.find(d=>d.id==='d9')) x.devices.push({id:'d9',name:'Mrazák – kuchyň',type:'freezer',min:-25,max:-18,preset:-20});
+  for(const e of x.employees) if(!e.perms&&STOCK_PERMS[e.id]) e.perms=Object.assign({},STOCK_PERMS[e.id]);
+  x.stock=seedStock(REAL_TODAY);
 }
 function makeRecord(o,extra){
   return Object.assign({id:uid(),key:o.key,taskId:o.task.id,taskName:o.task.name,kind:o.task.kind,date:o.date,
@@ -562,7 +664,7 @@ function occurrences(d,data){
   }
   return out;
 }
-function loadDb(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===3){x.progress=x.progress||{};return x}}catch(e){}return null}
+function loadDb(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===3){x.progress=x.progress||{};if(!x.stock){addStock(x);localStorage.setItem(KEY,JSON.stringify(x))}return x}}catch(e){}return null}
 let ui={role:'staff',me:null,tab:{staff:'today',owner:'dash'},showAll:false};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(UIKEY)||'{}'))}catch(e){}
 ui.date=REAL_TODAY; ui.recFrom=null; ui.recTo=null; ui.recFilter='all'; ui.recMissed=true;
@@ -595,8 +697,8 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 const paras=txt=>esc(txt).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
 
 /* ================= Horní lišta a záložky ================= */
-const TABS={staff:[['today','Dnes'],['training','Školení']],walk:[['walk','Průvodce']],
-  owner:[['dash','Přehled'],['tasks','Úkoly'],['devices','Zařízení'],['people','Zaměstnanci'],['training','Školení'],['records','Záznamy pro kontrolu']]};
+const TABS={staff:[['today','Dnes'],['stock','Mrazák'],['training','Školení']],walk:[['walk','Průvodce']],
+  owner:[['dash','Přehled'],['tasks','Úkoly'],['devices','Zařízení'],['stock','Mrazák'],['people','Zaměstnanci'],['training','Školení'],['records','Záznamy pro kontrolu']]};
 function renderTop(){
   document.querySelectorAll('#roleSwitch button').forEach(b=>b.classList.toggle('on',b.dataset.role===ui.role));
   if(ui.role!=='owner'){
@@ -613,8 +715,8 @@ function renderTabs(){
   const cur=ui.tab[ui.role];
   $('#tabs').innerHTML=TABS[ui.role].map(([k,l])=>`<button data-act="tab" data-tab="${k}" class="${k===cur?'on':''}">${l}</button>`).join('');
 }
-const VIEWS={staff:{today:viewToday,training:viewTrainingStaff},walk:{walk:viewWalk},
-  owner:{dash:viewDash,tasks:viewTasks,devices:viewDevices,people:viewPeople,training:viewTrainingOwner,records:viewRecords}};
+const VIEWS={staff:{today:viewToday,stock:viewStock,training:viewTrainingStaff},walk:{walk:viewWalk},
+  owner:{dash:viewDash,tasks:viewTasks,devices:viewDevices,stock:viewStock,people:viewPeople,training:viewTrainingOwner,records:viewRecords}};
 const isOnb=()=>location.hash.startsWith('#pozvanka');
 function render(){
   const onb=isOnb();
@@ -643,6 +745,7 @@ function viewToday(){
     <label class="inline-check"><input type="checkbox" data-change="show-all" ${ui.showAll?'checked':''}> zobrazit i úkoly kolegů</label></div>
     <div class="bar"><span style="width:${pct}%"></span></div></div>`;
   if(off) h+=offBanner(myG,d);
+  if(can('stock')) h+=stockNudge(false);
   if(!list.length) h+=`<div class="card empty">Na dnešek nemáš žádné úkoly. 🎉</div>`;
   const groups=new Map();
   for(const o of list){if(!groups.has(o.task.id))groups.set(o.task.id,[]);groups.get(o.task.id).push(o)}
@@ -870,6 +973,7 @@ function viewDash(){
       <div class="stat ${openIss.length?'bad':''}"><div class="v">${openIss.length}</div><div class="l">otevřených závad</div></div>
     </div>`;
   if(openIss.length) h+=`<div class="card alert bad"><h3>Otevřené závady</h3>${openIss.map(i=>issueHtml(i,true)).join('')}</div>`;
+  h+=stockNudge(true);
   if(missingTr.length) h+=`<div class="card alert"><h3>Chybí potvrzení školení</h3><ul>${missingTr.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   h+=`<div class="card"><h3>Posledních 7 dní</h3><div class="week">${bars}</div></div>`;
   h+=`<div class="card"><h3>Úkoly dne</h3>${occ.length?`<div class="table-wrap"><table><thead><tr><th>Úkol</th><th>Zařízení · směna</th><th>Komu</th><th>Stav</th><th>Výsledek</th><th>Kdo · kdy</th></tr></thead><tbody>
@@ -962,7 +1066,8 @@ function viewDevices(){
     <div class="head-actions"><button class="btn primary" data-act="dev-new">+ Přidat</button></div></div>`;
   if(!db.devices.length) return h+`<div class="card empty">Zatím žádná zařízení.</div>`;
   return h+db.devices.map(dv=>{
-    const used=db.tasks.filter(t=>t.deviceIds.includes(dv.id)).map(t=>t.name);
+    const used=db.tasks.filter(t=>t.deviceIds.includes(dv.id)).map(t=>t.name), nb=db.stock.bags.filter(b=>live(b)&&b.deviceId===dv.id);
+    if(nb.length) used.push('Mrazák: '+vakuL(nb.length));
     return `<div class="card list-item"><div class="li-main"><h3 class="edit-name" data-act="dev-rename" data-id="${dv.id}" title="Přejmenovat">${esc(dv.name)}</h3>
       <div class="meta">${esc((DEVICE_TYPES[dv.type]||DEVICE_TYPES.other).label)} · ${isTempDev(dv)?'limit '+limitLabel(dv)+' · předvoleno '+num(presetOf(dv).toFixed(1))+' °C':'bez měření teploty'}</div>
       ${used.length?`<div class="tags">${used.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:'<div class="meta">Zatím není v žádném úkolu.</div>'}</div>
@@ -1067,6 +1172,8 @@ function viewPerson(e){
       <div class="stat ${pctCls(s.pct)}"><div class="v">${s.pct==null?'—':s.pct+' %'}</div><div class="l">${s.pct==null?'za 7 dní nemá přidělené úkoly':`přidělených splněno za 7 dní (${s.done} z ${s.mine})`}</div></div>
       <div class="stat"><div class="v">${s.n7}</div><div class="l">záznamů za 7 dní</div></div>
       <div class="stat ${s.trOk===db.trainings.length?'ok':'bad'}"><div class="v">${s.trOk}/${db.trainings.length}</div><div class="l">potvrzená školení</div></div></div>`;
+  h+=`<div class="card list-item"><div class="li-main"><h3>Oprávnění</h3><div class="tags">${PERMS.filter(([k])=>e.perms&&e.perms[k]).map(([,l])=>`<span class="tag ok">${l}</span>`).join('')||'<span class="hint">Žádná zvláštní – mrazák jen prohlíží.</span>'}</div></div>
+    <div class="li-actions"><button class="btn sm" data-act="emp-edit" data-id="${e.id}">Změnit</button></div></div>`;
   h+=`<div class="card"><h3>Přidělené úkoly – ${fmtD(d)}</h3>${s.today.length?s.today.map(o=>{const r=rm[o.key],st=stat(o);
     return `<div class="tl">${pill(st)}<div class="grow"><b>${esc(o.task.name)}</b>${occLabel(o)!=='—'?' · '+esc(occLabel(o)):''}
       ${r?`<div class="small">${resHtml(r)} · ${r.by===e.id?'':'udělal(a) '+esc(empName(r.by))+' · '}${r.time}${recNote(r)?'<br>'+recNote(r):''}</div>`:''}</div></div>`}).join('')
@@ -1284,8 +1391,10 @@ function notesForm(){
 const notesText=()=>notes.map(n=>`[${n.when}] ${n.ctx}\n${n.text}\n`).join('\n');
 
 /* ================= Modální okno ================= */
-function openModal(html,wide){$('#modal').innerHTML=`<div class="overlay" data-act="close-overlay"><div class="dialog ${wide?'wide':''}" role="dialog">${html}</div></div>`;return $('#modal .dialog')}
-function closeModal(){$('#modal').innerHTML=''}
+function openModal(html,wide){stopScan();$('#modal').innerHTML=`<div class="overlay" data-act="close-overlay"><div class="dialog ${wide?'wide':''}" role="dialog">${html}</div></div>`;return $('#modal .dialog')}
+function closeModal(force){
+  if(!force&&ui.batch&&$('#batchList')){if(ui.batch.bags.length&&!confirm('Zavřít bez uložení? Načtené vaky se neuloží.'))return;ui.batch=null}
+  stopScan();$('#modal').innerHTML=''}
 const dlg=()=>$('#modal .dialog');
 const val=n=>{const el=dlg().querySelector(`[name="${n}"]`);return el?el.value.trim():''};
 const checked=n=>[...dlg().querySelectorAll(`[name="${n}"]:checked`)].map(x=>x.value);
@@ -1441,7 +1550,9 @@ const A={
     if(id) Object.assign(devById(id),{name,type,min,max,preset}); else db.devices.push({id:uid(),name,type,min,max,preset});
     save();closeModal();render();toast('Zařízení uloženo');
   },
-  'dev-del':el=>{if(!confirm('Smazat zařízení? Odebere se i z úkolů, historie záznamů zůstane.'))return;
+  'dev-del':el=>{const nb=db.stock.bags.filter(b=>live(b)&&b.deviceId===el.dataset.id).length;
+    if(nb){toast(`V zařízení je ${vakuL(nb)} – nejdřív je přesuň nebo vyndej (záložka Mrazák)`);return}
+    if(!confirm('Smazat zařízení? Odebere se i z úkolů, historie záznamů zůstane.'))return;
     const id=el.dataset.id; db.devices=db.devices.filter(d=>d.id!==id); db.tasks.forEach(t=>t.deviceIds=t.deviceIds.filter(x=>x!==id)); save();render()},
   'emp-new':()=>openModal(empForm()),
   'grp-new':()=>{openModal(grpForm(),true).classList.add('sched-ls')},
@@ -1460,7 +1571,8 @@ const A={
     db.tasks.forEach(t=>{if(t.assignee==='g:'+id)t.assignee=null}); save();closeModal();render()},
   'emp-edit':el=>openModal(empForm(db.employees.find(e=>e.id===el.dataset.id))),
   'emp-save':el=>{const name=val('name');if(!name){toast('Vyplň jméno');return}
-    const id=el.dataset.id, groupId=val('group')||null; if(id) Object.assign(db.employees.find(e=>e.id===id),{name,groupId}); else db.employees.push({id:uid(),name,groupId});
+    const id=el.dataset.id, groupId=val('group')||null, pc=checked('perm'), perms={};PERMS.forEach(([k])=>{if(pc.includes(k))perms[k]=true});
+    if(id) Object.assign(db.employees.find(e=>e.id===id),{name,groupId,perms}); else db.employees.push({id:uid(),name,groupId,perms});
     save();closeModal();render()},
   'emp-del':el=>{if(!confirm('Smazat zaměstnance? Jeho úkoly přejdou na „kdokoli ze směny“, historie zůstane.'))return;
     const id=el.dataset.id; db.employees=db.employees.filter(e=>e.id!==id); db.tasks.forEach(t=>{if(t.assignee===id)t.assignee=null}); ui.empId=null; save();render()},
@@ -1487,6 +1599,8 @@ const A={
 function empForm(e){e=e||{name:'',groupId:null};return `<h2>${e.id?'Upravit zaměstnance':'Nový zaměstnanec'}</h2>
   <label class="f">Jméno<input type="text" name="name" value="${esc(e.name)}" placeholder="Např. Karel Svoboda"></label>
   <label class="f">Skupina<select name="group"><option value="">— bez skupiny (vidí vše každý den) —</option>${db.groups.map(g=>`<option value="${g.id}" ${g.id===e.groupId?'selected':''}>${esc(g.name)} – ${esc(schedLabel(g,ui.date))}</option>`).join('')}</select></label>
+  <div class="field"><span class="lbl">Oprávnění</span><div class="radios">${PERMS.map(([k,l])=>`<label><input type="checkbox" name="perm" value="${k}" ${e.perms&&e.perms[k]?'checked':''}> ${l}</label>`).join('')}</div>
+    <div class="hint" style="margin-top:4px">Obsah mrazáku vidí všichni. Kdo může zadávat vaky, dostává i upozornění na mrazák (každý 1. den v měsíci).</div></div>
   <p class="hint">V ostré verzi sem přibude e-mail nebo telefon pro přihlášení a role (admin / zaměstnanec).</p>
   <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="emp-save" data-id="${e.id||''}">Uložit</button></div>`}
 
@@ -1533,11 +1647,521 @@ document.addEventListener('focusin',e=>{if(e.target.classList.contains('temp-in'
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#modal').innerHTML){closeModal();return}
   if(e.key==='Enter'&&e.target.id==='obName'){A['ob-start']();return}
+  if(e.key==='Enter'&&e.target.id==='scanCode'){e.preventDefault();A['stk-manual']();return}
+  if(e.key==='Enter'&&e.target.id==='flavNew'){e.preventDefault();A['stk-flav-add']();return}
   if(e.key==='Enter'&&e.target.classList.contains('pcard')){e.target.click();return}
   if(e.key==='Enter'&&(e.target.classList.contains('temp-in')||e.target.classList.contains('note-in'))){e.preventDefault();e.target.closest('.row,.wz-card').querySelector('[data-act="save-temp"],[data-act="save-check"]').click()}
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 Object.assign(A,{'rec-pdf':actRecPdf,'pdf-share':actPdfShare,'pdf-dl':actPdfDl});
+
+/* ================= MRAZÁK: zavakuované suroviny s QR štítky ================= */
+const ST_LBL={fridge:'v lednici',freezer:'v mrazáku',thaw:'rozmrazuje se',used:'spotřebováno',trash:'vyhozeno'};
+const ACT_LBL={fridge:'Zavakuováno, uloženo do lednice',freeze:'Do mrazáku',thaw:'Vyndáno – rozmrazuje se',used:'Spotřebováno',trash:'Vyhozeno'};
+const PERMS=[['stock','Mrazák: zadávat, přesouvat a vyndávat vaky'],['catalog','Upravovat číselníky (suroviny, ochucení)'],['prices','Vidět ceny a dělat inventuru']];
+const TRASH_WHY=['Prošlé – leželo moc dlouho','Spálené mrazem','Porušený obal','Nevoní / vypadá divně'];
+const addMonths=(d,n)=>{const x=parseD(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return ds(x)};
+const dDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const dniL=n=>n===1?'1 den':n>=2&&n<=4?n+' dny':n+' dní';
+const vakuL=n=>n===1?'1 vak':n>=2&&n<=4?n+' vaky':n+' vaků';
+const mesL=n=>n===1?'1 měsíc':n>=2&&n<=4?n+' měsíce':n+' měsíců';
+const ageL=from=>{const n=dDiff(from,ui.date);if(n<=0)return 'dnes';if(n===1)return 'včera';if(n<60)return 'před '+n+' dny';return 'před '+Math.floor(n/30.44)+' měs.'};
+const fmtDMY=d=>{const x=parseD(d);return x.getDate()+'. '+(x.getMonth()+1)+'. '+x.getFullYear()};
+const parseNum=v=>{const x=parseFloat(String(v??'').replace(',','.').replace(/\s/g,''));return isNaN(x)?null:x};
+const qtyL=(q,u)=>u==='ks'?num(q)+' ks':num(Math.round(q*100)/100)+' kg';
+const sumL=L=>{const kg=L.filter(b=>b.unit!=='ks').reduce((s,b)=>s+b.qty,0),ks=L.filter(b=>b.unit==='ks').reduce((s,b)=>s+b.qty,0);
+  return [kg?qtyL(kg,'kg'):'',ks?qtyL(ks,'ks'):''].filter(Boolean).join(' + ')||'—'};
+const codeOf=n=>'M-'+String(n).padStart(4,'0');
+/** Číslo ze štítku: „61“, „m61“ i „M-0061“ → M-0061. Cizí QR kódy (např. z koupené role) zůstanou, jak jsou. */
+const normCode=s=>{s=String(s||'').trim();const m=s.match(/^m?-?\s*(\d{1,6})$/i);return m?codeOf(Number(m[1])):s};
+const sItem=id=>db.stock.items.find(x=>x.id===id);
+const bagItem=b=>sItem(b.itemId)||{name:b.itemName||'Neznámá surovina',unit:b.unit,fridgeDays:5,freezerMonths:3,thawDays:2,price:null};
+const bagName=b=>bagItem(b).name;
+const svL=sv=>sv?'sous vide'+(sv.t||sv.h?' '+[sv.t?num(sv.t)+' °C':'',sv.h?num(sv.h)+' h':''].filter(Boolean).join(' / '):''):'';
+const bagTitle=b=>[bagName(b),b.flavor,b.sv?'sous vide':''].filter(Boolean).join(' · ');
+const live=b=>b.state==='fridge'||b.state==='freezer'||b.state==='thaw';
+const stockDevs=()=>db.devices.filter(d=>d.type==='fridge'||d.type==='freezer');
+const devName=id=>(devById(id)||{}).name||'—';
+const bagByCode=c=>db.stock.bags.find(b=>b.code===c);
+const whoAmI=()=>ui.role==='owner'?'owner':ui.me;
+function can(p){if(ui.role==='owner')return true;const e=db.employees.find(x=>x.id===ui.me);return !!(e&&e.perms&&e.perms[p])}
+const stockMgrs=()=>db.employees.filter(e=>e.perms&&e.perms.stock);
+/** Do kdy je vak v pořádku: lednice → přesunout do mrazáku (od vakuování), mrazák → limit v měsících (od zamražení), rozmrazené → spotřebovat */
+function bagDue(b){const it=bagItem(b);
+  if(b.state==='fridge') return addDays(b.vacDate,it.fridgeDays);
+  if(b.state==='freezer') return addMonths(b.frozenAt||b.stateDate,it.freezerMonths);
+  if(b.state==='thaw') return addDays(b.stateDate,it.thawDays);
+  return null}
+const bagLate=b=>{const d=bagDue(b);return !!d&&ui.date>=d};
+const lateLbl=b=>b.state==='fridge'?'přesunout do mrazáku':b.state==='freezer'?'déle než '+mesL(bagItem(b).freezerMonths):'spotřebovat';
+const dueLbl={fridge:'Přesunout do mrazáku do',freezer:'V mrazáku nejdéle do',thaw:'Rozmrazené spotřebovat do'};
+function stockAlerts(){const L=db.stock.bags.filter(b=>live(b)&&bagLate(b));
+  return {move:L.filter(b=>b.state==='fridge'),old:L.filter(b=>b.state==='freezer'),thaw:L.filter(b=>b.state==='thaw')}}
+const next1st=d=>{const x=parseD(d);return x.getDate()===1?d:ds(new Date(x.getFullYear(),x.getMonth()+1,1))};
+function bagLog(b,a,extra){(b.hist=b.hist||[]).push(Object.assign({d:ui.date,t:nowTime(),by:whoAmI(),a},extra||{}))}
+/** Vaky stejné suroviny, ochucení a úpravy dohromady; nejstarší nahoře */
+function groupBags(bags){const m=new Map();
+  for(const b of bags){const k=[b.itemId,b.flavor||'',b.sv?1:0].join('|');if(!m.has(k))m.set(k,[]);m.get(k).push(b)}
+  return [...m.values()].map(L=>L.sort((a,b)=>a.vacDate.localeCompare(b.vacDate)||a.code.localeCompare(b.code)))
+    .sort((a,b)=>bagTitle(a[0]).localeCompare(bagTitle(b[0]),'cs'))}
+
+/* ---- Obrazovka Mrazák ---- */
+function stockNudge(owner){
+  const al=stockAlerts(), parts=[];
+  if(al.move.length) parts.push(`<b>${vakuL(al.move.length)}</b> přesunout z lednice do mrazáku`);
+  if(al.thaw.length) parts.push(`<b>${vakuL(al.thaw.length)}</b> rozmrazených spotřebovat`);
+  if(al.old.length) parts.push(`<b>${vakuL(al.old.length)}</b> leží v mrazáku déle než limit`);
+  if(!parts.length) return '';
+  return `<div class="card alert list-item"><div class="li-main"><h3>❄ Mrazák${owner?'':' – potřebuje tvoji pozornost'}</h3><div class="meta" style="font-size:14px">${parts.join(' · ')}</div></div>
+    <div class="li-actions"><button class="btn sm" data-act="tab" data-tab="stock">Otevřít Mrazák</button></div></div>`;
+}
+function viewStock(){
+  const al=stockAlerts(), canS=can('stock');
+  let h=`<div class="page-head"><div><h1>Mrazák a lednice</h1><div class="sub">Zavakuované suroviny – co kde je, od kdy a kolik. Vak načteš QR kódem ze štítku.</div></div>
+    <div class="head-actions">${canS?'<button class="btn" data-act="stk-batch">+ Nová várka</button>':''}<button class="btn primary" data-act="stk-scan">📷 Načíst QR</button></div></div>`;
+  const tools=[canS?'<button class="btn sm" data-act="stk-labels">🏷 Štítky s QR (PDF)</button>':'',
+    can('prices')?'<button class="btn sm" data-act="stk-inv">📋 Inventura (PDF)</button>':'',
+    can('catalog')?'<button class="btn sm" data-act="stk-cat">📚 Číselníky</button>':''].filter(Boolean);
+  if(tools.length) h+=`<div class="stock-tools">${tools.join('')}</div>`;
+  if(!canS) h+=`<div class="card hint" style="font-size:14px">Obsah vidíš, ale zadávat a vyndávat vaky nemůžeš – oprávnění dává majitel.</div>`;
+  // stejné vaky ze stejného místa dohromady, čísla štítků jako tlačítka do detailu
+  const grp=(L,info)=>`<ul>${groupBags(L).flatMap(G=>{const by=new Map();G.forEach(b=>{if(!by.has(b.deviceId))by.set(b.deviceId,[]);by.get(b.deviceId).push(b)});return [...by.values()]})
+    .map(G=>`<li><b>${esc(bagTitle(G[0]))}</b> – ${vakuL(G.length)}, ${sumL(G)} · ${esc(devName(G[0].deviceId))} · ${info(G[0])}
+      <div>${G.map(b=>`<button class="code-btn" data-act="stk-bag" data-id="${b.id}">${esc(b.code)}</button>`).join(' ')}</div></li>`).join('')}</ul>`;
+  if(al.move.length) h+=`<div class="card alert"><h3>Přesunout do mrazáku (${al.move.length})</h3>${grp(al.move,b=>`vakuováno ${fmtShort(b.vacDate)} (${ageL(b.vacDate)}) · lhůta ${dniL(bagItem(b).fridgeDays)}`)}
+    <div class="hint" style="margin-top:6px">Po kolika dnech, nastavuješ u suroviny v číselníku. Načti štítek a dej „Do mrazáku“.</div></div>`;
+  if(al.thaw.length) h+=`<div class="card alert"><h3>Rozmrazené – spotřebovat (${al.thaw.length})</h3>${grp(al.thaw,b=>`rozmrazuje se od ${fmtShort(b.stateDate)}`)}</div>`;
+  if(al.old.length){const mg=stockMgrs().map(e=>e.name);
+    h+=`<div class="card alert bad"><h3>V mrazáku déle, než je limit (${al.old.length})</h3>${grp(al.old,b=>`zamraženo ${fmtShort(b.frozenAt||b.stateDate)} · limit ${mesL(bagItem(b).freezerMonths)}`)}
+    <div class="hint" style="margin-top:6px">Upozornění chodí každý 1. den v měsíci (další ${fmtDMY(next1st(addDays(ui.date,1)))}) majiteli${mg.length?' a správcům mrazáku: '+esc(mg.join(', ')):''}.</div></div>`}
+  const devs=stockDevs();
+  h+=`<div class="card no-print"><div class="filters">
+    <label>Kde<select data-change="stk-dev"><option value="all">Všechny lednice a mrazáky</option>${devs.map(d=>`<option value="${d.id}" ${ui.stockDev===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label>
+    <label style="flex:1;min-width:170px">Hledat<input type="search" id="stockQ" placeholder="Např. krkovice nebo číslo štítku" value="${esc(ui.stockQ||'')}" autocomplete="off"></label></div></div>
+    <div id="stockList">${stockListHtml()}</div>`;
+  return h;
+}
+function stockListHtml(){
+  if(ui.stockDev&&!devById(ui.stockDev)) ui.stockDev='all';
+  const q=(ui.stockQ||'').trim().toLowerCase(), sel=ui.stockDev||'all';
+  const match=b=>!q||bagTitle(b).toLowerCase().includes(q)||b.code.toLowerCase().includes(q)||(b.supplier||'').toLowerCase().includes(q);
+  const devs=stockDevs().filter(d=>sel==='all'||d.id===sel).sort((a,b)=>(a.type==='freezer'?0:1)-(b.type==='freezer'?0:1));
+  if(!devs.length) return '<div class="card empty">Zatím tu nejsou žádné lednice ani mrazáky. Majitel je přidá v záložce Zařízení.</div>';
+  return devs.map(d=>{
+    const all=db.stock.bags.filter(b=>live(b)&&b.deviceId===d.id), L=all.filter(match);
+    return `<div class="card"><div class="task-head"><div><h3>${d.type==='freezer'?'❄':'🧊'} ${esc(d.name)}</h3>
+      <div class="meta">${all.length?vakuL(all.length)+' · '+sumL(all):'Prázdné'}${q&&all.length?` · hledání: ${L.length}`:''}</div></div></div>
+      ${L.length?`<div class="sgroups">${groupBags(L).map(sGroupHtml).join('')}</div>`:all.length?'<div class="hint" style="padding-top:8px">Nic neodpovídá hledání.</div>':''}</div>`;
+  }).join('');
+}
+function sGroupHtml(G){
+  const late=G.filter(bagLate), o=G[0], warn=late.some(b=>b.state==='freezer')?'bad':'warn';
+  return `<details class="sgrp"><summary><div class="grow"><b>${esc(bagTitle(o))}</b>
+      <div class="small">${vakuL(G.length)} · nejstarší vakuováno ${fmtDMY(o.vacDate)}${G.some(b=>b.state==='thaw')?' · část se rozmrazuje':''}</div></div>
+    ${late.length?`<span class="pill ${warn}">${late.length===G.length?'':late.length+'× '}${esc(lateLbl(late[0]))}</span>`:''}<span class="sq">${sumL(G)}</span></summary>
+    ${G.map(b=>`<button class="bagrow" data-act="stk-bag" data-id="${b.id}"><span class="code">${esc(b.code)}</span>
+      <span class="grow">${qtyL(b.qty,b.unit)} · vak. ${fmtShort(b.vacDate)}${b.state==='thaw'?' · <b>rozmrazuje se</b> od '+fmtShort(b.stateDate):b.frozenAt?' · zamraž. '+fmtShort(b.frozenAt):''}</span>
+      ${bagLate(b)?`<span class="pill ${b.state==='freezer'?'bad':'warn'}">${esc(lateLbl(b))}</span>`:''}<span class="chev">›</span></button>`).join('')}</details>`;
+}
+
+/* ---- Detail vaku a pohyby (do mrazáku, rozmrazit, spotřebováno, vyhozeno) ---- */
+function bagHtml(b){
+  const it=bagItem(b), canS=can('stock'), due=live(b)?bagDue(b):null, late=bagLate(b);
+  const frz=stockDevs().filter(d=>d.type==='freezer'), frg=stockDevs().filter(d=>d.type==='fridge');
+  const pick=(L,def)=>L.length>1?`<label class="f" style="margin:0">Kam<select name="tdev">${L.map(d=>`<option value="${d.id}" ${d.id===def?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label>`:'';
+  let h=`<div class="scan-top"><div class="bag-head"><span class="code big">${esc(b.code)}</span><span class="pill ${live(b)?(late?(b.state==='freezer'?'bad':'warn'):'ok'):'muted'}">${ST_LBL[b.state]}</span></div>
+    <button class="wz-x" data-act="close" aria-label="Zavřít">✕</button></div>
+    <h2 style="margin:8px 0 2px">${esc(bagName(b))}</h2>
+    <div class="sub">${[b.flavor,svL(b.sv)].filter(Boolean).map(esc).join(' · ')||'bez ochucení'}</div>
+    <div class="kv">
+      <div><span>Množství</span><b>${qtyL(b.qty,b.unit)}</b></div>
+      <div><span>Vakuováno</span><b>${fmtDMY(b.vacDate)}</b> <small>${ageL(b.vacDate)}</small></div>
+      ${live(b)?`<div><span>Kde</span><b>${esc(devName(b.deviceId))}</b></div>`:`<div><span>${ST_LBL[b.state]}</span><b>${fmtDMY(b.stateDate)}</b></div>`}
+      ${b.frozenAt?`<div><span>Zamraženo</span><b>${fmtDMY(b.frozenAt)}</b></div>`:''}
+      ${due?`<div><span>${dueLbl[b.state]}</span><b class="${late?'warn-text':''}">${fmtDMY(due)}${late?' ⚠':''}</b></div>`:''}
+      ${b.supplier||b.lot?`<div><span>Dodavatel · šarže</span><b>${esc([b.supplier,b.lot].filter(Boolean).join(' · '))}</b></div>`:''}
+      ${b.reason?`<div style="grid-column:1/-1"><span>Důvod vyhození</span><b>${esc(b.reason)}</b></div>`:''}
+    </div>`;
+  if(live(b)&&canS){
+    h+=`<div class="bag-acts">`;
+    if(b.state==='fridge') h+=pick(frz,frz[0]&&frz[0].id)+`<button class="btn primary" data-act="stk-do" data-a="freeze" data-id="${b.id}">❄ Do mrazáku</button>`;
+    if(b.state==='freezer') h+=pick(frg,frg[0]&&frg[0].id)+`<button class="btn primary" data-act="stk-do" data-a="thaw" data-id="${b.id}">Vyndat – rozmrazit v lednici</button>`;
+    h+=`<button class="btn ${b.state==='thaw'?'primary':''}" data-act="stk-do" data-a="used" data-id="${b.id}">✓ Spotřebováno${b.state==='freezer'?' (rovnou z mrazáku)':''}</button>
+      <button class="btn ghost-bad" data-act="stk-trash-show">Vyhodit…</button>
+      <div class="trash-box hidden"><div class="opt-list" style="margin:0 0 8px">${TRASH_WHY.map(w=>`<label class="opt"><input type="radio" name="why" value="${esc(w)}"> ${esc(w)}</label>`).join('')}</div>
+        <input type="text" name="whyown" placeholder="Jiný důvod nebo poznámka">
+        <button class="btn danger" data-act="stk-do" data-a="trash" data-id="${b.id}" style="margin-top:8px;width:100%">Vyhodit vak</button></div></div>`;
+  } else if(live(b)) h+=`<p class="hint">Přesouvat a vyndávat vaky může jen ten, komu to majitel povolil.</p>`;
+  h+=`<details class="more" style="margin-top:14px"><summary>Historie vaku (${(b.hist||[]).length})</summary>${(b.hist||[]).map(x=>`<div class="tl"><span class="small" style="white-space:nowrap">${fmtShort(x.d)} ${x.t}</span>
+    <div class="grow">${ACT_LBL[x.a]||x.a}${x.dev?' · '+esc(devName(x.dev)):''}${x.note?' · '+esc(x.note):''}<div class="small">${esc(empName(x.by))}</div></div></div>`).join('')}</details>`;
+  if(ui.role==='owner') h+=`<div class="actions" style="margin-top:6px"><button class="link" data-act="stk-del" data-id="${b.id}" style="color:var(--bad)">Smazat vak (zadaný omylem)</button></div>`;
+  return h;
+}
+function openBag(b,fromScan){ui.bagFromScan=!!fromScan;openModal(bagHtml(b)).classList.add('scan')}
+const stkDo=el=>{
+  const b=db.stock.bags.find(x=>x.id===el.dataset.id), a=el.dataset.a; if(!b||!can('stock')) return;
+  let msg;
+  if(a==='freeze'||a==='thaw'){
+    const type=a==='freeze'?'freezer':'fridge', dev=val('tdev')||(stockDevs().find(d=>d.type===type)||{}).id;
+    if(!dev){toast(a==='freeze'?'Není žádný mrazák – majitel ho přidá v Zařízení':'Není žádná lednice – majitel ji přidá v Zařízení');return}
+    b.deviceId=dev;b.stateDate=ui.date;
+    if(a==='freeze'){b.state='freezer';b.frozenAt=ui.date;msg=`${b.code} → ${devName(dev)}`}
+    else {b.state='thaw';msg=`${b.code} se rozmrazuje – ${devName(dev)}`}
+    bagLog(b,a,{dev});
+  } else if(a==='used'){b.state='used';b.stateDate=ui.date;bagLog(b,'used');msg=`${b.code} spotřebováno`}
+  else if(a==='trash'){
+    const why=[...checked('why'),val('whyown')].filter(Boolean).join(' – ');
+    if(!why){toast('Vyber nebo napiš důvod');return}
+    b.state='trash';b.stateDate=ui.date;b.reason=why;bagLog(b,'trash',{note:why});msg=`${b.code} vyhozeno`}
+  save(); const again=ui.bagFromScan; closeModal(); render();
+  if(again){openScan();scanMsg('✓ '+msg+' · načti další vak, nebo zavři','ok')} else toast('✓ '+msg);
+};
+
+/* ---- Nová várka: vyplní se jednou, pak se jen načítají štítky jednotlivých vaků ---- */
+function batchForm(first){
+  const devs=stockDevs(), p=ui.batchPrev||{}, defDev=devs.find(d=>d.id===p.deviceId)?p.deviceId:(devs.find(d=>d.type==='fridge')||devs[0]||{}).id;
+  const sups=[...new Set(db.stock.bags.map(b=>b.supplier).filter(Boolean))];
+  if(!devs.length) return `<h2>Nová várka</h2><p>Nejdřív je potřeba mít v aplikaci lednici nebo mrazák – majitel je přidá v záložce Zařízení.</p><div class="actions"><button class="btn primary" data-act="close">Rozumím</button></div>`;
+  return `<h2>Nová várka</h2>
+  ${first?`<div class="nstate ok">Nový štítek <b>${esc(first)}</b> – vyplň, co je ve vaku. Další vaky stejné várky pak jen načteš.</div>`
+    :'<p class="hint" style="margin-top:-6px">Vyplníš jednou za celou várku, pak už jen načítáš štítky jednotlivých vaků a u každého zadáš váhu nebo počet.</p>'}
+  <label class="f">Surovina<input type="text" name="item" list="dlItems" placeholder="Začni psát, např. krkovice" autocomplete="off" data-change="stk-item"></label>
+  <datalist id="dlItems">${db.stock.items.slice().sort((a,b)=>a.name.localeCompare(b.name,'cs')).map(i=>`<option value="${esc(i.name)}"></option>`).join('')}</datalist>
+  <label class="f">Ochucení <small>– nepovinné</small><input type="text" name="flavor" list="dlFlav" placeholder="Např. BBQ marináda" autocomplete="off"></label>
+  <datalist id="dlFlav">${db.stock.flavors.slice().sort((a,b)=>a.name.localeCompare(b.name,'cs')).map(f=>`<option value="${esc(f.name)}"></option>`).join('')}</datalist>
+  <div class="two"><label class="f">Vakuováno<input type="date" name="vac" value="${ui.date}" max="${ui.date}"></label>
+    <label class="f">Kam se ukládá<select name="dev">${devs.map(d=>`<option value="${d.id}" ${d.id===defDev?'selected':''}>${d.type==='freezer'?'❄ ':''}${esc(d.name)}</option>`).join('')}</select></label></div>
+  <label class="ck" style="margin-bottom:10px"><input type="checkbox" name="sv" data-change="stk-sv"> Sous vide</label>
+  <div class="sv-fields hidden"><div class="two"><label class="f">Teplota (°C) <small>– nepovinné</small><input type="text" inputmode="decimal" name="svt" placeholder="např. 65"></label>
+    <label class="f">Čas (hodin) <small>– nepovinné</small><input type="text" inputmode="decimal" name="svh" placeholder="např. 12"></label></div></div>
+  <div class="field"><span class="lbl">Množství u vaků zadávat v</span><div class="radios row-radios">
+    <label><input type="radio" name="unit" value="kg" checked> kg (váha)</label><label><input type="radio" name="unit" value="ks"> ks / porce</label></div></div>
+  <details class="more"><summary>Dodavatel a šarže <small>(nepovinné)</small></summary><div class="two" style="margin-top:8px">
+    <label class="f">Dodavatel<input type="text" name="sup" list="dlSup" autocomplete="off"></label><datalist id="dlSup">${sups.map(s=>`<option value="${esc(s)}"></option>`).join('')}</datalist>
+    <label class="f">Šarže / dodací list<input type="text" name="lot"></label></div></details>
+  <p class="hint">Do lednice → aplikace pak připomene přesun do mrazáku. Rovnou do mrazáku → nastav datum vakuování zpětně.</p>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="stk-batch-next" data-first="${esc(first||'')}">Dál – načíst štítky →</button></div>`;
+}
+const stkBatchNext=el=>{
+  const name=val('item').replace(/\s+/g,' '), flavor=val('flavor').replace(/\s+/g,' '), vac=val('vac'), dev=val('dev'), unit=checked('unit')[0]||'kg';
+  if(!name){toast('Vyber surovinu');dlg().querySelector('[name="item"]').focus();return}
+  if(!vac||vac>ui.date){toast('Zkontroluj datum vakuování');return}
+  let it=db.stock.items.find(i=>i.name.toLowerCase()===name.toLowerCase()), fl=flavor&&db.stock.flavors.find(f=>f.name.toLowerCase()===flavor.toLowerCase());
+  if(!it&&!can('catalog')){toast(`„${name}“ není v číselníku – vyber ze seznamu. Nové suroviny přidává majitel.`);return}
+  if(flavor&&!fl&&!can('catalog')){toast(`Ochucení „${flavor}“ není v číselníku – vyber ze seznamu, nebo nech prázdné.`);return}
+  const added=[];
+  if(!it){it={id:uid(),name,unit,fridgeDays:5,freezerMonths:3,thawDays:2,price:null};db.stock.items.push(it);added.push(name)}
+  if(flavor&&!fl){fl={id:uid(),name:flavor};db.stock.flavors.push(fl);added.push(flavor)}
+  if(added.length){save();toast('Přidáno do číselníku: '+added.join(', '))}
+  const sv=checked('sv').length?{t:parseNum(val('svt')),h:parseNum(val('svh'))}:null;
+  const first=el.dataset.first;
+  ui.batch={itemId:it.id,flavor:fl?fl.name:'',vacDate:vac,sv,deviceId:dev,unit,supplier:val('sup'),lot:val('lot'),bags:first?[{code:first,qty:''}]:[],lastQty:''};
+  ui.batchPrev={deviceId:dev};
+  openScan();
+};
+function batchListHtml(){
+  const B=ui.batch; if(!B) return '';
+  if(!B.bags.length) return `<div class="empty" style="padding:14px">Zatím žádný vak. Načti štítek prvního vaku.</div>`;
+  const tot=B.bags.map(x=>parseNum(x.qty)).filter(v=>v>0).reduce((s,v)=>s+v,0);
+  return `<div class="blist">${B.bags.map((x,i)=>`<div class="brow"><span class="code">${esc(x.code)}</span><span class="grow"></span>
+      <input type="text" inputmode="decimal" class="bqty" data-i="${i}" value="${esc(x.qty)}" placeholder="${B.unit==='ks'?'počet':'váha'}" autocomplete="off"><span class="unit">${B.unit}</span>
+      <button class="link" data-act="stk-batch-rm" data-i="${i}" title="Odebrat" aria-label="Odebrat">✕</button></div>`).join('')}</div>
+    <div class="actions" style="align-items:center"><span class="hint" style="margin-right:auto" id="batchTot">${vakuL(B.bags.length)}${tot?' · '+qtyL(tot,B.unit):''}</span>
+      <button class="btn primary" data-act="stk-batch-save">Uložit várku</button></div>`;
+}
+const batchTitle=B=>[(sItem(B.itemId)||{}).name,B.flavor,svL(B.sv)].filter(Boolean).join(' · ');
+const stkBatchSave=()=>{
+  const B=ui.batch; if(!B) return;
+  if(!B.bags.length){toast('Načti aspoň jeden štítek');return}
+  const bad=B.bags.findIndex(x=>!(parseNum(x.qty)>0));
+  if(bad>=0){toast(`U vaku ${B.bags[bad].code} chybí ${B.unit==='ks'?'počet':'váha'}`);const inp=document.querySelector(`.bqty[data-i="${bad}"]`);if(inp)inp.focus();return}
+  const dev=devById(B.deviceId), st=dev&&dev.type==='freezer'?'freezer':'fridge';
+  for(const x of B.bags){
+    const b={id:uid(),code:x.code,itemId:B.itemId,flavor:B.flavor,vacDate:B.vacDate,sv:B.sv,qty:parseNum(x.qty),unit:B.unit,state:st,deviceId:B.deviceId,
+      stateDate:ui.date,frozenAt:st==='freezer'?ui.date:null,supplier:B.supplier,lot:B.lot,by:whoAmI(),hist:[]};
+    bagLog(b,st==='freezer'?'freeze':'fridge',{dev:B.deviceId}); db.stock.bags.push(b);
+  }
+  const n=B.bags.length; ui.batch=null; save(); closeModal(true); render(); toast(`Uloženo ${vakuL(n)} → ${devName(B.deviceId)}`);
+};
+
+/* ---- Čtení QR kamerou (BarcodeDetector, jinak knihovna jsQR – kvůli iPhonu) ---- */
+const SC={stream:null,raf:0,gen:0,t:0,busy:false,det:null,last:'',lastT:0,cv:null};
+let _jsqr=null;
+const loadJsQR=()=>_jsqr||(_jsqr=loadScript('vendor/jsQR.js').catch(e=>{_jsqr=null;throw e}));
+function scanHtml(){
+  const B=ui.batch;
+  return `<div class="scan-top"><h2>${B?'Načti štítky vaků':'Načíst QR ze štítku'}</h2><button class="wz-x" data-act="close" aria-label="Zavřít">✕</button></div>
+  ${B?`<div class="batch-sum"><b>${esc(batchTitle(B))}</b><br>vakuováno ${fmtShort(B.vacDate)} → ${esc(devName(B.deviceId))}</div>`:''}
+  <div class="scan-box" id="scanBox"><video id="scanVideo" playsinline muted autoplay></video><div class="scan-frame"></div></div>
+  <div class="hint" id="scanMsg">Spouštím kameru…</div>
+  <div class="scan-manual"><input type="text" id="scanCode" placeholder="nebo číslo ze štítku, např. 61" autocomplete="off" inputmode="text"><button class="btn" data-act="stk-manual">OK</button></div>
+  <div class="demo-links">Demo bez štítků: ${B?'<button class="link" data-act="stk-demo-new">další volný štítek</button>'
+    :'<button class="link" data-act="stk-demo-bag">vak z mrazáku</button> · <button class="link" data-act="stk-demo-new">nový štítek</button>'}</div>
+  ${B?`<div id="batchList">${batchListHtml()}</div>`:''}`;
+}
+function openScan(){openModal(scanHtml()).classList.add('scan');startScan()}
+function scanMsg(t,cls){const m=$('#scanMsg');if(m){m.textContent=t;m.className='hint '+(cls||'')}}
+function stopScan(){SC.gen++;cancelAnimationFrame(SC.raf);if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}}
+async function startScan(){
+  stopScan(); const g=SC.gen;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanMsg('Kamera tu není k dispozici (stránka musí běžet přes https). Zadej číslo ze štítku ručně.');return}
+  try{
+    if(!SC.det&&'BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('qr_code'))SC.det=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+    if(!SC.det) await loadJsQR();
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    const v=$('#scanVideo');
+    if(g!==SC.gen||!v){st.getTracks().forEach(t=>t.stop());return}   // okno mezitím zavřené
+    SC.stream=st; v.srcObject=st; await v.play().catch(()=>{});
+    scanMsg('Namiř kameru na QR kód na štítku.'); SC.raf=requestAnimationFrame(scanTick);
+  }catch(e){if(g!==SC.gen)return;
+    scanMsg(e&&e.name==='NotAllowedError'?'Přístup ke kameře je zakázaný – povol ho v nastavení prohlížeče, nebo zadej číslo ze štítku ručně.'
+      :e&&e.name==='NotFoundError'?'Tohle zařízení nemá kameru – zadej číslo ze štítku ručně.':'Kameru se nepodařilo spustit – zadej číslo ze štítku ručně.','bad')}
+}
+async function scanTick(now){
+  const v=$('#scanVideo'); if(!v||!SC.stream) return;
+  SC.raf=requestAnimationFrame(scanTick);
+  if(SC.busy||now-SC.t<140||v.readyState<2||!v.videoWidth) return;
+  SC.t=now; SC.busy=true; const g=SC.gen;
+  try{
+    let code=null;
+    if(SC.det){const r=await SC.det.detect(v);if(r&&r.length)code=r[0].rawValue}
+    else if(window.jsQR){
+      const w=Math.min(720,v.videoWidth), h=Math.round(v.videoHeight*w/v.videoWidth);
+      if(!SC.cv){SC.cv=document.createElement('canvas');SC.ctx=SC.cv.getContext('2d',{willReadFrequently:true})}
+      SC.cv.width=w;SC.cv.height=h;SC.ctx.drawImage(v,0,0,w,h);
+      const r=jsQR(SC.ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'}); if(r)code=r.data;
+    }
+    if(code&&g===SC.gen) onCode(code);
+  }catch(e){}
+  SC.busy=false;
+}
+function onCode(raw){
+  const code=normCode(raw); if(!code) return;
+  const t=Date.now(); if(code===SC.last&&t-SC.lastT<2500) return; SC.last=code; SC.lastT=t;
+  if(navigator.vibrate) navigator.vibrate(60);
+  const box=$('#scanBox'); if(box){box.classList.add('hit');setTimeout(()=>box.classList.remove('hit'),350)}
+  const B=ui.batch;
+  if(B){
+    if(B.bags.some(x=>x.code===code)){scanMsg(`Vak ${code} už ve várce je.`);return}
+    const ex=bagByCode(code); if(ex){scanMsg(`Štítek ${code} už patří vaku: ${bagTitle(ex)} (${ST_LBL[ex.state]}). Nalep nový štítek.`,'bad');return}
+    B.bags.push({code,qty:B.lastQty}); $('#batchList').innerHTML=batchListHtml();
+    scanMsg(`✓ Přidán vak ${code}${B.lastQty?' – množství předvyplněné, uprav, pokud se liší':' – zadej '+(B.unit==='ks'?'počet':'váhu')}`,'ok');
+    if(!B.lastQty){const inp=document.querySelector(`.bqty[data-i="${B.bags.length-1}"]`);if(inp)inp.focus()}
+    return;
+  }
+  const ex=bagByCode(code);
+  if(ex){openBag(ex,true);return}
+  if(!can('stock')){scanMsg(`Štítek ${code} zatím nepatří žádnému vaku. Nový vak může zadat jen ten, komu to majitel povolil.`,'bad');return}
+  openModal(batchForm(code));
+}
+const stkManual=()=>{const i=$('#scanCode');if(!i)return;const v=i.value.trim();if(!v){toast('Napiš číslo ze štítku');i.focus();return}i.value='';SC.last='';onCode(v)};
+/** Demo: další číslo, které ještě nepatří žádnému vaku ani rozdělané várce */
+function freeCode(){const used=new Set(db.stock.bags.map(b=>b.code).concat(ui.batch?ui.batch.bags.map(x=>x.code):[]));
+  let n=1;while(used.has(codeOf(n)))n++;return codeOf(n)}
+
+/* ---- Štítky s QR kódy do PDF (arch A4 3 × 8, 70 × 37 mm) ---- */
+let _qrLib=null;
+const loadQrGen=()=>_qrLib||(_qrLib=loadScript('vendor/qrcode-generator.js').catch(e=>{_qrLib=null;throw e}));
+const labelsForm=()=>`<h2>🏷 Štítky s QR kódy</h2>
+  <p>Vytvoří PDF na arch samolepicích štítků A4 – <b>3 × 8 štítků 70 × 37 mm</b>. Každý štítek má unikátní QR kód a pod ním číslo (když QR nejde načíst, číslo se zadá ručně).</p>
+  <label class="f">Kolik štítků<select name="cnt"><option value="24">24 – 1 arch</option><option value="48">48 – 2 archy</option><option value="96">96 – 4 archy</option></select></label>
+  <p class="hint">Další štítky začnou číslem <b>${codeOf(db.stock.labels.next)}</b> – čísla se neopakují. Do mrazáku tiskni na polyesterové (mrazuvzdorné) štítky do laserové tiskárny, papírové zvlhnou. Kód z koupené role štítků aplikace přečte taky.</p>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="stk-labels-pdf">📄 Vytvořit PDF</button></div>`;
+function pdfNew(fonts,orientation){
+  const {jsPDF}=window.jspdf, doc=new jsPDF({orientation,unit:'mm',format:'a4'});
+  doc.addFileToVFS('DejaVuSans.ttf',fonts[0]);doc.addFont('DejaVuSans.ttf','DejaVu','normal');
+  doc.addFileToVFS('DejaVuSans-Bold.ttf',fonts[1]);doc.addFont('DejaVuSans-Bold.ttf','DejaVu','bold');
+  return doc;
+}
+function buildLabels(fonts,start,cnt){
+  const doc=pdfNew(fonts,'portrait'), W=70, H=297/8, size=26;
+  for(let i=0;i<cnt;i++){
+    const p=i%24; if(i&&!p) doc.addPage();
+    const x=(p%3)*W, y=Math.floor(p/3)*H, code=codeOf(start+i);
+    const qr=qrcode(0,'M'); qr.addData(code); qr.make();
+    const n=qr.getModuleCount(), m=size/n, qx=x+5, qy=y+(H-size)/2;
+    doc.setFillColor(0,0,0);
+    for(let r=0;r<n;r++){let c=0;while(c<n){if(!qr.isDark(r,c)){c++;continue}let e=c;while(e<n&&qr.isDark(r,e))e++;doc.rect(qx+c*m,qy+r*m,(e-c)*m,m+0.02,'F');c=e}}
+    doc.setTextColor(0);doc.setFont('DejaVu','bold');doc.setFontSize(18);doc.text(code,x+35,y+H/2+2.5);
+    doc.setFont('DejaVu','normal');doc.setFontSize(6.5);doc.setTextColor(90);
+    doc.text('Mrazák · HACCP deník',x+35,y+H/2-6);doc.text(db.business.name.slice(0,30),x+35,y+H/2+8);
+  }
+  return {blob:doc.output('blob'),name:`stitky-${codeOf(start)}_${codeOf(start+cnt-1)}.pdf`};
+}
+const stkLabelsPdf=async el=>{
+  const cnt=Number(val('cnt'))||24, start=db.stock.labels.next, lbl=el.textContent;
+  try{el.disabled=true;el.textContent='Připravuji PDF…';
+    const fonts=await pdfPrep(); await loadQrGen();
+    const out=buildLabels(fonts,start,cnt); db.stock.labels.next=start+cnt; save(); closeModal(); render(); deliverPdf(out);
+  }catch(e){el.disabled=false;el.textContent=lbl;toast('PDF se nepodařilo vytvořit – zkontroluj připojení k internetu')}
+};
+
+/* ---- Inventura do PDF ---- */
+function invForm(){
+  const devs=stockDevs();
+  return `<h2>📋 Inventura</h2><p class="hint" style="margin-top:-6px">Seznam obsahu lednic a mrazáků k datu ${fmtDMY(ui.date)}. Při inventuře se kontroluje jen namátkou podle čísel štítků – nic se nemusí vyndávat a převažovat.</p>
+  <div class="field"><span class="lbl">Které lednice a mrazáky</span><div class="checks">${devs.map(d=>`<label class="ck"><input type="checkbox" name="idev" value="${d.id}" checked> ${esc(d.name)}</label>`).join('')}</div></div>
+  <div class="field"><span class="lbl">Co v PDF má být</span><div class="radios">
+    <label><input type="checkbox" name="iopt" value="price" checked> Ceny a hodnota zásob v Kč</label>
+    <label><input type="checkbox" name="iopt" value="bags" checked> Jednotlivé vaky s čísly štítků a políčkem na odškrtnutí</label></div></div>
+  <p class="hint">Ceny se berou z číselníku surovin (Kč za kg nebo za kus).</p>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="stk-inv-pdf">📄 Vytvořit PDF</button></div>`;
+}
+function bagValue(b){const it=bagItem(b);return it.price!=null&&(it.unit||'kg')===b.unit?it.price*b.qty:null}
+const kc=v=>v==null?'—':Math.round(v).toLocaleString('cs-CZ').replace(/\s/g,' ')+' Kč';
+function buildInventory(fonts,devIds,price,withBags){
+  const doc=pdfNew(fonts,'portrait'), W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+  const st={font:'DejaVu',fontSize:8.5,cellPadding:1.6,overflow:'linebreak',lineColor:[227,230,225],lineWidth:0.1};
+  const hs={font:'DejaVu',fontStyle:'bold',fillColor:[29,111,71],textColor:255};
+  const head=(t,y)=>{doc.setFont('DejaVu','bold');doc.setFontSize(12);doc.setTextColor(27,33,30);doc.text(t,14,y)};
+  const next=gap=>{let ny=doc.lastAutoTable.finalY+gap;if(ny>H-32){doc.addPage();ny=18}return ny};
+  doc.setFont('DejaVu','bold');doc.setFontSize(16);doc.text('Inventura – '+db.business.name,14,16);
+  doc.setFont('DejaVu','normal');doc.setFontSize(9);doc.setTextColor(105,113,108);
+  doc.text(`Stav k ${fmtD(ui.date)} · vytvořeno ${fmtD(REAL_TODAY)} ${nowTime()} · zavakuované suroviny v lednicích a mrazácích`,14,22);
+  let y=32, grand=0, grandOk=true;
+  for(const id of devIds){
+    const d=devById(id), L=db.stock.bags.filter(b=>live(b)&&b.deviceId===id); if(!d) continue;
+    head(`${d.name} – ${L.length?vakuL(L.length)+', '+sumL(L):'prázdné'}`,y);
+    const G=groupBags(L);
+    const body=G.map(g=>{const vals=g.map(bagValue),ok=vals.every(v=>v!=null),sum=vals.reduce((s,v)=>s+(v||0),0),it=bagItem(g[0]);
+      if(ok)grand+=sum;else grandOk=false;
+      const lt=g.find(bagLate);
+      return [bagName(g[0]),g[0].flavor||'',g[0].sv?'ano':'',String(g.length),sumL(g),fmtShort(g[0].vacDate)+(lt?' – '+lateLbl(lt):''),
+        ...(price?[it.price!=null?kc(it.price)+'/'+(it.unit||'kg'):'—',ok?kc(sum):'—']:[])]});
+    doc.autoTable({startY:y+3,styles:st,headStyles:hs,margin:{left:14,right:14},
+      head:[['Surovina','Ochucení','Sous vide','Vaků','Množství','Nejstarší',...(price?['Cena','Hodnota']:[])]],
+      body:body.length?body:[['Prázdné','','','','','',...(price?['','']:[])]],
+      columnStyles:{2:{cellWidth:16},3:{cellWidth:12,halign:'right'},4:{halign:'right'},...(price?{6:{halign:'right'},7:{halign:'right'}}:{})}});
+    y=next(9);
+    if(withBags&&L.length){
+      const rows=G.flat();
+      doc.autoTable({startY:y-5,styles:Object.assign({},st,{fontSize:8}),headStyles:Object.assign({},hs,{fillColor:[105,113,108]}),margin:{left:14,right:14},
+        head:[['Štítek','Surovina','Množství','Vakuov.','Zamraž.','Stav','Kontrola']],
+        body:rows.map(b=>[b.code,bagTitle(b),qtyL(b.qty,b.unit),fmtShort(b.vacDate),b.frozenAt?fmtShort(b.frozenAt):'',ST_LBL[b.state]+(bagLate(b)?' – '+lateLbl(b):''),'']),
+        columnStyles:{0:{cellWidth:18},2:{halign:'right',cellWidth:19},3:{cellWidth:18},4:{cellWidth:18},6:{cellWidth:18}},
+        didDrawCell:c=>{if(c.section==='body'&&c.column.index===6){const s=3.4;doc.setDrawColor(60);doc.setLineWidth(0.25);doc.rect(c.cell.x+(c.cell.width-s)/2,c.cell.y+(c.cell.height-s)/2,s,s)}}});
+      y=next(10);
+    }
+  }
+  if(price){head(`Hodnota zásob celkem: ${kc(grand)}${grandOk?'':' (bez položek bez ceny)'}`,y);y+=8}
+  doc.setFont('DejaVu','normal');doc.setFontSize(9);doc.setTextColor(27,33,30);
+  if(y>H-30){doc.addPage();y=20}
+  doc.text('Inventuru provedl(a): ...........................................   Datum a podpis: ...........................................',14,y+8);
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('DejaVu','normal');doc.setFontSize(8);doc.setTextColor(105,113,108);
+    doc.text(`${db.business.name} · inventura ${fmtShort(ui.date)}`,14,H-8);doc.text(`Strana ${i} z ${n}`,W-14,H-8,{align:'right'})}
+  return {blob:doc.output('blob'),name:`inventura-${ui.date}.pdf`};
+}
+const stkInvPdf=async el=>{
+  const devIds=checked('idev'), opt=checked('iopt'), lbl=el.textContent;
+  if(!devIds.length){toast('Vyber aspoň jednu lednici nebo mrazák');return}
+  try{el.disabled=true;el.textContent='Připravuji PDF…';
+    const out=buildInventory(await pdfPrep(),devIds,opt.includes('price')&&can('prices'),opt.includes('bags')); closeModal(); deliverPdf(out);
+  }catch(e){el.disabled=false;el.textContent=lbl;toast('PDF se nepodařilo vytvořit – zkontroluj připojení k internetu')}
+};
+
+/* ---- Číselníky: suroviny (lhůty, cena) a ochucení ---- */
+function catRows(){
+  const q=(ui.catQ||'').trim().toLowerCase(), P=can('prices');
+  const L=db.stock.items.filter(i=>!q||i.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'cs'));
+  return L.map(i=>{const n=db.stock.bags.filter(b=>live(b)&&b.itemId===i.id).length;
+    return `<button class="bagrow cat-row" data-act="stk-item-edit" data-id="${i.id}"><span class="grow"><b>${esc(i.name)}</b>${n?` <span class="hint">· ${vakuL(n)} na skladě</span>`:''}
+      <span class="small">lednice → mrazák po ${dniL(i.fridgeDays)} · mrazák max. ${mesL(i.freezerMonths)} · rozmrazené ${dniL(i.thawDays)}${P?' · '+(i.price!=null?kc(i.price)+' / '+(i.unit||'kg'):'bez ceny'):''}</span></span><span class="chev">›</span></button>`}).join('')
+    ||`<div class="hint" style="padding:10px 0">Nic neodpovídá filtru.</div>`;
+}
+function catForm(){
+  return `<h2>📚 Číselníky</h2>
+  <div class="task-head" style="align-items:center"><h3>Suroviny</h3><button class="btn sm primary" data-act="stk-item-new">+ Surovina</button></div>
+  <input type="search" id="catQ" placeholder="Filtrovat suroviny…" value="${esc(ui.catQ||'')}" autocomplete="off" style="margin:8px 0">
+  <div id="catRows" class="cat-list">${catRows()}</div>
+  <p class="hint">Lednice se počítá od vakuování, mrazák od zamražení, rozmrazené od vyndání z mrazáku. Limit mrazáku je výchozí 3 měsíce – mění ho majitel.</p>
+  <h3 style="margin-top:14px">Ochucení</h3>
+  <div class="chips">${db.stock.flavors.slice().sort((a,b)=>a.name.localeCompare(b.name,'cs')).map(f=>`<span class="chip flav">${esc(f.name)} <button class="link" data-act="stk-flav-del" data-id="${f.id}" title="Smazat" aria-label="Smazat">✕</button></span>`).join('')||'<span class="hint">Zatím žádné.</span>'}</div>
+  <div class="scan-manual"><input type="text" id="flavNew" placeholder="Nové ochucení, např. Chilli" autocomplete="off"><button class="btn" data-act="stk-flav-add">Přidat</button></div>
+  <div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`;
+}
+function itemForm(it){
+  const O=ui.role==='owner', P=can('prices');
+  it=it||{name:'',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2,price:null};
+  return `<h2>${it.id?'Upravit surovinu':'Nová surovina'}</h2>
+  <label class="f">Název<input type="text" name="name" value="${esc(it.name)}" placeholder="Např. Krkovice"></label>
+  <div class="two"><label class="f">Z lednice do mrazáku po (dnech)<input type="text" inputmode="numeric" name="fd" value="${it.fridgeDays}"></label>
+    <label class="f">V mrazáku nejdéle (měsíců)${O?'':' <small>– mění majitel</small>'}<input type="text" inputmode="numeric" name="fm" value="${it.freezerMonths}" ${O?'':'disabled'}></label></div>
+  <div class="two"><label class="f">Rozmrazené spotřebovat do (dnů)<input type="text" inputmode="numeric" name="td" value="${it.thawDays}"></label>
+    <div class="field"><span class="lbl">Počítá se v</span><div class="radios row-radios"><label><input type="radio" name="unit" value="kg" ${it.unit!=='ks'?'checked':''}> kg</label><label><input type="radio" name="unit" value="ks" ${it.unit==='ks'?'checked':''}> ks / porce</label></div></div></div>
+  ${P?`<label class="f">Cena (Kč za kg nebo kus) <small>– nepovinné, pro inventuru</small><input type="text" inputmode="decimal" name="price" value="${it.price??''}"></label>`:''}
+  <div class="actions">${it.id?`<button class="btn ghost-bad" data-act="stk-item-del" data-id="${it.id}" style="margin-right:auto">Smazat</button>`:''}<button class="btn" data-act="stk-cat">Zpět</button><button class="btn primary" data-act="stk-item-save" data-id="${it.id||''}">Uložit</button></div>`;
+}
+const stkItemSave=el=>{
+  const name=val('name').replace(/\s+/g,' '), id=el.dataset.id, ex=sItem(id);
+  if(!name){toast('Vyplň název');return}
+  if(db.stock.items.some(i=>i.id!==id&&i.name.toLowerCase()===name.toLowerCase())){toast('Surovina s tímhle názvem už v číselníku je');return}
+  const int=(n,def)=>{const v=parseNum(val(n));return v!=null&&v>=0?Math.round(v):def};
+  const data={name,unit:checked('unit')[0]||'kg',fridgeDays:int('fd',5),thawDays:int('td',2)};
+  if(ui.role==='owner') data.freezerMonths=Math.max(1,int('fm',3));
+  if(can('prices')){const p=parseNum(val('price'));data.price=p!=null&&p>=0?p:null}
+  if(ex) Object.assign(ex,data); else db.stock.items.push(Object.assign({id:uid(),freezerMonths:3,price:null},data));
+  save(); render(); openModal(catForm(),true); toast('Uloženo');
+};
+
+/* ---- Notifikace k mrazáku (do testovacích notifikací) ---- */
+function stockNotifs(d){
+  const al=stockAlerts(), G=groupBags(al.old), first=next1st(d), mv=al.move;
+  return [
+    {id:'freezer',who:'majitel a správci mrazáku · každý 1. v měsíci',open:'stock',
+      title:al.old.length?`❄ ${fmtShort(first)}: v mrazáku déle než limit – ${vakuL(al.old.length)}`:`❄ ${fmtShort(first)}: mrazák je v pořádku`,
+      body:al.old.length?G.slice(0,3).map(g=>`${bagTitle(g[0])} ${vakuL(g.length)} (${sumL(g)}, zamraženo ${fmtShort(g[0].frozenAt||g[0].stateDate)})`).join(', ')+(G.length>3?' a další':'')+'. Naplánuj je do menu, nebo rozhodni, co s nimi.'
+        :'Nic neleží v mrazáku déle, než je limit. 👍'},
+    {id:'move',who:'správci mrazáku',open:'stock',title:mv.length?`❄ Přesunout do mrazáku: ${vakuL(mv.length)}`:'❄ Lednice: nic k přesunu',
+      body:mv.length?groupBags(mv).slice(0,3).map(g=>`${bagTitle(g[0])} ${vakuL(g.length)} – vakuováno ${fmtShort(g[0].vacDate)}`).join(', ')+' → načti štítky a dej „Do mrazáku“.':'Všechny vaky v lednici jsou v lhůtě.'}
+  ];
+}
+
+Object.assign(A,{
+  'stk-scan':()=>{ui.batch=null;openScan()},
+  'stk-batch':()=>{if(!can('stock'))return;ui.batch=null;openModal(batchForm())},
+  'stk-batch-next':stkBatchNext,
+  'stk-batch-rm':el=>{ui.batch.bags.splice(Number(el.dataset.i),1);$('#batchList').innerHTML=batchListHtml()},
+  'stk-batch-save':stkBatchSave,
+  'stk-manual':stkManual,
+  'stk-demo-new':()=>{SC.last='';onCode(freeCode())},
+  'stk-demo-bag':()=>{const L=db.stock.bags.filter(b=>b.state==='freezer');if(!L.length){toast('Mrazák je prázdný');return}SC.last='';onCode(L[Math.floor(Math.random()*L.length)].code)},
+  'stk-bag':el=>{const b=db.stock.bags.find(x=>x.id===el.dataset.id);if(b)openBag(b,false)},
+  'stk-do':stkDo,
+  'stk-trash-show':el=>{const bx=el.parentElement.querySelector('.trash-box');bx.classList.toggle('hidden');if(!bx.classList.contains('hidden'))bx.scrollIntoView({block:'nearest',behavior:'smooth'})},
+  'stk-del':el=>{if(!confirm('Smazat vak úplně, i z historie? Použij jen pro vak zadaný omylem.'))return;db.stock.bags=db.stock.bags.filter(b=>b.id!==el.dataset.id);save();closeModal();render();toast('Vak smazán')},
+  'stk-labels':()=>{pdfPrep();loadQrGen().catch(()=>{});openModal(labelsForm())},
+  'stk-labels-pdf':stkLabelsPdf,
+  'stk-inv':()=>{if(!can('prices'))return;pdfPrep();openModal(invForm())},
+  'stk-inv-pdf':stkInvPdf,
+  'stk-cat':()=>{if(!can('catalog'))return;openModal(catForm(),true)},
+  'stk-item-new':()=>openModal(itemForm()),
+  'stk-item-edit':el=>openModal(itemForm(sItem(el.dataset.id))),
+  'stk-item-save':stkItemSave,
+  'stk-item-del':el=>{const id=el.dataset.id, n=db.stock.bags.filter(b=>live(b)&&b.itemId===id).length;
+    if(n){toast(`Nejde smazat – na skladě je ${vakuL(n)} této suroviny`);return}
+    if(!confirm('Smazat surovinu z číselníku?'))return;
+    db.stock.bags.forEach(b=>{if(b.itemId===id)b.itemName=bagName(b)});db.stock.items=db.stock.items.filter(i=>i.id!==id);save();render();openModal(catForm(),true)},
+  'stk-flav-add':()=>{const i=$('#flavNew'),n=i?i.value.trim().replace(/\s+/g,' '):'';if(!n){toast('Napiš název ochucení');return}
+    if(db.stock.flavors.some(f=>f.name.toLowerCase()===n.toLowerCase())){toast('Tohle ochucení už v číselníku je');return}
+    db.stock.flavors.push({id:uid(),name:n});save();openModal(catForm(),true);setTimeout(()=>{const x=$('#flavNew');if(x)x.focus()},30)},
+  'stk-flav-del':el=>{db.stock.flavors=db.stock.flavors.filter(f=>f.id!==el.dataset.id);save();openModal(catForm(),true)}
+});
+Object.assign(C,{
+  'stk-dev':el=>{ui.stockDev=el.value;$('#stockList').innerHTML=stockListHtml()},
+  'stk-sv':el=>dlg().querySelector('.sv-fields').classList.toggle('hidden',!el.checked),
+  'stk-item':el=>{const it=db.stock.items.find(i=>i.name.toLowerCase()===el.value.trim().toLowerCase());
+    if(it){const r=dlg().querySelector(`[name="unit"][value="${it.unit||'kg'}"]`);if(r)r.checked=true}}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='stockQ'){ui.stockQ=t.value;$('#stockList').innerHTML=stockListHtml()}
+  else if(t.id==='catQ'){ui.catQ=t.value;$('#catRows').innerHTML=catRows()}
+  else if(t.classList.contains('bqty')&&ui.batch){const x=ui.batch.bags[Number(t.dataset.i)];if(x){x.qty=t.value;ui.batch.lastQty=t.value}
+    const B=ui.batch, tot=B.bags.map(y=>parseNum(y.qty)).filter(v=>v>0).reduce((s,v)=>s+v,0), el=$('#batchTot');
+    if(el) el.textContent=vakuL(B.bags.length)+(tot?' · '+qtyL(tot,B.unit):'')}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SC.stream)stopScan();else if(!document.hidden&&$('#scanVideo')&&!SC.stream)startScan()});
 
 /* ================= Testovací notifikace (bez serveru) ================= */
 function notifState(){
@@ -1563,7 +2187,8 @@ function notifSamples(){
       body:tr?`„${tr.title}“ – přečti si ho a v aplikaci potvrď, že mu rozumíš.`:'Majitel nahrál nový dokument – přečti si ho a potvrď.'},
     {id:'sum',who:'majitel',open:'dash',title:`📊 Včera splněno ${ydone.length} z ${yo.length}`,
       body:[ymiss.length?'Nesplněno: '+ymiss.slice(0,2).map(o=>o.task.name+(o.slot?' ('+o.slot.toLowerCase()+')':'')).join(', ')+(ymiss.length>2?' a další':'')+'.':'Nic nechybí.',
-        ydev.length?`Odchylky: ${ydev.length}.`:'', open?`Otevřené závady: ${open}.`:''].filter(Boolean).join(' ')}
+        ydev.length?`Odchylky: ${ydev.length}.`:'', open?`Otevřené závady: ${open}.`:''].filter(Boolean).join(' ')},
+    ...stockNotifs(d)
   ];
 }
 function notifStateHtml(){
@@ -1612,6 +2237,7 @@ function openTarget(o){
   if(o==='walk'){ui.role='walk';ui.wPhase='plan';ui.wView=null}
   else if(o==='dash'){ui.role='owner';ui.tab.owner='dash';ui.empId=null}
   else if(o==='training'){ui.role='staff';ui.tab.staff='training'}
+  else if(o==='stock'){if(ui.role==='walk')ui.role='staff';ui.tab[ui.role]='stock';ui.stockDev='all';ui.stockQ=''}
   saveUi();closeModal();render();window.scrollTo(0,0);
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='open')openTarget(e.data.open)});

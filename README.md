@@ -40,3 +40,15 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - „📄 PDF – uložit / sdílet“ v Záznamech pro kontrolu vytvoří PDF přímo v aplikaci (jsPDF + písmo DejaVu Sans kvůli diakritice, ve složce `vendor/`, licence tamtéž).
 - Na mobilu otevře nabídku sdílení (Tisk, Uložit do Souborů, Mail, WhatsApp…), na počítači PDF stáhne.
 - „🖨 Tisk“ použije tisk prohlížeče; v aplikaci na ploše iPhonu, kde tisk nefunguje, místo toho otevře PDF.
+
+## Mrazák – zavakuované suroviny s QR štítky
+- Nová záložka **Mrazák** (zaměstnanec i majitel): obsah lednic a mrazáků seskupený podle suroviny, ochucení a sous vide – počet vaků, kg / ks, nejstarší datum vakuování. Po rozkliknutí jednotlivé vaky.
+- **📷 Načíst QR** – kamera v aplikaci (Android i iPhone, knihovna jsQR ve `vendor/`). Známý štítek otevře vak: Do mrazáku / Vyndat – rozmrazit / Spotřebováno / Vyhodit (s důvodem); pak se rovnou dá načíst další. Neznámý štítek založí novou várku. Číslo pod QR jde zadat ručně.
+- **+ Nová várka** – surovina a ochucení z číselníku s našeptávačem, datum vakuování (i zpětně), sous vide (teplota a čas nepovinné), kam se ukládá, kg nebo ks, nepovinně dodavatel a šarže. Pak se jen načítají štítky jednotlivých vaků a u každého se potvrdí váha / počet.
+- **Upozornění**: z lednice přesunout do mrazáku (po N dnech od vakuování, nastavuje se u suroviny), rozmrazené spotřebovat, v mrazáku déle než limit (výchozí 3 měsíce, mění majitel). Zobrazí se v Mrazáku, v Přehledu majitele a v Dnes u správců mrazáku; v testovacích notifikacích 🔔 přibyla „1. v měsíci“ a „Přesunout do mrazáku“.
+- **🏷 Štítky s QR (PDF)** – arch A4 3 × 8 (70 × 37 mm), unikátní čísla M-0001…, nikdy se neopakují (knihovna qrcode-generator ve `vendor/`).
+- **📋 Inventura (PDF)** – volby před vytvořením: které lednice/mrazáky, s cenami a hodnotou v Kč, rozpis vaků s políčkem na odškrtnutí.
+- **📚 Číselníky** – suroviny (lhůty, jednotka, cena) a ochucení.
+- **Oprávnění** u zaměstnance (Upravit): zadávat a vyndávat vaky, upravovat číselníky, vidět ceny a dělat inventuru. Obsah mrazáku vidí všichni.
+- V demu bez štítků pomůžou odkazy „Demo: další volný štítek / vak z mrazáku“ v okně skenování. Dřív uložená data dema se o Mrazák doplní automaticky.
+- Návrh funkce: `Návrhy funkcí/mrazak-zasoby.md`, nápad se štítky: `Nápady řešení problémů/stitky-qr-mrazak.md`.
