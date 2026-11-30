@@ -362,6 +362,9 @@ body.wzrun .fab-l{display:none}
 .row-radios{flex-direction:row!important;gap:18px!important;flex-wrap:wrap}
 details.more summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
 details.more summary small{color:var(--muted);font-weight:400}
+.grp-codes{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp-codes .btn{margin-left:auto}
+.mute-box{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#f6f7f4;border-radius:10px;padding:9px 12px;font-size:14px}
 .cat-list{border-bottom:1px dashed var(--line);max-height:46vh;overflow-y:auto}
 .cat-row{padding-left:4px}
 .cat-row .small{display:block;font-size:12px;color:var(--muted)}
@@ -634,6 +637,7 @@ function seedStock(today){
   add('s6','Rozmarýn',T(30),{t:70,h:18},2,'ks',T(26),'d9',8,'e5');
   add('s4','Medová glazura',T(6),{t:64,h:20},2.5,'kg',null,null,6,'e1');
   add('s8','',T(1),null,2,'kg',null,null,4,'e2');
+  const fz=addMonths(today,-3); add('s9','Bez ochucení',addDays(fz,-3),null,2.4,'kg',fz,'d9',3,'e5');
   add('s9','Bez ochucení',T(140),null,2.4,'kg',T(137),'d3',1,'e1',{state:'trash',stateDate:T(9),reason:'Spálené mrazem (porušený obal)'},
     b=>b.hist.push({d:T(9),t:'11:15',by:'e5',a:'trash',note:'Spálené mrazem (porušený obal)'}));
   return {items,flavors,bags,labels:{next:61}};
@@ -1657,10 +1661,11 @@ Object.assign(A,{'rec-pdf':actRecPdf,'pdf-share':actPdfShare,'pdf-dl':actPdfDl})
 
 /* ================= MRAZÁK: zavakuované suroviny s QR štítky ================= */
 const ST_LBL={fridge:'v lednici',freezer:'v mrazáku',thaw:'rozmrazuje se',used:'spotřebováno',trash:'vyhozeno'};
-const ACT_LBL={fridge:'Zavakuováno, uloženo do lednice',freeze:'Do mrazáku',thaw:'Vyndáno – rozmrazuje se',used:'Spotřebováno',trash:'Vyhozeno'};
+const ACT_LBL={fridge:'Zavakuováno, uloženo do lednice',freeze:'Do mrazáku',thaw:'Vyndáno – rozmrazuje se',used:'Spotřebováno',trash:'Vyhozeno',
+  mute:'🔕 Vím o tom – upozornění ztlumeno',unmute:'🔔 Upozornění znovu zapnuto'};
 const PERMS=[['stock','Mrazák: zadávat, přesouvat a vyndávat vaky'],['catalog','Upravovat číselníky (suroviny, ochucení)'],['prices','Vidět ceny a dělat inventuru']];
 const TRASH_WHY=['Prošlé – leželo moc dlouho','Spálené mrazem','Porušený obal','Nevoní / vypadá divně'];
-const addMonths=(d,n)=>{const x=parseD(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return ds(x)};
+function addMonths(d,n){const x=parseD(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return ds(x)}
 const dDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
 const dniL=n=>n===1?'1 den':n>=2&&n<=4?n+' dny':n+' dní';
 const vakuL=n=>n===1?'1 vak':n>=2&&n<=4?n+' vaky':n+' vaků';
@@ -1695,8 +1700,13 @@ function bagDue(b){const it=bagItem(b);
 const bagLate=b=>{const d=bagDue(b);return !!d&&ui.date>=d};
 const lateLbl=b=>b.state==='fridge'?'přesunout do mrazáku':b.state==='freezer'?'déle než '+mesL(bagItem(b).freezerMonths):'spotřebovat';
 const dueLbl={fridge:'Přesunout do mrazáku do',freezer:'V mrazáku nejdéle do',thaw:'Rozmrazené spotřebovat do'};
-function stockAlerts(){const L=db.stock.bags.filter(b=>live(b)&&bagLate(b));
-  return {move:L.filter(b=>b.state==='fridge'),old:L.filter(b=>b.state==='freezer'),thaw:L.filter(b=>b.state==='thaw')}}
+function stockAlerts(){const L=db.stock.bags.filter(b=>live(b)&&bagLate(b)), F=L.filter(b=>b.state==='freezer');
+  return {move:L.filter(b=>b.state==='fridge'),old:F.filter(b=>!b.muted),muted:F.filter(b=>b.muted),thaw:L.filter(b=>b.state==='thaw')}}
+/** Vím o tom: vaky přes limit už nechodí v upozorněních (v Mrazáku zůstanou vidět jako ztlumené) */
+function muteBags(ids,on){let n=0;
+  for(const b of db.stock.bags) if(ids.includes(b.id)&&live(b)&&!!b.muted!==on){b.muted=on?{d:ui.date,t:nowTime(),by:whoAmI()}:null;bagLog(b,on?'mute':'unmute');n++}
+  if(n)save(); return n}
+const muteBtn=(G,on)=>can('stock')?`<button class="btn sm" data-act="stk-mute" data-on="${on?1:''}" data-ids="${G.map(b=>b.id).join(',')}">${on?'🔕 Vím o tom':'🔔 Zapnout znovu'}</button>`:'';
 const next1st=d=>{const x=parseD(d);return x.getDate()===1?d:ds(new Date(x.getFullYear(),x.getMonth()+1,1))};
 function bagLog(b,a,extra){(b.hist=b.hist||[]).push(Object.assign({d:ui.date,t:nowTime(),by:whoAmI(),a},extra||{}))}
 /** Vaky stejné suroviny, ochucení a úpravy dohromady; nejstarší nahoře */
@@ -1725,15 +1735,18 @@ function viewStock(){
   if(tools.length) h+=`<div class="stock-tools">${tools.join('')}</div>`;
   if(!canS) h+=`<div class="card hint" style="font-size:14px">Obsah vidíš, ale zadávat a vyndávat vaky nemůžeš – oprávnění dává majitel.</div>`;
   // stejné vaky ze stejného místa dohromady, čísla štítků jako tlačítka do detailu
-  const grp=(L,info)=>`<ul>${groupBags(L).flatMap(G=>{const by=new Map();G.forEach(b=>{if(!by.has(b.deviceId))by.set(b.deviceId,[]);by.get(b.deviceId).push(b)});return [...by.values()]})
+  const grp=(L,info,btn)=>`<ul>${groupBags(L).flatMap(G=>{const by=new Map();G.forEach(b=>{if(!by.has(b.deviceId))by.set(b.deviceId,[]);by.get(b.deviceId).push(b)});return [...by.values()]})
     .map(G=>`<li><b>${esc(bagTitle(G[0]))}</b> – ${vakuL(G.length)}, ${sumL(G)} · ${esc(devName(G[0].deviceId))} · ${info(G[0])}
-      <div>${G.map(b=>`<button class="code-btn" data-act="stk-bag" data-id="${b.id}">${esc(b.code)}</button>`).join(' ')}</div></li>`).join('')}</ul>`;
+      <div class="grp-codes">${G.map(b=>`<button class="code-btn" data-act="stk-bag" data-id="${b.id}">${esc(b.code)}</button>`).join(' ')}${btn?btn(G):''}</div></li>`).join('')}</ul>`;
   if(al.move.length) h+=`<div class="card alert"><h3>Přesunout do mrazáku (${al.move.length})</h3>${grp(al.move,b=>`vakuováno ${fmtShort(b.vacDate)} (${ageL(b.vacDate)}) · lhůta ${dniL(bagItem(b).fridgeDays)}`)}
     <div class="hint" style="margin-top:6px">Po kolika dnech, nastavuješ u suroviny v číselníku. Načti štítek a dej „Do mrazáku“.</div></div>`;
   if(al.thaw.length) h+=`<div class="card alert"><h3>Rozmrazené – spotřebovat (${al.thaw.length})</h3>${grp(al.thaw,b=>`rozmrazuje se od ${fmtShort(b.stateDate)}`)}</div>`;
-  if(al.old.length){const mg=stockMgrs().map(e=>e.name);
-    h+=`<div class="card alert bad"><h3>V mrazáku déle, než je limit (${al.old.length})</h3>${grp(al.old,b=>`zamraženo ${fmtShort(b.frozenAt||b.stateDate)} · limit ${mesL(bagItem(b).freezerMonths)}`)}
-    <div class="hint" style="margin-top:6px">Upozornění chodí každý 1. den v měsíci (další ${fmtDMY(next1st(addDays(ui.date,1)))}) majiteli${mg.length?' a správcům mrazáku: '+esc(mg.join(', ')):''}.</div></div>`}
+  const oldInfo=b=>`zamraženo ${fmtShort(b.frozenAt||b.stateDate)} · limit ${mesL(bagItem(b).freezerMonths)} (${bagDue(b)===ui.date?'<b>překročen dnes</b>':'od '+fmtShort(bagDue(b))})`;
+  if(al.old.length||al.muted.length){const mg=stockMgrs().map(e=>e.name);
+    h+=`<div class="card alert ${al.old.length?'bad':''}"><h3>V mrazáku déle, než je limit (${al.old.length+al.muted.length})</h3>
+    ${al.old.length?grp(al.old,oldInfo,G=>muteBtn(G,true)):'<p class="hint" style="margin:4px 0 0">Všechno přes limit už máte ztlumené.</p>'}
+    ${al.muted.length?`<details class="more" style="margin-top:8px"><summary>🔕 Ztlumené – „Vím o tom“ (${al.muted.length})</summary>${grp(al.muted,b=>`${oldInfo(b)} · ztlumil(a) ${esc(empName(b.muted.by))} ${fmtShort(b.muted.d)}`,G=>muteBtn(G,false))}</details>`:''}
+    <div class="hint" style="margin-top:6px">První upozornění přijde v den, kdy vak limit překročí, pak každý 1. den v měsíci (další ${fmtDMY(next1st(addDays(ui.date,1)))}) majiteli${mg.length?' a správcům mrazáku ('+esc(mg.join(', '))+')':''} – dokud vak nevyndáte, nebo nedáte <b>Vím o tom</b>.</div></div>`}
   const devs=stockDevs();
   h+=`<div class="card no-print"><div class="filters">
     <label>Kde<select data-change="stk-dev"><option value="all">Všechny lednice a mrazáky</option>${devs.map(d=>`<option value="${d.id}" ${ui.stockDev===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label>
@@ -1785,6 +1798,8 @@ function bagHtml(b){
   if(live(b)&&canS){
     h+=`<div class="bag-acts">`;
     if(b.state==='fridge') h+=pick(frz,frz[0]&&frz[0].id)+`<button class="btn primary" data-act="stk-do" data-a="freeze" data-id="${b.id}">❄ Do mrazáku</button>`;
+    if(b.state==='freezer'&&late) h+=`<div class="mute-box">${b.muted?`🔕 Upozornění ztlumené – ${esc(empName(b.muted.by))} ${fmtShort(b.muted.d)}`:'Vak je v mrazáku déle než limit – chodí na něj upozornění.'}
+      <button class="btn sm" data-act="stk-mute" data-on="${b.muted?'':1}" data-ids="${b.id}" data-one="1">${b.muted?'🔔 Zapnout znovu':'🔕 Vím o tom'}</button></div>`;
     if(b.state==='freezer') h+=pick(frg,frg[0]&&frg[0].id)+`<button class="btn primary" data-act="stk-do" data-a="thaw" data-id="${b.id}">Vyndat – rozmrazit v lednici</button>`;
     h+=`<button class="btn ${b.state==='thaw'?'primary':''}" data-act="stk-do" data-a="used" data-id="${b.id}">✓ Spotřebováno${b.state==='freezer'?' (rovnou z mrazáku)':''}</button>
       <button class="btn ghost-bad" data-act="stk-trash-show">Vyhodit…</button>
@@ -2107,11 +2122,17 @@ const stkItemSave=el=>{
 /* ---- Notifikace k mrazáku (do testovacích notifikací) ---- */
 function stockNotifs(d){
   const al=stockAlerts(), G=groupBags(al.old), first=next1st(d), mv=al.move;
+  // první upozornění: vaky, které limit překročily dnes (v demu jinak ty, které ho překročily naposledy)
+  const today=al.old.filter(b=>bagDue(b)===d), lastDue=al.old.reduce((m,b)=>bagDue(b)>m?bagDue(b):m,''), nw=today.length?today:al.old.filter(b=>bagDue(b)===lastDue), NG=groupBags(nw);
+  const oldBody=L=>L.slice(0,3).map(g=>`${bagTitle(g[0])} ${vakuL(g.length)} (${sumL(g)}, zamraženo ${fmtShort(g[0].frozenAt||g[0].stateDate)})`).join(', ')+(L.length>3?' a další':'');
   return [
-    {id:'freezer',who:'majitel a správci mrazáku · každý 1. v měsíci',open:'stock',
+    ...(nw.length?[{id:'freezer-new',who:'majitel a správci mrazáku · v den překročení limitu',open:'stock',mute:nw.map(b=>b.id),
+      title:`❄ ${today.length?'Dnes':fmtShort(lastDue)} překročeno ${mesL(bagItem(nw[0]).freezerMonths)} v mrazáku – ${vakuL(nw.length)}`,
+      body:oldBody(NG)+`. Další připomínka ${fmtShort(next1st(addDays(d,1)))}, pokud nedáš „Vím o tom“.`}]:[]),
+    {id:'freezer',who:'majitel a správci mrazáku · každý 1. v měsíci',open:'stock',mute:al.old.map(b=>b.id),
       title:al.old.length?`❄ ${fmtShort(first)}: v mrazáku déle než limit – ${vakuL(al.old.length)}`:`❄ ${fmtShort(first)}: mrazák je v pořádku`,
-      body:al.old.length?G.slice(0,3).map(g=>`${bagTitle(g[0])} ${vakuL(g.length)} (${sumL(g)}, zamraženo ${fmtShort(g[0].frozenAt||g[0].stateDate)})`).join(', ')+(G.length>3?' a další':'')+'. Naplánuj je do menu, nebo rozhodni, co s nimi.'
-        :'Nic neleží v mrazáku déle, než je limit. 👍'},
+      body:al.old.length?oldBody(G)+'. Naplánuj je do menu, nebo rozhodni, co s nimi.'+(al.muted.length?` (${vakuL(al.muted.length)} ztlumeno.)`:'')
+        :al.muted.length?`Nic nového – ${vakuL(al.muted.length)} přes limit máte ztlumené („Vím o tom“).`:'Nic neleží v mrazáku déle, než je limit. 👍'},
     {id:'move',who:'správci mrazáku',open:'stock',title:mv.length?`❄ Přesunout do mrazáku: ${vakuL(mv.length)}`:'❄ Lednice: nic k přesunu',
       body:mv.length?groupBags(mv).slice(0,3).map(g=>`${bagTitle(g[0])} ${vakuL(g.length)} – vakuováno ${fmtShort(g[0].vacDate)}`).join(', ')+' → načti štítky a dej „Do mrazáku“.':'Všechny vaky v lednici jsou v lhůtě.'}
   ];
@@ -2145,6 +2166,9 @@ Object.assign(A,{
   'stk-flav-add':()=>{const i=$('#flavNew'),n=i?i.value.trim().replace(/\s+/g,' '):'';if(!n){toast('Napiš název ochucení');return}
     if(db.stock.flavors.some(f=>f.name.toLowerCase()===n.toLowerCase())){toast('Tohle ochucení už v číselníku je');return}
     db.stock.flavors.push({id:uid(),name:n});save();openModal(catForm(),true);setTimeout(()=>{const x=$('#flavNew');if(x)x.focus()},30)},
+  'stk-mute':el=>{const ids=el.dataset.ids.split(','), on=!!el.dataset.on, n=muteBags(ids,on);
+    const b=el.dataset.one&&db.stock.bags.find(x=>x.id===ids[0]); render(); if(b) openBag(b,ui.bagFromScan);
+    toast(on?`🔕 Ztlumeno (${vakuL(n)}) – upozornění na ně už nepřijdou`:`🔔 Upozornění znovu zapnuto (${vakuL(n)})`)},
   'stk-flav-del':el=>{db.stock.flavors=db.stock.flavors.filter(f=>f.id!==el.dataset.id);save();openModal(catForm(),true)}
 });
 Object.assign(C,{
@@ -2205,7 +2229,7 @@ function notifForm(){
   <p class="hint" style="margin:0">Takhle by chodila upozornění v ostré verzi. V demu nejsou ze serveru – aplikace je pošle sama sobě, aby šlo vidět, jak vypadají na telefonu. Klepnutím na notifikaci se otevře příslušná obrazovka.</p>
   <div class="nstate ${cls}" id="nState">${txt}</div>
   <label class="inline-check" style="margin-bottom:12px"><input type="checkbox" id="ntfDelay" ${mob?'checked':''}> poslat za 10 sekund (stihneš zamknout telefon nebo přepnout jinam)</label>
-  ${notifSamples().map((n,i)=>`<div class="ntf"><div class="ic"></div><div class="grow"><div class="w">pro: ${n.who}</div><div class="t">${esc(n.title)}</div><div class="b">${esc(n.body)}</div></div>
+  ${notifSamples().map((n,i)=>`<div class="ntf"><div class="ic"></div><div class="grow"><div class="w">pro: ${n.who}</div><div class="t">${esc(n.title)}</div><div class="b">${esc(n.body)}</div>${n.mute&&n.mute.length?'<div class="w" style="margin-top:3px">tlačítko v notifikaci: 🔕 Vím o tom</div>':''}</div>
     <button class="btn sm primary" data-act="notif-send" data-i="${i}">Poslat</button></div>`).join('')}
   <p class="hint">Na počítači se oznámení ukáže v rohu obrazovky – pokud nemáš zapnutý režim Nerušit. V ostré verzi by je posílal server podle rozpisu směn, i když je aplikace zavřená.</p>
   <div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`;
@@ -2223,10 +2247,11 @@ A['notif-send']=async el=>{
   }
   if(Notification.permission!=='granted'){toast('Oznámení jsou zakázaná – povol je v nastavení prohlížeče');return}
   const n=notifSamples()[Number(el.dataset.i)], dl=$('#ntfDelay'), delay=dl&&dl.checked?10000:0;
-  const options={body:n.body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'haccp-'+n.id,renotify:true,vibrate:[200,100,200],data:{open:n.open}};
+  const options={body:n.body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'haccp-'+n.id,renotify:true,vibrate:[200,100,200],data:{open:n.open,mute:n.mute||null}};
+  const swOpt=n.mute&&n.mute.length?Object.assign({},options,{actions:[{action:'mute',title:'🔕 Vím o tom'}]}):options;
   const reg=await swReady();
   try{
-    if(reg&&reg.active) reg.active.postMessage({type:'notify',delay,title:n.title,options});
+    if(reg&&reg.active) reg.active.postMessage({type:'notify',delay,title:n.title,options:swOpt});
     else setTimeout(()=>{const x=new Notification(n.title,options);x.onclick=()=>{window.focus();openTarget(n.open);x.close()}},delay);
     toast(delay?'Notifikace přijde za 10 s – zamkni telefon nebo přepni jinam':'Odesláno');
   }catch(e){toast('Notifikaci se nepodařilo zobrazit')}
@@ -2240,7 +2265,10 @@ function openTarget(o){
   else if(o==='stock'){if(ui.role==='walk')ui.role='staff';ui.tab[ui.role]='stock';ui.stockDev='all';ui.stockQ=''}
   saveUi();closeModal();render();window.scrollTo(0,0);
 }
-if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='open')openTarget(e.data.open)});
+/** „Vím o tom“ klepnuté přímo v notifikaci */
+function muteFromNotif(ids){const n=muteBags(ids,true);openTarget('stock');toast(n?`🔕 Ztlumeno (${vakuL(n)}) – upozornění na ně už nepřijdou`:'Už bylo ztlumené')}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};
+  if(m.type==='open')openTarget(m.open); else if(m.type==='mute')muteFromNotif(m.ids||[])});
 
 /* ================= PWA: instalace a offline ================= */
 const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -2264,7 +2292,8 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 render();
 updateInstallBtn();
-{const op=new URLSearchParams(location.search).get('open');if(op){history.replaceState(null,'',location.pathname+location.hash);openTarget(op)}}
+{const qs=new URLSearchParams(location.search), op=qs.get('open'), mu=qs.get('mute');
+  if(op||mu){history.replaceState(null,'',location.pathname+location.hash);if(mu)muteFromNotif(mu.split(','));else openTarget(op)}}
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Service worker: aplikace funguje i bez internetu.
 // Stránka se bere ze sítě (aby se hned projevily nové verze), při výpadku z mezipaměti.
-const CACHE = 'haccp-demo-v9';
+const CACHE = 'haccp-demo-v10';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -37,12 +37,14 @@ self.addEventListener('message', e => {
 });
 
 // Klepnutí na notifikaci otevře aplikaci na správné obrazovce.
+// Tlačítko „Vím o tom“ v notifikaci ztlumí upozornění na dané vaky v mrazáku.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const open = (e.notification.data || {}).open || '';
+  const data = e.notification.data || {}, open = data.open || '';
+  const mute = e.action === 'mute' && data.mute ? data.mute : null;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const c = list.find(x => x.url.startsWith(self.registration.scope));
-    if (c) { c.postMessage({ type: 'open', open }); return c.focus(); }
-    return self.clients.openWindow(self.registration.scope + (open ? '?open=' + open : ''));
+    if (c) { c.postMessage(mute ? { type: 'mute', ids: mute } : { type: 'open', open }); return c.focus(); }
+    return self.clients.openWindow(self.registration.scope + (mute ? '?mute=' + mute.join(',') : open ? '?open=' + open : ''));
   }));
 });

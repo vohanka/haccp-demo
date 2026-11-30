@@ -46,7 +46,8 @@ Vak se do aplikace dostane jedním ze dvou způsobů (každá hospoda si vybere 
 - **Volby před generováním**: které mrazáky a lednice, s cenami a hodnotou v Kč ano/ne. Cena je nepovinná a zadává se u suroviny v číselníku.
 
 ## Upozornění
-- Vaky v mrazáku déle než M měsíců → notifikace každý 1. den v měsíci.
+- Vaky v mrazáku déle než M měsíců → první notifikace v den, kdy vak limit překročí, pak každý 1. den v měsíci.
+- Tlačítko **Vím o tom** upozornění na dané vaky ztlumí (v aplikaci i přímo v notifikaci). Ztlumené vaky zůstanou v přehledu vidět a jde je zapnout znovu.
 - M se nastavuje u suroviny, výchozí 3 měsíce, mění ho majitel. Notifikaci dostane majitel a zaměstnanci s právem spravovat mrazák.
 
 ## Práva
