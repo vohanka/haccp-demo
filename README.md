@@ -64,3 +64,19 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - **Smlouvy ze šablony** (PDF): šablony nahrává jen majitel (Evidence → Šablony smluv), údaje zaměstnance se doplní samy. V demu stručné vzory DPP a HPP.
 - **Kontakty**: u každého tlačítko **📇 Uložit do kontaktů** (vCard). Zaměstnanec v záložce **Profil a kontakty** vidí kolegy, kteří dali souhlas, svoje dokumenty a může souhlas změnit.
 - Demo je veřejné – zkoušej jen s vymyšlenými údaji. Návrh: `Návrhy funkcí/zamestnanci-smeny.md`.
+
+## Opravy podle UX revize rolí (1. 12.)
+- Rozbor z pohledu zaměstnance, vedoucího pobočky a majitele a návrh monetizace jsou ve složce `Návrhy UX/` (začni `0-souhrn.md`).
+- „+ Ze šablon“ v Úkolech zase otevírá šablony úkolů (dřív omylem šablonu smlouvy). Smazán starý duplicitní kód pozvánky a nástupu.
+- Dnes: rozepsané teploty a poznámky se po uložení jiného řádku neztratí.
+- Hotový záznam má **Opravit** (oprava se uloží s tím, kdo a kdy opravil). Smazat jde jen vlastní záznam do 10 minut od zápisu, nebo jako majitel.
+- U mrazáků se kladné číslo bere jako záporné (číselná klávesnice na iPhonu nemá mínus): 20 → −20 °C.
+- Neúplný checklist má i v Dnes tlačítko „Uložit neúplné (2/5)“, ne „Hotovo“.
+- Registrace: rodné číslo a číslo účtu jdou napsat bez lomítka, aplikace ho doplní sama.
+- Notifikace u vedoucího: personální upozornění otevřou **Můj tým** a provozní **Dnes**, vedoucí se už nepřepne na Majitele.
+- Závada nahlášená z Průvodce má správného autora (dřív „Majitel“).
+- Proškolení v Záznamech a v PDF pro kontrolu zahrnuje jen lidi, kteří v daném období pracovali. Školení u majitele počítá jen aktivní. Úkol jde přidělit jen aktivnímu člověku.
+- Zaměstnance s údaji nebo záznamy nejde smazat, jen **Ukončit spolupráci** (údaje se musí uchovat). Smazat jde jen člověka zadaného omylem.
+- Okno s rozepsaným formulářem se po klepnutí vedle nebo Escape nejdřív zeptá, jestli zavřít bez uložení.
+- Když se data nepodaří uložit (plná paměť prohlížeče), objeví se nahoře červené „Neuloženo!“ místo tichého „Uloženo ✓“.
+- Pole mají písmo 16 px (iPhone při klepnutí nepřibližuje stránku), tlačítka a pole mají kontrastnější okraje, na mobilu jsou tlačítka vysoká aspoň 44 px. Delší hlášení zůstanou déle vidět.
