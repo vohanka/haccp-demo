@@ -80,3 +80,12 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - Okno s rozepsaným formulářem se po klepnutí vedle nebo Escape nejdřív zeptá, jestli zavřít bez uložení.
 - Když se data nepodaří uložit (plná paměť prohlížeče), objeví se nahoře červené „Neuloženo!“ místo tichého „Uloženo ✓“.
 - Pole mají písmo 16 px (iPhone při klepnutí nepřibližuje stránku), tlačítka a pole mají kontrastnější okraje, na mobilu jsou tlačítka vysoká aspoň 44 px. Delší hlášení zůstanou déle vidět.
+
+## Spolehlivost záznamů – fáze B (1. 12.)
+- **Vědomé potvrzení teploty**: předvolí se poslední teplota zařízení v limitu (šedě). Tlačítko říká „Potvrdit 3,0 °C“, po úpravě „Uložit 3,5 °C“ – v Dnes i v Průvodci.
+- **Přeměření za 30 minut**: nápravné opatření „Přeměřím za 30 minut“ nechá u odchylky tlačítko **⏱ Přeměřit** (a kartu nahoře v Dnes i v plánu Průvodce). Výsledek se připíše k záznamu („Přeměřeno 15:37: 4,1 °C – v limitu“). Když je teplota pořád mimo limit, rovnou se otevře nahlášení závady s vyplněným zařízením.
+- **Závady**: v Dnes jsou nahoře všechny otevřené závady (i starší, se stářím „už 3 dny“). Vedoucí je může uzavřít, místo `prompt()` je formulář s datem a časem; ukládá se kdo a kdy uzavřel – vidět v záznamech i v PDF.
+- **Mrazák – Vrátit**: po každém pohybu vaku (do mrazáku, vyndat, spotřebováno, vyhozeno) je 8 s lišta „↩ Vrátit“.
+- **Nesplněné úkoly**: v Záznamech pro kontrolu jde k nesplněnému úkolu doplnit **vysvětlení** (se jménem a datem, i v PDF). **📅 Provozovna zavřená** (dovolená, sanitární den, svátek…) – ty dny se nepočítají jako nesplněné, v Dnes je to vidět a v PDF je seznam zavřených dnů.
+- **Chyby přímo u pole**: registrace, nápravné opatření, závada, checklist, teplota – červený rámeček a text pod polem, odroluje se k němu a zmizí po opravě.
+- Oprava: první spuštění bez uložených dat padalo (nasazeno hned zvlášť).

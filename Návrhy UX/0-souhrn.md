@@ -12,7 +12,9 @@ Nálezy označené ✔ jsem ověřil přímo v kódu.
 
 ## 1. Chyby, které je potřeba opravit hned (malé zásahy)
 
-> **Stav:** opraveno 1. 12. 2026 (body 1–11 a z fáze A navíc 16px pole, kontrast, větší tlačítka na mobilu a ochrana rozepsaných formulářů). Výpis změn je v README. Z fáze A zbývají chyby zobrazené přímo u polí místo toastu.
+> **Stav:** opraveno 1. 12. 2026 (body 1–11 a z fáze A navíc 16px pole, kontrast, větší tlačítka na mobilu a ochrana rozepsaných formulářů). Výpis změn je v README.
+>
+> **Fáze B** hotová 1. 12. 2026: vědomé potvrzení teploty, přeměření za 30 minut, závady s autorem a časem uzavření (uzavírá i vedoucí), Vrátit v Mrazáku, vysvětlení nesplněných úkolů a dny „provozovna zavřená“, chyby přímo u polí.
 
 | # | Co | Kde | Proč to vadí |
 |---|---|---|---|
