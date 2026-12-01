@@ -805,6 +805,8 @@ function hrSeed(x,today){
     email:'oleh.k@example.com',phone:'+420 601 000 108',birth:'1990-01-17',rc:'900117/0000',addr:'Křenová 15, 602 00 Brno',citizen:'X',permit:{type:'Dočasná ochrana (Ukrajina)',until:addDays(today,25)},insurer:'111',bank:'1000001008/0000',
     health:{has:true,until:addDays(today,400)},q:Q({prohl:'ano'}),consent:true,paper:papers('smlouva')}});
 }
+/** Rozepsané (neuložené) hodnoty v Dnes – přežijí překreslení po uložení jiného řádku (musí být před seed(), ten volá makeRecord) */
+const drafts={};
 function makeRecord(o,extra){
   delete drafts[o.key+'|t']; delete drafts[o.key+'|n'];
   return Object.assign({id:uid(),key:o.key,taskId:o.task.id,taskName:o.task.name,kind:o.task.kind,date:o.date,
@@ -1775,8 +1777,6 @@ function markTemp(el){
   const v=parseTemp(el);
   el.closest('.stepper').classList.toggle('out',!isNaN(v)&&(v<Number(el.dataset.min)||v>Number(el.dataset.max)));
 }
-/** Rozepsané (neuložené) hodnoty v Dnes – přežijí překreslení po uložení jiného řádku */
-const drafts={};
 function keepDraft(el){const row=el.closest('.row[data-key]');if(!row)return;drafts[row.dataset.key+(el.classList.contains('temp-in')?'|t':'|n')]=el.value}
 document.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('temp-in'))markTemp(t);if(t.classList.contains('temp-in')||t.classList.contains('note-in'))keepDraft(t)});
 document.addEventListener('focusout',e=>{const t=e.target;if(!t.classList.contains('temp-in'))return;const v=parseTemp(t);
