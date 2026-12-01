@@ -17,6 +17,8 @@ Nálezy označené ✔ jsem ověřil přímo v kódu.
 > **Fáze B** hotová 1. 12. 2026: vědomé potvrzení teploty, přeměření za 30 minut, závady s autorem a časem uzavření (uzavírá i vedoucí), Vrátit v Mrazáku, vysvětlení nesplněných úkolů a dny „provozovna zavřená“, chyby přímo u polí.
 >
 > **Fáze C** hotová 1. 12. 2026: Dnes + Průvodce v jednom s částmi dne, hlavička v jednom řádku s menu ukázky, spodní lišta s odznaky, majitel 6 záložek (HACCP, Lidé, Kontrola, Nastavení), Přehled „Co je potřeba vyřešit“ pro majitele i vedoucího.
+>
+> **Fáze D** hotová 1. 12. 2026: uvítání ukázka / vlastní provozovna s průvodcem nastavením v 5 krocích, připravenost na kontrolu v %, balíček pro kontrolu (období, IČO a adresa, zařízení, zdravotní průkazy, podpis), mrazák v Kč, 30 dní v číslech, report s verdiktem a klidovým režimem, nová lednice rovnou do kontroly teplot.
 
 | # | Co | Kde | Proč to vadí |
 |---|---|---|---|

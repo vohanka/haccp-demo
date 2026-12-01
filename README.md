@@ -98,3 +98,14 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - **Majitel: 6 záložek místo 7** – Přehled · **HACCP** (Úkoly, Zařízení, Dokumenty a školení) · Mrazák · **Lidé** · **Kontrola** · **Nastavení** (firma a provozovna, šablony smluv, číselníky, účetní, upozornění a report, ukázková data).
 - **Přehled „Co je potřeba vyřešit“** pro majitele i vedoucího: jeden seřazený seznam (otevřené závady, odchylky a přeměření, úkoly po termínu, včera nesplněné, schvalování, mrazák, doklady, školení), každý řádek s jedním tlačítkem. Když nic nehoří, velké „✅ Všechno v pořádku“. Pod tím průběh dne po částech, sbalený týden (klepnutím na den ho otevřeš) a tabulka úkolů s problémy nahoře.
 - **Vedoucí** (kdo má vedoucí pozici ve Struktuře firmy) má navíc záložku **Přehled** (svůj tým) a z ní **Záznamy pro kontrolu** s PDF – kontrola často přijde, když majitel není na místě.
+
+## Hodnota a prodej – fáze D (1. 12.)
+- **Uvítání při prvním otevření**: „👀 Prohlédnout ukázkový podnik“ nebo „🏪 Nastavit moji provozovnu“ (taky v Nastavení → Ukázková data). Ukázku vrátí „Obnovit ukázková data“.
+- **Průvodce nastavením v 5 krocích**: provozovna (název, typ, firma, IČO, adresa) → zařízení (počty, pojmenují se samy) → úkoly ze šablon předvybrané podle zařízení → vzorové dokumenty HACCP a BOZP → první zaměstnanec přes odkaz. V Přehledu pak karta **Nastavení provozovny 3/5**, dokud není hotovo. Dny před založením provozovny se nepočítají jako nesplněné.
+- **Připravenost na kontrolu v %** (Přehled majitele, Kontrola, PDF, denní report): plnění záznamů za 30 dní (nesplněné s vysvětlením se počítají), otevřené závady, potvrzená školení, platné zdravotní průkazy, HACCP dokument, chladicí zařízení zařazená do kontroly teplot. U každé položky tlačítko k nápravě.
+- **Balíček pro kontrolu**: rychlé volby období (7 dní, tento měsíc, minulý měsíc, 3 měsíce). PDF a tisk mají provozovatele, IČO, adresu provozovny a připravenost, navíc sekce **Zařízení a teplotní limity**, **Zdravotní průkazy** a řádek „Za správnost / Podpis“.
+- **Mrazák v korunách** (kdo vidí ceny): zásoby, vyhozeno za 30 dní, co čeká na řešení – v Mrazáku i v Přehledu.
+- **Posledních 30 dní v číslech** (Přehled majitele): záznamy, plnění, odchylky, vyřešené závady, nástupy přes odkaz, vyhozeno v Kč.
+- **Denní report s verdiktem v předmětu** („✅ vše v pořádku“ / „⚠ 3 věci k vyřešení“), příjemci majitel a vedoucí, seznam toho, co je potřeba vyřešit. V Nastavení volba **klidový režim** (jen když je co řešit).
+- **Nová lednice / mrazák / vitrína** se rovnou zařadí do kontroly teplot (zaškrtnuté ve formuláři; když úkol teplot neexistuje, založí se).
+- **Prázdné stavy radí**: bez zařízení „+ Přidat zařízení“, bez dokumentů „+ Nahrát“ nebo „Použít vzorové“. Firma a provozovna se upravují formulářem v Nastavení.
