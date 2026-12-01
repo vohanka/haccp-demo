@@ -148,7 +148,7 @@ body.onb #roleSwitch,body.onb #whoBox,body.onb #dateNav,body.onb .tabs{display:n
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{border:1px solid #e6c49c;background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
 .chip:hover{background:#fffaf3}
-input[type=text],input[type=number],input[type=date],select,textarea{border:1px solid #d3d8d1;border-radius:9px;padding:8px 10px;background:#fff;width:100%}
+input[type=text],input[type=number],input[type=date],input[type=email],input[type=tel],select,textarea{border:1px solid #d3d8d1;border-radius:9px;padding:8px 10px;background:#fff;width:100%}
 textarea{resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid rgba(29,111,71,.35);border-color:var(--accent)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
@@ -370,8 +370,78 @@ details.more summary small{color:var(--muted);font-weight:400}
 .cat-row .small{display:block;font-size:12px;color:var(--muted)}
 .chip.flav{border-color:var(--line);cursor:default;display:inline-flex;align-items:center;gap:2px}
 .chip.flav .link{padding:0 2px;text-decoration:none;color:var(--muted)}
+/* Evidence zaměstnanců a struktura firmy */
+.subtabs{display:flex;gap:4px;flex-wrap:wrap;margin:-4px 0 14px}
+.subtabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600;cursor:pointer;color:var(--muted)}
+.subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.nbadge{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:var(--warn);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.hrrow{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.hrrow:last-child{border-bottom:0}
+.hrrow:hover{background:#fafbf9}
+.hrrow .grow{flex:1;min-width:0}
+.hrrow .small,.paper .small{font-size:12px;color:var(--muted)}
+.chev{color:var(--muted);font-size:20px;flex:none}
+.avatar.sm{width:32px;height:32px;font-size:12px;flex:none}
+.tag.warnt{background:var(--warn-weak);color:var(--warn)}
+.hrcard h4,.obf h4{margin:16px 0 6px;font-size:14px}
+.hrcard details.more{margin-top:6px}
+.appr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--warn-weak);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.appr .grow{flex:1 1 220px}
+.papers{display:flex;flex-direction:column}
+.paper{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.paper:last-child{border-bottom:0}
+.paper .grow{flex:1 1 200px;min-width:0}
+.pchk{display:inline-flex;gap:6px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:#fafbf9;cursor:pointer}
+.pchk input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.pchk input:disabled{cursor:not-allowed}
+.pchk:has(input:disabled){cursor:default}
+.pchk.on{border-color:#cfe3d7;background:var(--accent-weak);color:var(--accent)}
+.tl.clickable{cursor:pointer}
+.tl.clickable:hover{background:#fafbf9}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
+.obf label.f,.obf .field{display:block;margin-bottom:12px;font-size:14px;font-weight:600}
+.obf label.f > input,.obf label.f > select{margin-top:4px;font-weight:400}
+.obf .qrow{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.obf .permit-only,.obf .hhas-only{display:none}
+.obf.cit-x .permit-only{display:grid}
+.obf.hhas .hhas-only{display:block}
+.photo-box{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.photo-box img{max-width:160px;max-height:110px;border-radius:8px;border:1px solid var(--line);display:block}
+.ob-firm{font-size:13px;color:var(--muted);margin-bottom:10px}
+.ob-dots{display:flex;gap:6px;margin-bottom:8px}
+.ob-dots span{flex:1;height:5px;border-radius:99px;background:#e3e6e1}
+.ob-dots span.done{background:var(--accent)}
+.ob-dots span.cur{background:#8cc2a5}
+.ob-nav{justify-content:space-between}
+.ob-nav .btn{padding:11px 18px}
+.ob-nav .btn.primary{flex:1;max-width:320px;margin-left:auto}
+.orgtree{margin-top:10px}
+.onode{position:relative}
+.okids{margin-left:14px;padding-left:12px;border-left:2px solid #e3e6e1}
+.orow{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:7px 8px;border-radius:10px;margin:3px 0;border:1px dashed transparent}
+.orow.over{border-color:var(--accent);background:var(--accent-weak)}
+.onode.k-branch > .orow{background:#f4f6f2}
+.onode.k-owner > .orow{background:#fdf6e9}
+.orow.loose{margin-top:12px;border:1px dashed #d3d8d1}
+.oname{min-width:150px}
+.oic{display:inline-block;width:20px}
+.ochips{display:flex;gap:6px;flex-wrap:wrap;flex:1;align-items:center}
+.oacts{display:flex;gap:4px}
+.icon.sm{width:28px;height:28px;font-size:14px}
+.pchip{border:1px solid #cfe3d7;background:var(--accent-weak);color:var(--ink);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600;cursor:grab}
+.pchip.own{cursor:default;background:#fff;border-color:#ead8b5}
+.pchip.pending{background:var(--warn-weak);border-color:#efd3b0}
+.pchip.invited{background:#fff;border-style:dashed;color:var(--muted)}
+.pchip small{font-weight:400;color:var(--muted)}
+code{background:#f0f2ee;border-radius:4px;padding:0 4px;font-size:12px}
 @media (max-width:640px){
   .dialog.scan{padding:14px}
+  .orow{padding:6px 4px;gap:6px}
+  .oname{flex:1 1 0;min-width:0;order:0}
+  .oacts{order:1}
+  .ochips{order:2;flex:1 1 100%}
+  .okids{margin-left:4px;padding-left:8px}
+  .pchip{white-space:nowrap}
   #modal .overlay{padding:16px 8px}
   .topbar-in{gap:8px 10px;padding:8px 12px}
   .spacer{display:none}
@@ -408,6 +478,7 @@ details.more summary small{color:var(--muted);font-weight:400}
       <button data-act="role" data-role="staff">Zaměstnanec</button>
       <button data-act="role" data-role="walk" title="Úkoly krok za krokem – hlavně pro mobil">Průvodce</button>
       <button data-act="role" data-role="owner">Majitel</button>
+      <button data-act="role" data-role="acct" title="Externí účetní – podklady pro mzdy">Účetní</button>
     </div>
     <div class="who" id="whoBox"></div>
     <div class="spacer"></div>
@@ -600,6 +671,7 @@ function seed(){
   data.issues.push({id:uid(),date:addDays(today,-3),time:'18:40',deviceId:'d4',deviceName:'Výrobník ledu – bar',description:'Výrobník přestal vyrábět led, ucpaný přívod vody.',solution:'Vyčištěn filtr na přívodu, výrobník znovu spuštěn, led z doby poruchy vyhozen.',by:'e1'});
   data.stock=seedStock(today);
   for(const e of data.employees) if(STOCK_PERMS[e.id]) e.perms=Object.assign({},STOCK_PERMS[e.id]);
+  hrSeed(data,today);
   return data;
 }
 /* ---- Mrazák: ukázkový obsah (číselníky + zavakuované vaky) ---- */
@@ -648,6 +720,83 @@ function addStock(x){
   for(const e of x.employees) if(!e.perms&&STOCK_PERMS[e.id]) e.perms=Object.assign({},STOCK_PERMS[e.id]);
   x.stock=seedStock(REAL_TODAY);
 }
+/* ---- Evidence zaměstnanců: ukázková struktura firmy a údaje (vše vymyšlené) ---- */
+function hrTemplates(){return [
+  {id:'tpl1',name:'Dohoda o provedení práce (DPP)',contract:'DPP',body:`DOHODA O PROVEDENÍ PRÁCE
+uzavřená podle § 75 zákoníku práce
+
+Zaměstnavatel: {{firma}}
+Zaměstnanec: {{jmeno}}, nar. {{datum_narozeni}}, bytem {{adresa}}
+
+1. Druh práce: {{pozice}}
+2. Místo výkonu práce: {{pobocka}}
+3. Dohoda se uzavírá na dobu od {{nastup}} do {{konec}}.
+4. Rozsah práce nepřekročí 300 hodin v kalendářním roce.
+5. Odměna: ........ Kč za hodinu, splatná v pravidelném výplatním termínu na účet {{ucet}}.
+6. Zaměstnanec potvrzuje, že byl seznámen s předpisy BOZP a hygienickými zásadami (HACCP).
+
+V ................ dne {{dnes}}
+
+
+.................................                .................................
+zaměstnavatel                                     zaměstnanec`},
+  {id:'tpl2',name:'Pracovní smlouva (HPP)',contract:'HPP',body:`PRACOVNÍ SMLOUVA
+
+Zaměstnavatel: {{firma}}
+Zaměstnanec: {{jmeno}}, nar. {{datum_narozeni}}, bytem {{adresa}}
+
+1. Druh práce: {{pozice}}
+2. Místo výkonu práce: {{pobocka}}
+3. Den nástupu do práce: {{nastup}}
+4. Pracovní poměr se sjednává na dobu neurčitou.
+5. Zkušební doba: ........ měsíce.
+6. Mzda je stanovena mzdovým výměrem a je splatná na účet {{ucet}}.
+7. Zaměstnanec potvrzuje, že byl seznámen s předpisy BOZP a hygienickými zásadami (HACCP).
+
+V ................ dne {{dnes}}
+
+
+.................................                .................................
+zaměstnavatel                                     zaměstnanec`}]}
+function hrSeed(x,today){
+  x.org={company:'Lípa Gastro s.r.o.',nodes:[
+    {id:'n0',name:'Majitelé',kind:'owner',parent:null},
+    {id:'b1',name:x.business&&x.business.name||'Bistro U Lípy',kind:'branch',parent:'n0'},
+    {id:'p1',name:'Provozní',kind:'mgr',parent:'b1'},
+    {id:'p2',name:'Šéfkuchař',kind:'mgr',parent:'p1'},
+    {id:'p3',name:'Kuchař',kind:'staff',parent:'p2'},
+    {id:'p4',name:'Pomocná síla v kuchyni',kind:'staff',parent:'p2'},
+    {id:'p5',name:'Vedoucí směny – sál',kind:'mgr',parent:'p1'},
+    {id:'p6',name:'Číšník / servírka',kind:'staff',parent:'p5'},
+    {id:'p7',name:'Hosteska',kind:'staff',parent:'p5'},
+    {id:'b2',name:'Kavárna Na Rohu',kind:'branch',parent:'n0'},
+    {id:'p8',name:'Provozní',kind:'mgr',parent:'b2'},
+    {id:'p9',name:'Barista',kind:'staff',parent:'p8'}]};
+  x.owners=[{id:'o1',name:'Martin Lípa'}];
+  x.acct={name:'Účetní kancelář Bilance s.r.o.'};
+  x.hr={deleg:[{id:'dl1',from:'e1',to:'e2',d1:addDays(today,-1),d2:addDays(today,6)}],templates:hrTemplates()};
+  const P=(k)=>({'tr:tr1':{d:addDays(today,-300),t:'10:00',by:'acct'},'tr:tr2':{d:addDays(today,-300),t:'10:00',by:'acct'},smlouva:{d:addDays(today,-300),t:'10:00',by:'acct'},prohl:{d:addDays(today,-300),t:'10:00',by:'acct'}})[k];
+  const papers=(...k)=>Object.fromEntries(k.map(i=>[i,P(i)]));
+  const Q=(o)=>Object.assign({exek:'ne',insolv:'ne',duchod:'ne',student:'ne',jine:'ne',prohl:'ano'},o||{});
+  const base={
+    e1:{pos:'p2',hr:{contract:'HPP',start:addDays(today,-420),email:'petr.novak@example.com',phone:'+420 601 000 101',birth:'1986-04-12',rc:'860412/0000',addr:'Lipová 12, 602 00 Brno',citizen:'CZ',insurer:'111',bank:'1000001001/0000',health:{has:true,until:''},q:Q(),consent:true,paper:papers('tr:tr1','tr:tr2','smlouva','prohl')}},
+    e2:{pos:'p5',hr:{contract:'HPP',start:addDays(today,-380),email:'jana.dvorakova@example.com',phone:'+420 601 000 102',birth:'1992-09-03',rc:'925903/0000',addr:'Kamenná 4, 602 00 Brno',citizen:'CZ',insurer:'211',bank:'1000001002/0000',health:{has:true,until:addDays(today,12)},q:Q(),consent:true,paper:papers('tr:tr1','smlouva','prohl')}},
+    e3:{pos:'p4',hr:{contract:'DPP',start:addDays(today,-90),email:'tomas.brig@example.com',phone:'+420 601 000 103',birth:'2004-02-20',rc:'040220/0000',addr:'Kolejní 2, 612 00 Brno',citizen:'CZ',insurer:'111',bank:'1000001003/0000',health:{has:true,until:''},q:Q({student:'ano',jine:'ano',prohl:'ne'}),consent:false,paper:papers('smlouva')}},
+    e4:{pos:'p3',hr:{contract:'HPP',start:addDays(today,-250),email:'lucie.mala@example.com',phone:'+420 601 000 104',birth:'1979-11-30',rc:'796130/0000',addr:'Polní 88, 664 34 Kuřim',citizen:'CZ',insurer:'205',bank:'1000001004/0000',health:{has:true,until:''},q:Q({exek:'ano',duchod:'inv12'}),consent:true,paper:papers('smlouva','prohl')}},
+    e5:{pos:'p1',hr:{contract:'HPP',start:addDays(today,-700),email:'ondrej.kral@example.com',phone:'+420 601 000 105',birth:'1983-06-15',rc:'830615/0000',addr:'Úvoz 31, 602 00 Brno',citizen:'CZ',insurer:'111',bank:'1000001005/0000',health:{has:true,until:''},q:Q(),consent:true,paper:papers('tr:tr1','tr:tr2','smlouva','prohl')}}};
+  for(const e of x.employees){const b=base[e.id];
+    if(b){e.posId=b.pos;e.hr=Object.assign({status:'active',approved:{d:b.hr.start,t:'09:00',by:'owner'}},b.hr)}
+    else if(!e.hr) e.hr={status:'active',contract:'HPP',q:{},paper:{}};}
+  const has=id=>x.employees.some(e=>e.id===id);
+  if(!has('e6')){x.employees.push({id:'e6',name:'Kateřina Horáková',groupId:null,posId:'p7',hr:{status:'pending',contract:'HPP',start:addDays(today,5),invited:{d:addDays(today,-2),t:'16:10',by:'e2'},
+    submitted:{d:addDays(today,-1),t:'21:47'},email:'katerina.h@example.com',phone:'+420 601 000 106',birth:'2001-05-08',rc:'015508/0000',addr:'Nová 7, 664 51 Šlapanice',citizen:'CZ',insurer:'207',bank:'1000001006/0000',
+    health:{has:true,until:addDays(today,700)},q:Q(),consent:true,paper:{},step:5}});
+    for(const t of ['tr1','tr2']) x.acks.push({trainingId:t,employeeId:'e6',date:addDays(today,-1),time:'21:40'})}
+  if(!has('e7')) x.employees.push({id:'e7',name:'Adam Beneš',groupId:null,posId:'p6',hr:{status:'invited',contract:'DPP',start:addDays(today,10),invited:{d:addDays(today,-1),t:'11:05',by:'owner'},q:{},paper:{},step:0}});
+  if(!has('e8')) x.employees.push({id:'e8',name:'Oleh Kovalenko',groupId:x.groups.some(g=>g.id==='gB')?'gB':null,posId:'p3',hr:{status:'active',contract:'HPP',start:addDays(today,-60),approved:{d:addDays(today,-60),t:'09:00',by:'owner'},
+    email:'oleh.k@example.com',phone:'+420 601 000 108',birth:'1990-01-17',rc:'900117/0000',addr:'Křenová 15, 602 00 Brno',citizen:'X',permit:{type:'Dočasná ochrana (Ukrajina)',until:addDays(today,25)},insurer:'111',bank:'1000001008/0000',
+    health:{has:true,until:addDays(today,400)},q:Q({prohl:'ano'}),consent:true,paper:papers('smlouva')}});
+}
 function makeRecord(o,extra){
   return Object.assign({id:uid(),key:o.key,taskId:o.task.id,taskName:o.task.name,kind:o.task.kind,date:o.date,
     deviceId:o.dev?o.dev.id:null,deviceName:o.dev?o.dev.name:'',min:o.dev?o.dev.min:null,max:o.dev?o.dev.max:null,
@@ -668,7 +817,7 @@ function occurrences(d,data){
   }
   return out;
 }
-function loadDb(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===3){x.progress=x.progress||{};if(!x.stock){addStock(x);localStorage.setItem(KEY,JSON.stringify(x))}return x}}catch(e){}return null}
+function loadDb(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===3){x.progress=x.progress||{};if(!x.stock){addStock(x);localStorage.setItem(KEY,JSON.stringify(x))}if(!x.hr){hrSeed(x,REAL_TODAY);localStorage.setItem(KEY,JSON.stringify(x))}return x}}catch(e){}return null}
 let ui={role:'staff',me:null,tab:{staff:'today',owner:'dash'},showAll:false};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(UIKEY)||'{}'))}catch(e){}
 ui.date=REAL_TODAY; ui.recFrom=null; ui.recTo=null; ui.recFilter='all'; ui.recMissed=true;
@@ -679,7 +828,7 @@ const recMap=()=>{if(!_rm){_rm={};for(const r of db.records)_rm[r.key]=r}return 
 function save(){_rm=null;try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
 function saveUi(){localStorage.setItem(UIKEY,JSON.stringify({role:ui.role,me:ui.me,tab:ui.tab,showAll:ui.showAll}))}
 function saveNotes(){localStorage.setItem(NKEY,JSON.stringify(notes))}
-const empName=id=>{if(id==='owner')return 'Majitel';const e=db.employees.find(x=>x.id===id);return e?e.name:'Bývalý zaměstnanec'};
+const empName=id=>{if(id==='owner')return 'Majitel';if(id==='acct')return 'Účetní';if(id==='link')return 'obecný odkaz';const e=db.employees.find(x=>x.id===id);return e?e.name:'Bývalý zaměstnanec'};
 const devById=id=>db.devices.find(x=>x.id===id);
 function stat(o){const r=recMap()[o.key];if(r)return r.ok===false?'dev':r.partial?'part':'done';return o.date<ui.date?'missed':'pending'}
 const STAT={done:['Hotovo','ok'],dev:['Odchylka','warn'],part:['Neúplné','warn'],pending:['Čeká','muted'],missed:['Nesplněno','bad']};
@@ -705,9 +854,10 @@ const TABS={staff:[['today','Dnes'],['stock','Mrazák'],['training','Školení']
   owner:[['dash','Přehled'],['tasks','Úkoly'],['devices','Zařízení'],['stock','Mrazák'],['people','Zaměstnanci'],['training','Školení'],['records','Záznamy pro kontrolu']]};
 function renderTop(){
   document.querySelectorAll('#roleSwitch button').forEach(b=>b.classList.toggle('on',b.dataset.role===ui.role));
-  if(ui.role!=='owner'){
-    if(!db.employees.find(e=>e.id===ui.me)) ui.me=db.employees[0]?db.employees[0].id:null;
-    $('#whoBox').innerHTML=db.employees.length?`Jsem <select data-change="me">${db.employees.map(e=>`<option value="${e.id}" ${e.id===ui.me?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`:'';
+  if(ui.role==='acct') $('#whoBox').innerHTML=`<b>${esc(db.acct.name)}</b>`;
+  else if(ui.role!=='owner'){
+    const T=hrTeam(); if(!T.find(e=>e.id===ui.me)) ui.me=T[0]?T[0].id:null;
+    $('#whoBox').innerHTML=T.length?`Jsem <select data-change="me">${T.map(e=>`<option value="${e.id}" ${e.id===ui.me?'selected':''}>${esc(e.name)}${hrSt(e)==='pending'?' (čeká na schválení)':''}</option>`).join('')}</select>`:'';
   } else $('#whoBox').innerHTML=`Provozovna <b>${esc(db.business.name)}</b>`;
   const sim=ui.date!==REAL_TODAY;
   $('#dateNav').innerHTML=`<button class="icon" data-act="day-prev" title="Předchozí den">‹</button>
@@ -717,7 +867,7 @@ function renderTop(){
 }
 function renderTabs(){
   const cur=ui.tab[ui.role];
-  $('#tabs').innerHTML=TABS[ui.role].map(([k,l])=>`<button data-act="tab" data-tab="${k}" class="${k===cur?'on':''}">${l}</button>`).join('');
+  $('#tabs').innerHTML=tabsFor(ui.role).map(([k,l])=>`<button data-act="tab" data-tab="${k}" class="${k===cur?'on':''}">${l}</button>`).join('');
 }
 const VIEWS={staff:{today:viewToday,stock:viewStock,training:viewTrainingStaff},walk:{walk:viewWalk},
   owner:{dash:viewDash,tasks:viewTasks,devices:viewDevices,stock:viewStock,people:viewPeople,training:viewTrainingOwner,records:viewRecords}};
@@ -729,9 +879,10 @@ function render(){
   document.body.classList.toggle('wzrun',!onb&&ui.role==='walk'&&ui.wPhase==='run');
   renderTop();
   if(onb){$('#main').innerHTML=viewOnboard()+`<div class="demo-foot">Demo verze · <button class="link" data-act="ob-exit">zpět do dema</button></div>`;return}
-  if(!VIEWS[ui.role][ui.tab[ui.role]]) ui.tab[ui.role]=TABS[ui.role][0][0];
+  if(!tabsFor(ui.role).some(t=>t[0]===ui.tab[ui.role])) ui.tab[ui.role]=tabsFor(ui.role)[0][0];
   renderTabs();
-  $('#main').innerHTML=VIEWS[ui.role][ui.tab[ui.role]]()+
+  const meE=(ui.role==='staff'||ui.role==='walk')&&empById(ui.me);
+  $('#main').innerHTML=(meE&&hrSt(meE)==='pending'?viewPendingMe(meE):VIEWS[ui.role][ui.tab[ui.role]]())+
     `<div class="demo-foot">Demo verze · data se ukládají jen v tomto prohlížeči · přepínač Zaměstnanec / Majitel nahoře zatím nahrazuje přihlášení</div>`;
 }
 
@@ -959,7 +1110,7 @@ function viewDash(){
   const done=occ.filter(o=>rm[o.key]).length, devN=occ.filter(o=>stat(o)==='dev').length;
   const openIss=db.issues.filter(i=>!i.solution);
   const missingTr=[];
-  for(const tr of db.trainings) for(const e of db.employees) if(!db.acks.find(a=>a.trainingId===tr.id&&a.employeeId===e.id)) missingTr.push(`<b>${esc(e.name)}</b> – ${esc(tr.title)}`);
+  for(const tr of db.trainings) for(const e of actives()) if(!db.acks.find(a=>a.trainingId===tr.id&&a.employeeId===e.id)) missingTr.push(`<b>${esc(e.name)}</b> – ${esc(tr.title)}`);
   let bars='';
   for(let i=6;i>=0;i--){
     const dd=addDays(d,-i), oc=occurrences(dd), dn=oc.filter(o=>rm[o.key]).length;
@@ -977,6 +1128,7 @@ function viewDash(){
       <div class="stat ${openIss.length?'bad':''}"><div class="v">${openIss.length}</div><div class="l">otevřených závad</div></div>
     </div>`;
   if(openIss.length) h+=`<div class="card alert bad"><h3>Otevřené závady</h3>${openIss.map(i=>issueHtml(i,true)).join('')}</div>`;
+  h+=hrNudge();
   h+=stockNudge(true);
   if(missingTr.length) h+=`<div class="card alert"><h3>Chybí potvrzení školení</h3><ul>${missingTr.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   h+=`<div class="card"><h3>Posledních 7 dní</h3><div class="week">${bars}</div></div>`;
@@ -1106,26 +1258,6 @@ const whenLabel=(r,d)=>!r?'zatím nic':r.date===d?'dnes '+r.time:r.date===addDay
 const pctCls=p=>p==null?'':p>=95?'ok':p>=80?'warn':'bad';
 function trTags(eid){return db.trainings.map(t=>{const a=db.acks.find(x=>x.trainingId===t.id&&x.employeeId===eid);
   return `<span class="tag ${a?'ok':'bad'}">${a?'✓':'✗'} ${esc(t.title)}</span>`}).join('')}
-function viewPeople(){
-  const e=ui.empId&&db.employees.find(x=>x.id===ui.empId);
-  if(e) return viewPerson(e);
-  const d=ui.date;
-  let h=`<div class="page-head"><div><h1>Zaměstnanci</h1><div class="sub">Kdo a jak je aktivní. Klikni na zaměstnance a uvidíš, co má hotové a co ne.</div></div>
-    <div class="head-actions"><button class="btn" data-act="emp-new">+ Přidat ručně</button><button class="btn primary" data-act="emp-invite">✉ Pozvat odkazem</button></div></div>`;
-  if(!db.employees.length) return h+`<div class="card empty">Zatím žádní zaměstnanci. Pošli jim odkaz přes <b>Pozvat odkazem</b>.</div>`;
-  return h+groupsCard(d)+`<div class="people-grid">${db.employees.map(e=>{
-    const s=empSummary(e.id,d), tp=s.today.length?Math.round(s.todayDone/s.today.length*100):0;
-    return `<div class="pcard" data-act="emp-open" data-id="${e.id}" role="button" tabindex="0">
-      <div class="p-head"><div class="avatar" style="background:${avColor(e.id)}">${esc(initials(e.name))}</div>
-        <div><div class="p-name">${esc(e.name)}</div><div class="p-sub">${grpTag(e.id,d)}Naposledy aktivní: ${whenLabel(s.last,d)}</div></div></div>
-      ${s.today.length?`<div class="p-label"><span>${d===REAL_TODAY?'Dnes':fmtShort(d)} přidělené úkoly</span><b>${s.todayDone} z ${s.today.length}</b></div><div class="bar"><span style="width:${tp}%"></span></div>`
-        :`<div class="p-label"><span>${d===REAL_TODAY?'Dnes':fmtShort(d)} nemá přidělené úkoly</span></div><div class="bar"></div>`}
-      <div class="p-stats"><div class="p-stat"><div class="v ${pctCls(s.pct)}">${s.pct==null?'—':s.pct+' %'}</div><div class="l">${s.pct==null?'za 7 dní nemá přidělené úkoly':`přidělených splněno za 7 dní (${s.done} z ${s.mine})`}</div></div>
-        <div class="p-stat"><div class="v">${s.n7}</div><div class="l">záznamů za 7 dní</div></div></div>
-      <div class="tags">${trTags(e.id)}</div>
-      <div class="p-more">Zobrazit detail →</div></div>`;
-  }).join('')}</div>`;
-}
 function grpTag(eid,d){const g=empGroup(eid);if(!g)return '';
   return `<span class="gtag">${esc(g.name)}</span> ${g.sched==='any'?'':groupWorks(g,d)?'<b style="color:var(--accent)">dnes ve směně</b> · ':'dnes volno · '}`}
 function rosterStrip(g,d){
@@ -1134,7 +1266,7 @@ function rosterStrip(g,d){
   return h+'</div>';
 }
 function groupsCard(d){
-  const free=db.employees.filter(e=>!empGroup(e.id));
+  const free=actives().filter(e=>!empGroup(e.id));
   return `<div class="card"><div class="task-head"><div><h3>Skupiny a směny</h3><div class="meta">Společné úkoly („kdokoli ze směny“) vidí jen ti, kdo mají ten den podle rozpisu směnu. Úkol pro skupinu vidí jen její členové.</div></div>
     <button class="btn sm" data-act="grp-new">+ Skupina</button></div>
     ${db.groups.map(g=>{const mem=db.employees.filter(e=>e.groupId===g.id), on=groupWorks(g,d);
@@ -1159,7 +1291,7 @@ function grpForm(g){
     <label><input type="radio" name="thisweek" value="long" ${long?'checked':''}> dlouhý týden</label>
     <label><input type="radio" name="thisweek" value="short" ${long?'':'checked'}> krátký týden</label></div></div>
   <div class="field days-only"><span class="lbl">Ve které dny</span>${dayBoxes('gday',gd)}</div>
-  <div class="field"><span class="lbl">Kdo do ní patří <small>– každý může být jen v jedné skupině</small></span><div class="checks">${db.employees.map(e=>{const og=empGroup(e.id);
+  <div class="field"><span class="lbl">Kdo do ní patří <small>– každý může být jen v jedné skupině</small></span><div class="checks">${actives().map(e=>{const og=empGroup(e.id);
     return `<label class="ck"><input type="checkbox" name="mem" value="${e.id}" ${g.id&&e.groupId===g.id?'checked':''}> ${esc(e.name)}${og&&og.id!==g.id?` <span class="hint">(teď ${esc(og.name)})</span>`:''}</label>`}).join('')}</div></div>
   <div class="actions">${g.id?`<button class="btn ghost-bad" data-act="grp-del" data-id="${g.id}" style="margin-right:auto">Smazat skupinu</button>`:''}<button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="grp-save" data-id="${g.id||''}">Uložit</button></div>`;
 }
@@ -1169,13 +1301,14 @@ function viewPerson(e){
   const extra=db.records.filter(r=>r.date===d&&r.by===e.id&&!mineKeys.has(r.key)).sort((a,b)=>a.time.localeCompare(b.time));
   let h=`<button class="link" data-act="emp-back" style="padding-left:0;margin-bottom:8px">← Všichni zaměstnanci</button>
     <div class="page-head"><div class="person-head"><div class="avatar lg" style="background:${avColor(e.id)}">${esc(initials(e.name))}</div>
-      <div><h1>${esc(e.name)}</h1><div class="sub">${grpTag(e.id,d)}Naposledy aktivní: ${whenLabel(s.last,d)}</div></div></div>
+      <div><h1>${esc(e.name)}</h1><div class="sub">${hrSt(e)==='active'?grpTag(e.id,d)+'Naposledy aktivní: '+whenLabel(s.last,d):esc(posFull(e))}</div></div></div>
       <div class="head-actions"><button class="btn sm" data-act="emp-edit" data-id="${e.id}">Upravit</button><button class="btn sm ghost-bad" data-act="emp-del" data-id="${e.id}">Smazat</button></div></div>
-    <div class="stats">
+    ${hrSt(e)!=='active'?'':`<div class="stats">
       <div class="stat ${s.today.length&&s.todayDone===s.today.length?'ok':''}"><div class="v">${s.todayDone}/${s.today.length}</div><div class="l">přidělené úkoly ${d===REAL_TODAY?'dnes':fmtShort(d)}</div></div>
       <div class="stat ${pctCls(s.pct)}"><div class="v">${s.pct==null?'—':s.pct+' %'}</div><div class="l">${s.pct==null?'za 7 dní nemá přidělené úkoly':`přidělených splněno za 7 dní (${s.done} z ${s.mine})`}</div></div>
       <div class="stat"><div class="v">${s.n7}</div><div class="l">záznamů za 7 dní</div></div>
-      <div class="stat ${s.trOk===db.trainings.length?'ok':'bad'}"><div class="v">${s.trOk}/${db.trainings.length}</div><div class="l">potvrzená školení</div></div></div>`;
+      <div class="stat ${s.trOk===db.trainings.length?'ok':'bad'}"><div class="v">${s.trOk}/${db.trainings.length}</div><div class="l">potvrzená školení</div></div></div>`}`;
+  h+=hrPersonCard(e,'owner'); if(hrSt(e)!=='active') return h;
   h+=`<div class="card list-item"><div class="li-main"><h3>Oprávnění</h3><div class="tags">${PERMS.filter(([k])=>e.perms&&e.perms[k]).map(([,l])=>`<span class="tag ok">${l}</span>`).join('')||'<span class="hint">Žádná zvláštní – mrazák jen prohlíží.</span>'}</div></div>
     <div class="li-actions"><button class="btn sm" data-act="emp-edit" data-id="${e.id}">Změnit</button></div></div>`;
   h+=`<div class="card"><h3>Přidělené úkoly – ${fmtD(d)}</h3>${s.today.length?s.today.map(o=>{const r=rm[o.key],st=stat(o);
@@ -1196,7 +1329,7 @@ function viewPerson(e){
     return `<div class="tl">${a?'<span class="pill ok">Potvrzeno</span>':'<span class="pill bad">Chybí</span>'}<div class="grow"><b>${esc(t.title)}</b>${a?`<div class="small">${fmtD(a.date)} ${a.time}</div>`:''}</div></div>`}).join('')||'<div class="hint">Žádné dokumenty.</div>'}</div>`;
   return h;
 }
-function inviteLink(){return location.href.split('#')[0]+'#pozvanka'}
+
 
 /* ================= MAJITEL: Školení ================= */
 function viewTrainingOwner(){
@@ -1353,33 +1486,9 @@ const actPdfDl=()=>{if(_pdfOut){dlBlob(_pdfOut.blob,_pdfOut.name);closeModal()}}
 
 /* ================= Pozvánka pro nového zaměstnance ================= */
 const OBKEY='haccp-demo-onb';
-function viewOnboard(){
-  const e=db.employees.find(x=>x.id===sessionStorage.getItem(OBKEY));
-  let h=`<div class="ob-wrap">`;
-  if(!e) return h+`<div class="card" style="padding:22px">
-    <div class="ob-step">Krok 1 ze 2</div>
-    <h1>Vítej v týmu – ${esc(db.business.name)}</h1>
-    <p>Majitel tě pozval do aplikace HACCP deník. Tady budeš zapisovat teploty a odškrtávat úkoly. Než začneš, přečti si pravidla provozovny a potvrď, že jsi proškolen(a).</p>
-    <label class="f" style="display:block;font-weight:600;margin:14px 0">Tvoje jméno a příjmení<input type="text" id="obName" placeholder="Např. Karel Svoboda" style="margin-top:4px;font-weight:400" autocomplete="name"></label>
-    <button class="btn primary" data-act="ob-start" style="width:100%;padding:12px">Pokračovat</button>
-    <p class="hint">V ostré verzi si tu zároveň nastavíš přihlášení (telefon nebo e-mail).</p></div></div>`;
-  ui.me=e.id;
-  const docs=db.trainings, ok=docs.filter(tr=>db.acks.find(a=>a.trainingId===tr.id&&a.employeeId===e.id)).length, all=ok===docs.length;
-  h+=`<div class="card" style="padding:22px"><div class="ob-step">Krok 2 ze 2</div>
-    <h1>Přečti si pravidla provozovny</h1>
-    <p class="sub">${esc(e.name)} · potvrzeno ${ok} z ${docs.length}</p><div class="bar" style="margin:8px 0 14px"><span style="width:${docs.length?ok/docs.length*100:100}%"></span></div>
-    ${docs.map(tr=>{const a=db.acks.find(x=>x.trainingId===tr.id&&x.employeeId===e.id);
-      return `<div class="tl"><div class="grow"><b>${esc(tr.title)}</b><div class="small">${a?'✓ Potvrzeno '+fmtShort(a.date)+' '+a.time:tr.file?'📄 PDF dokument':'Text'}</div></div>
-      <button class="btn ${a?'sm':'primary'}" data-act="tr-read" data-id="${tr.id}">${a?'Zobrazit':'Přečíst a potvrdit'}</button></div>`}).join('')}</div>`;
-  if(all) h+=`<div class="card" style="padding:22px;border-color:#cfe3d7;background:var(--accent-weak)"><h2 style="margin-bottom:6px">✓ Hotovo, jsi proškolen(a)</h2>
-    <p style="margin:0 0 14px">Majitel to teď vidí u sebe v aplikaci. Můžeš začít pracovat.</p>
-    <button class="btn primary" data-act="ob-finish" style="width:100%;padding:12px">Přejít na dnešní úkoly</button></div>`;
-  return h+`</div>`;
-}
-
 /* ================= Poznámky k demu ================= */
 function ctxLabel(){if(ui.role==='walk')return 'Průvodce · '+({plan:'plán',run:'úkol'}[ui.wPhase]||'plán');
-  const tab=TABS[ui.role].find(x=>x[0]===ui.tab[ui.role]);return (ui.role==='owner'?'Majitel':'Zaměstnanec')+' · '+(tab?tab[1]:'')}
+  const tab=tabsFor(ui.role).find(x=>x[0]===ui.tab[ui.role]);return ({owner:'Majitel',acct:'Účetní'}[ui.role]||'Zaměstnanec')+' · '+(tab?tab[1]:'')}
 function notesForm(){
   return `<h2>Poznámky k demu</h2>
   <p class="hint">Napiš, co je blbě, co chybí nebo co by se hodilo. Uloží se k tomu, na které obrazovce jsi byl. Poznámky zůstanou i po obnovení demo dat.</p>
@@ -1600,14 +1709,6 @@ const A={
   'reset-demo':()=>{if(!confirm('Obnovit demo data? Všechny změny v úkolech, zařízeních a záznamech se smažou. Poznámky zůstanou.'))return;
     db=seed();save();ui.date=REAL_TODAY;closeModal();render();toast('Demo data obnovena')}
 };
-function empForm(e){e=e||{name:'',groupId:null};return `<h2>${e.id?'Upravit zaměstnance':'Nový zaměstnanec'}</h2>
-  <label class="f">Jméno<input type="text" name="name" value="${esc(e.name)}" placeholder="Např. Karel Svoboda"></label>
-  <label class="f">Skupina<select name="group"><option value="">— bez skupiny (vidí vše každý den) —</option>${db.groups.map(g=>`<option value="${g.id}" ${g.id===e.groupId?'selected':''}>${esc(g.name)} – ${esc(schedLabel(g,ui.date))}</option>`).join('')}</select></label>
-  <div class="field"><span class="lbl">Oprávnění</span><div class="radios">${PERMS.map(([k,l])=>`<label><input type="checkbox" name="perm" value="${k}" ${e.perms&&e.perms[k]?'checked':''}> ${l}</label>`).join('')}</div>
-    <div class="hint" style="margin-top:4px">Obsah mrazáku vidí všichni. Kdo může zadávat vaky, dostává i upozornění na mrazák (každý 1. den v měsíci).</div></div>
-  <p class="hint">V ostré verzi sem přibude e-mail nebo telefon pro přihlášení a role (admin / zaměstnanec).</p>
-  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="emp-save" data-id="${e.id||''}">Uložit</button></div>`}
-
 /* ================= Změny formulářových prvků ================= */
 const C={
   me:el=>{ui.me=el.value;ui.wSkip.clear();ui.wView=null;saveUi();render()},
@@ -1688,7 +1789,7 @@ const live=b=>b.state==='fridge'||b.state==='freezer'||b.state==='thaw';
 const stockDevs=()=>db.devices.filter(d=>d.type==='fridge'||d.type==='freezer');
 const devName=id=>(devById(id)||{}).name||'—';
 const bagByCode=c=>db.stock.bags.find(b=>b.code===c);
-const whoAmI=()=>ui.role==='owner'?'owner':ui.me;
+const whoAmI=()=>ui.role==='owner'?'owner':ui.role==='acct'?'acct':ui.me;
 function can(p){if(ui.role==='owner')return true;const e=db.employees.find(x=>x.id===ui.me);return !!(e&&e.perms&&e.perms[p])}
 const stockMgrs=()=>db.employees.filter(e=>e.perms&&e.perms.stock);
 /** Do kdy je vak v pořádku: lednice → přesunout do mrazáku (od vakuování), mrazák → limit v měsících (od zamražení), rozmrazené → spotřebovat */
@@ -2188,6 +2289,582 @@ document.addEventListener('input',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SC.stream)stopScan();else if(!document.hidden&&$('#scanVideo')&&!SC.stream)startScan()});
 
 /* ================= Testovací notifikace (bez serveru) ================= */
+/* ================= Evidence zaměstnanců, struktura firmy, účetní ================= */
+const CONTRACTS=[['HPP','HPP – hlavní pracovní poměr'],['DPP','DPP – dohoda o provedení práce'],['DPČ','DPČ – dohoda o pracovní činnosti'],['brig','Brigáda']];
+const ctrS=k=>k==='brig'?'Brigáda':k||'—';
+const ctrL=k=>(CONTRACTS.find(c=>c[0]===k)||[0,'—'])[1];
+const INSURERS=[['111','111 – VZP'],['201','201 – Vojenská ZP'],['205','205 – ČPZP'],['207','207 – OZP'],['209','209 – ZP Škoda'],['211','211 – ZP MV'],['213','213 – RBP']];
+const CITIZEN=[['CZ','Česko'],['EU','jiný stát EU / EHP / Švýcarsko'],['X','stát mimo EU']];
+const PERMIT_T=['Dočasná ochrana (Ukrajina)','Zaměstnanecká karta','Povolení k zaměstnání','Trvalý pobyt','Jiné'];
+const YN=[['ne','Ne'],['ano','Ano']];
+const HR_Q=[
+  {k:'exek',q:'Máte exekuci nebo srážky ze mzdy?',o:YN},
+  {k:'insolv',q:'Jste v insolvenci (oddlužení)?',o:YN},
+  {k:'duchod',q:'Pobíráte důchod?',o:[['ne','Ne'],['inv12','Invalidní 1. nebo 2. stupně'],['inv3','Invalidní 3. stupně'],['star','Starobní']]},
+  {k:'student',q:'Jste student (soustavná příprava na povolání)?',o:YN},
+  {k:'jine',q:'Máte jiné zaměstnání nebo dohodu u jiného zaměstnavatele?',o:YN},
+  {k:'prohl',q:'Chcete u nás podepsat prohlášení poplatníka (sleva na dani)?',o:YN,hint:'V jednom měsíci ho jde podepsat jen u jednoho zaměstnavatele.'}];
+const qAns=(r,k)=>{const q=HR_Q.find(x=>x.k===k),v=(r.q||{})[k];return v?(q.o.find(o=>o[0]===v)||[0,v])[1]:'—'};
+const HR_ST={invited:['Pozván – ještě nevyplnil(a)','muted'],pending:['Čeká na schválení','warn'],active:['Aktivní','ok'],archived:['Ukončen(a)','muted']};
+const hrOf=e=>e.hr||(e.hr={status:'active',q:{},paper:{}});
+const hrSt=e=>(e&&e.hr&&e.hr.status)||'active';
+const actives=()=>db.employees.filter(e=>hrSt(e)==='active');
+const hrTeam=()=>db.employees.filter(e=>hrSt(e)==='active'||hrSt(e)==='pending');
+const empById=id=>db.employees.find(x=>x.id===id);
+const meEmp=()=>empById(ui.me);
+const firm=()=>db.org.company;
+const slug=n=>n.replace(/\(.*?\)/g,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'zamestnanec';
+const plainName=n=>n.replace(/\s*\(.*?\)/g,'').trim();
+
+/* ---- organizační struktura ---- */
+const ORG_K={owner:['👑','majitelé'],branch:['🏠','pobočka'],mgr:['⭐','vedoucí pozice'],staff:['','pozice']};
+const orgN=id=>db.org.nodes.find(n=>n.id===id);
+const kids=id=>db.org.nodes.filter(n=>n.parent===id);
+function subtree(id){const out=[id];for(let i=0;i<out.length;i++)kids(out[i]).forEach(n=>out.push(n.id));return out}
+const posOf=e=>e&&e.posId?orgN(e.posId):null;
+const posName=e=>{const p=posOf(e);return p?p.name:'bez pozice'};
+function branchOf(id){let n=orgN(id),i=0;while(n&&i++<50){if(n.kind==='branch')return n;n=orgN(n.parent)}return null}
+const branchName=e=>{const b=e&&e.posId?branchOf(e.posId):null;return b?b.name:''};
+const posFull=e=>[posName(e),branchName(e)].filter(Boolean).join(' · ');
+const isMgr=eid=>{const e=empById(eid),p=posOf(e);return !!p&&p.kind==='mgr'&&hrSt(e)==='active'};
+const activeDelegs=(eid,d)=>db.hr.deleg.filter(x=>x.to===eid&&x.d1<=(d||ui.date)&&x.d2>=(d||ui.date));
+const canLead=eid=>isMgr(eid)||activeDelegs(eid).length>0;
+function reportsOf(eid,d){
+  const srcs=[eid,...activeDelegs(eid,d).map(x=>x.from)], ids=new Set();
+  for(const s of srcs){const e=empById(s);if(!e||!e.posId)continue;subtree(e.posId).slice(1).forEach(n=>ids.add(n))}
+  return db.employees.filter(x=>x.id!==eid&&x.posId&&ids.has(x.posId)&&hrSt(x)!=='archived');
+}
+const pplOn=id=>db.employees.filter(e=>e.posId===id&&hrSt(e)!=='archived');
+const posOpts=(sel,limit)=>db.org.nodes.filter(n=>(n.kind==='staff'||n.kind==='mgr')&&(!limit||limit.includes(n.id)))
+  .map(n=>{const b=branchOf(n.id);return `<option value="${n.id}" ${n.id===sel?'selected':''}>${esc(n.name)}${b?' – '+esc(b.name):''}</option>`}).join('');
+
+/* ---- upozornění: zdravotní průkaz, povolení k pobytu ---- */
+function hrAlerts(list){
+  const out=[], d=ui.date;
+  for(const e of list){const r=hrOf(e);
+    if(r.health&&r.health.has===false) out.push({e,k:'health',cls:'warn',txt:'nemá zdravotní průkaz – doloží před nástupem'});
+    else if(r.health&&r.health.until){const n=dDiff(d,r.health.until);
+      if(n<0) out.push({e,k:'health',cls:'bad',txt:'zdravotní průkaz propadl '+fmtDMY(r.health.until)});
+      else if(n<=30) out.push({e,k:'health',cls:'warn',txt:'zdravotní průkaz končí '+fmtDMY(r.health.until)+(n?' (za '+dniL(n)+')':' (dnes)')})}
+    if(r.citizen==='X'&&r.permit&&r.permit.until){const n=dDiff(d,r.permit.until);
+      if(n<0) out.push({e,k:'permit',cls:'bad',txt:'povolení k pobytu propadlo '+fmtDMY(r.permit.until)});
+      else if(n<=60) out.push({e,k:'permit',cls:'warn',txt:'povolení k pobytu končí '+fmtDMY(r.permit.until)+' (za '+dniL(n)+')'})}
+  }
+  return out;
+}
+const alertList=L=>`<ul>${L.map(a=>`<li><b>${esc(a.e.name)}</b> – ${esc(a.txt)}</li>`).join('')}</ul>`;
+
+/* ---- podepsané papíry (odškrtává jen účetní) ---- */
+function paperItems(e){const r=hrOf(e);
+  const L=db.trainings.map(t=>{const a=db.acks.find(x=>x.trainingId===t.id&&x.employeeId===e.id);return {k:'tr:'+t.id,l:t.title,read:a?'přečteno a potvrzeno '+fmtShort(a.date):'ještě nepotvrzeno v aplikaci'}});
+  if((r.q||{}).prohl==='ano') L.push({k:'prohl',l:'Prohlášení poplatníka',read:'chce podepsat (vyplněno v dotazníku)'});
+  L.push({k:'smlouva',l:r.contract==='HPP'?'Pracovní smlouva':'Smlouva / dohoda',read:''});
+  return L;
+}
+const paperMissing=e=>paperItems(e).filter(p=>!(hrOf(e).paper||{})[p.k]).length;
+function paperHtml(e,editable){const r=hrOf(e);
+  return `<div class="papers">${paperItems(e).map(p=>{const pp=(r.paper||{})[p.k];
+    return `<div class="paper"><div class="grow"><b>${esc(p.l)}</b>${p.read?`<div class="small">${esc(p.read)}</div>`:''}</div>
+      <label class="pchk ${pp?'on':''}"><input type="checkbox" data-change="hr-paper" data-id="${e.id}" data-k="${esc(p.k)}" ${pp?'checked':''} ${editable?'':'disabled'}>
+      <span>Podepsaný papír dodán${pp?` <small>${fmtDMY(pp.d)}</small>`:''}</span></label></div>`}).join('')}</div>
+    <div class="hint">${editable?'Zaškrtni, až ti dorazí podepsaná papírová verze.':'Odškrtává jen účetní, až dostane podepsaný papír.'}</div>`;
+}
+
+/* ---- karta zaměstnance (majitel / vedoucí / účetní / sám) ---- */
+function hrPersonCard(e,mode){
+  const r=hrOf(e), st=HR_ST[r.status]||HR_ST.active, owner=mode==='owner', acct=mode==='acct', mgr=mode==='mgr';
+  const pay=owner||acct, tel=r.phone?`<a href="tel:${esc(r.phone.replace(/\s/g,''))}">${esc(r.phone)}</a>`:'—';
+  const kv=(l,v)=>`<div><span>${l}</span>${v}</div>`;
+  let h=`<div class="card hrcard"><div class="task-head"><div><h3>Evidence</h3><div class="meta"><span class="pill ${st[1]}">${st[0]}</span> ${esc(ctrS(r.contract))} · ${esc(posFull(e))}</div></div>
+    <div class="head-actions">${r.status!=='invited'&&r.phone?`<button class="btn sm" data-act="hr-vcard" data-id="${e.id}">📇 Uložit do kontaktů</button>`:''}
+    ${owner?`<button class="btn sm" data-act="hr-edit" data-id="${e.id}">Upravit údaje</button>`:''}</div></div>`;
+  if(r.status==='invited') h+=`<p class="hint">Pozvánka odeslána ${r.invited?fmtShort(r.invited.d):''}. Čeká se, až si zaměstnanec otevře odkaz a vyplní údaje.${r.retNote?' Vráceno k doplnění: „'+esc(r.retNote)+'“':''}</p>
+    ${owner||mgr?`<div class="invite-link"><input type="text" readonly value="${esc(inviteLink(e.id))}"><button class="btn" data-act="inv-copy" data-id="${e.id}">Kopírovat</button><button class="btn" data-act="inv-try" data-id="${e.id}">Vyzkoušet</button></div>`:''}`;
+  if(r.status==='pending'&&(owner||mgr)) h+=`<div class="appr"><div class="grow"><b>Vyplnil(a) registraci ${r.submitted?fmtShort(r.submitted.d)+' '+r.submitted.t:''}.</b> Zkontroluj údaje a schval. Teprve pak uvidí úkoly a směny.</div>
+    <button class="btn" data-act="hr-return" data-id="${e.id}">Vrátit k doplnění</button><button class="btn primary" data-act="hr-approve" data-id="${e.id}">✓ Schválit</button></div>`;
+  h+=`<div class="kv">${kv('Telefon',tel)}${kv('E-mail',r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:'—')}
+    ${kv('Nástup',r.start?fmtDMY(r.start):'—')}${r.status==='archived'?kv('Konec',r.end?fmtDMY(r.end):'—'):''}
+    ${kv('Kontakt vidí kolegové',r.consent?'ano – dal(a) souhlas':'ne – vidí jen majitel, vedoucí a účetní')}
+    ${kv('Zdravotní průkaz',!r.health?'—':r.health.has===false?'<span class="warn-text">zatím nemá</span>':'má'+(r.health.until?' – platí do '+fmtDMY(r.health.until):' (bez data platnosti)')+(r.health.photo?` · <button class="link" data-act="hr-photo-open" data-id="${e.id}">fotka</button>`:''))}
+    ${r.citizen==='X'?kv('Povolení k pobytu',esc((r.permit&&r.permit.type)||'—')+(r.permit&&r.permit.until?' – do '+fmtDMY(r.permit.until):'')):''}
+    ${r.approved?kv('Schválil(a)',esc(empName(r.approved.by))+' · '+fmtShort(r.approved.d)):''}</div>`;
+  const al=hrAlerts([e]); if(al.length) h+=`<div class="tags">${al.map(a=>`<span class="tag ${a.cls==='bad'?'bad':'warnt'}">⚠ ${esc(a.txt)}</span>`).join('')}</div>`;
+  if(pay&&r.status!=='invited'){
+    h+=`<details class="more" ${acct?'open':''}><summary>Údaje pro mzdy${owner?' (vidí majitel a účetní)':''}</summary><div class="kv">
+      ${kv('Datum narození',r.birth?fmtDMY(r.birth):'—')}${kv('Rodné číslo',esc(r.rc||'—'))}${kv('Trvalé bydliště',esc(r.addr||'—'))}
+      ${kv('Občanství',esc((CITIZEN.find(c=>c[0]===r.citizen)||[0,'—'])[1]))}${kv('Zdravotní pojišťovna',esc((INSURERS.find(c=>c[0]===r.insurer)||[0,r.insurer||'—'])[1]))}
+      ${kv('Číslo účtu',esc(r.bank||'—'))}${kv('Úvazek',esc(ctrL(r.contract)))}
+      ${HR_Q.map(q=>kv(esc(q.q),'<b class="'+(['exek','insolv','duchod'].includes(q.k)&&(r.q||{})[q.k]&&(r.q||{})[q.k]!=='ne'?'warn-text':'')+'">'+esc(qAns(r,q.k))+'</b>')).join('')}</div></details>`;
+  }
+  if(r.status!=='invited') h+=`<h4 style="margin:14px 0 4px">Dokumenty</h4>${paperHtml(e,acct)}`;
+  const acts=[];
+  if(owner||acct) acts.push(`<button class="btn sm" data-act="hr-contract" data-id="${e.id}">📄 Smlouva ze šablony (PDF)</button>`,`<button class="btn sm" data-act="hr-card-pdf" data-id="${e.id}">🖨 Karta zaměstnance (PDF)</button>`);
+  if(owner&&isMgr(e.id)) acts.push(`<button class="btn sm" data-act="deleg-form" data-id="${e.id}">🔁 Zástup za nepřítomnost</button>`);
+  if(owner&&r.status==='active') acts.push(`<button class="btn sm ghost-bad" data-act="hr-archive" data-id="${e.id}">Ukončit spolupráci</button>`);
+  if(owner&&r.status==='archived') acts.push(`<button class="btn sm" data-act="hr-restore" data-id="${e.id}">Obnovit</button>`);
+  if(acts.length) h+=`<div class="actions" style="justify-content:flex-start">${acts.join('')}</div>`;
+  return h+`</div>`;
+}
+
+/* ---- majitel: záložka Zaměstnanci s podzáložkami ---- */
+function pplHead(){const t=ui.pplTab||'act', pend=db.employees.filter(e=>hrSt(e)==='pending').length;
+  return `<div class="page-head"><div><h1>Zaměstnanci</h1><div class="sub">${t==='org'?'Kdo komu velí. Vedoucí řídí jen lidi pod sebou.':t==='hr'?'Nástupy, údaje, dokumenty a doklady s platností.':'Kdo a jak je aktivní. Klikni na zaměstnance a uvidíš, co má hotové a co ne.'}</div></div>
+    <div class="head-actions"><button class="btn" data-act="emp-new">+ Přidat ručně</button><button class="btn primary" data-act="emp-invite">✉ Přijmout nového</button></div></div>
+    <div class="subtabs">${[['act','Aktivita'],['hr','Evidence'+(pend?` <span class="nbadge">${pend}</span>`:'')],['org','Struktura firmy']].map(([k,l])=>`<button class="${k===t?'on':''}" data-act="ppl-tab" data-t="${k}">${l}</button>`).join('')}</div>`}
+function viewPeople(){
+  const e=ui.empId&&empById(ui.empId);
+  if(e) return viewPerson(e);
+  if(ui.pplTab==='hr') return pplHead()+viewHrList();
+  if(ui.pplTab==='org') return pplHead()+viewOrg();
+  const d=ui.date, L=actives();
+  let h=pplHead();
+  const pend=db.employees.filter(x=>hrSt(x)==='pending');
+  if(pend.length) h+=`<div class="card alert"><h3>Čekají na schválení (${pend.length})</h3>${pend.map(x=>`<div class="tl"><div class="grow"><b>${esc(x.name)}</b> <span class="small">${esc(ctrS(hrOf(x).contract))} · ${esc(posFull(x))}</span></div><button class="btn sm primary" data-act="emp-open" data-id="${x.id}">Zkontrolovat</button></div>`).join('')}</div>`;
+  if(!L.length) return h+`<div class="card empty">Zatím žádní zaměstnanci. Pošli jim odkaz přes <b>Přijmout nového</b>.</div>`;
+  return h+groupsCard(d)+`<div class="people-grid">${L.map(e=>{
+    const s=empSummary(e.id,d), tp=s.today.length?Math.round(s.todayDone/s.today.length*100):0;
+    return `<div class="pcard" data-act="emp-open" data-id="${e.id}" role="button" tabindex="0">
+      <div class="p-head"><div class="avatar" style="background:${avColor(e.id)}">${esc(initials(e.name))}</div>
+        <div><div class="p-name">${esc(e.name)}</div><div class="p-sub">${grpTag(e.id,d)}Naposledy aktivní: ${whenLabel(s.last,d)}</div></div></div>
+      ${s.today.length?`<div class="p-label"><span>${d===REAL_TODAY?'Dnes':fmtShort(d)} přidělené úkoly</span><b>${s.todayDone} z ${s.today.length}</b></div><div class="bar"><span style="width:${tp}%"></span></div>`
+        :`<div class="p-label"><span>${d===REAL_TODAY?'Dnes':fmtShort(d)} nemá přidělené úkoly</span></div><div class="bar"></div>`}
+      <div class="p-stats"><div class="p-stat"><div class="v ${pctCls(s.pct)}">${s.pct==null?'—':s.pct+' %'}</div><div class="l">${s.pct==null?'za 7 dní nemá přidělené úkoly':`přidělených splněno za 7 dní (${s.done} z ${s.mine})`}</div></div>
+        <div class="p-stat"><div class="v">${s.n7}</div><div class="l">záznamů za 7 dní</div></div></div>
+      <div class="tags">${trTags(e.id)}</div>
+      <div class="p-more">Zobrazit detail →</div></div>`;
+  }).join('')}</div>`;
+}
+function hrRow(e,act,extra){const r=hrOf(e), miss=r.status==='invited'?0:paperMissing(e), al=hrAlerts([e]);
+  return `<div class="hrrow" data-act="${act||'emp-open'}" data-id="${e.id}" role="button" tabindex="0">
+    <div class="avatar" style="background:${avColor(e.id)}">${esc(initials(e.name))}</div>
+    <div class="grow"><b>${esc(e.name)}</b> <span class="gtag">${esc(ctrS(r.contract))}</span>
+      <div class="small">${esc(posFull(e))}${r.start?' · nástup '+fmtDMY(r.start):''}${r.phone?' · '+esc(r.phone):''}</div>
+      ${miss||al.length?`<div class="tags">${miss?`<span class="tag">📄 chybí ${miss} ${miss===1?'podepsaný papír':miss<5?'podepsané papíry':'podepsaných papírů'}</span>`:''}${al.map(a=>`<span class="tag ${a.cls==='bad'?'bad':'warnt'}">⚠ ${esc(a.txt)}</span>`).join('')}</div>`:''}${extra||''}</div>
+    <span class="chev">›</span></div>`}
+function viewHrList(){
+  const by=s=>db.employees.filter(e=>hrSt(e)===s), pend=by('pending'), inv=by('invited'), act=by('active'), arch=by('archived'), al=hrAlerts([...act,...pend]);
+  let h=`<div class="stock-tools"><button class="btn" data-act="tpl-list">📄 Šablony smluv</button><button class="btn" data-act="hr-csv">⬇ Export do Excelu</button></div>`;
+  if(al.length) h+=`<div class="card alert ${al.some(a=>a.cls==='bad')?'bad':''}"><h3>Doklady s končící platností</h3>${alertList(al)}<div class="hint">Upozornění dostane majitel a vedoucí daného člověka (30 dní předem u zdravotního průkazu, 60 dní u povolení k pobytu).</div></div>`;
+  if(pend.length) h+=`<div class="card"><h3>Čekají na schválení (${pend.length})</h3>${pend.map(e=>hrRow(e)).join('')}</div>`;
+  if(inv.length) h+=`<div class="card"><h3>Pozvaní – ještě nevyplnili (${inv.length})</h3>${inv.map(e=>hrRow(e)).join('')}</div>`;
+  h+=`<div class="card"><h3>Aktivní (${act.length})</h3>${act.map(e=>hrRow(e)).join('')||'<div class="hint">Nikdo.</div>'}</div>`;
+  if(arch.length) h+=`<details class="card more"><summary>Ukončení (${arch.length}) – data zůstávají po zákonnou dobu</summary>${arch.map(e=>hrRow(e)).join('')}</details>`;
+  return h;
+}
+
+/* ---- struktura firmy (strom) ---- */
+function orgNodeHtml(n,depth){
+  const [ic,kl]=ORG_K[n.kind]||['',''], P=n.kind==='owner'?db.owners:pplOn(n.id), ch=kids(n.id);
+  const dl=n.kind==='mgr'?pplOn(n.id).flatMap(e=>db.hr.deleg.filter(x=>x.from===e.id&&x.d2>=ui.date)):[];
+  return `<div class="onode k-${n.kind}"><div class="orow" ${n.kind==='owner'||n.kind==='branch'?'':`data-drop="${n.id}"`}>
+    <div class="oname"><span class="oic">${ic}</span><b>${esc(n.name)}</b> <span class="small">${kl}</span></div>
+    <div class="ochips">${n.kind==='owner'?P.map(o=>`<span class="pchip own">${esc(o.name)}</span>`).join(''):
+      n.kind==='branch'?'':P.map(e=>`<button class="pchip ${hrSt(e)}" draggable="true" data-act="org-person" data-id="${e.id}" title="Přetáhni na jinou pozici, nebo klepni">${esc(e.name)}${hrSt(e)==='pending'?' <small>čeká</small>':hrSt(e)==='invited'?' <small>pozván</small>':''}</button>`).join('')||'<span class="small">neobsazeno</span>'}
+      ${dl.map(x=>`<span class="tag">🔁 zástup: ${esc(empName(x.to))} ${fmtShort(x.d1)}–${fmtShort(x.d2)}</span>`).join('')}</div>
+    <div class="oacts"><button class="icon sm" data-act="org-edit" data-id="${n.id}" title="Upravit">✎</button><button class="icon sm" data-act="org-add" data-id="${n.id}" title="Přidat pod">＋</button></div></div>
+    ${ch.length?`<div class="okids">${ch.map(c=>orgNodeHtml(c,depth+1)).join('')}</div>`:''}</div>`;
+}
+function viewOrg(){
+  const roots=db.org.nodes.filter(n=>!n.parent), loose=db.employees.filter(e=>hrSt(e)!=='archived'&&!posOf(e));
+  return `<div class="card"><div class="task-head"><div><h3 class="edit-name" data-act="org-company" title="Přejmenovat firmu">${esc(firm())}</h3>
+    <div class="meta">Přetáhni člověka na jinou pozici (na mobilu na něj klepni). ✎ přejmenuje nebo přesune pozici, ＋ přidá pobočku nebo pozici pod ni.<br>⭐ Vedoucí pozice řídí všechny pod sebou – schvaluje nástupy, vidí jejich kontakty a doklady.</div></div></div>
+    <div class="orgtree">${roots.map(n=>orgNodeHtml(n,0)).join('')}</div>
+    <div class="orow loose" data-drop=""><div class="oname"><b>Nezařazení</b></div><div class="ochips">${loose.map(e=>`<button class="pchip" draggable="true" data-act="org-person" data-id="${e.id}">${esc(e.name)}</button>`).join('')||'<span class="small">nikdo</span>'}</div></div></div>`;
+}
+function orgMove(eid,nodeId){const e=empById(eid);if(!e)return;e.posId=nodeId||null;save();render();toast(nodeId?e.name+' → '+orgN(nodeId).name:'Přesunuto mezi nezařazené')}
+function orgForm(n,parent){
+  const isNew=!n; n=n||{name:'',kind:parent&&orgN(parent).kind==='owner'?'branch':'staff',parent};
+  const bad=n.id?subtree(n.id):[], parents=db.org.nodes.filter(x=>!bad.includes(x.id)&&x.kind!=='staff');
+  if(n.kind==='owner') return `<h2>Majitelé</h2>
+    <div class="cat-list">${db.owners.map(o=>`<div class="cat-row"><div class="grow">${esc(o.name)}</div>${db.owners.length>1?`<button class="link" data-act="own-del" data-id="${o.id}">✕</button>`:''}</div>`).join('')}</div>
+    <div class="invite-link"><input type="text" id="ownNew" placeholder="Jméno spolumajitele"><button class="btn" data-act="own-add">Přidat</button></div>
+    <p class="hint">Majitelé vidí a mohou vše. V ostré verzi bude mít každý vlastní přihlášení.</p>
+    <div class="actions"><button class="btn primary" data-act="close">Hotovo</button></div>`;
+  return `<h2>${isNew?'Nová pozice':'Upravit: '+esc(n.name)}</h2>
+  <label class="f">Název<input type="text" name="name" value="${esc(n.name)}" placeholder="Např. Šéfkuchař, Hosteska, Pobočka Centrum"></label>
+  <div class="field"><span class="lbl">Co to je</span><div class="radios">
+    <label><input type="radio" name="kind" value="branch" ${n.kind==='branch'?'checked':''}> 🏠 Pobočka (provozovna)</label>
+    <label><input type="radio" name="kind" value="mgr" ${n.kind==='mgr'?'checked':''}> ⭐ Vedoucí pozice – řídí všechny pod sebou</label>
+    <label><input type="radio" name="kind" value="staff" ${n.kind==='staff'?'checked':''}> Pozice bez podřízených (kuchař, číšník…)</label></div></div>
+  <label class="f">Patří pod<select name="parent">${parents.map(x=>`<option value="${x.id}" ${x.id===n.parent?'selected':''}>${'· '.repeat(depthOf(x.id))}${esc(x.name)}</option>`).join('')}</select></label>
+  <div class="actions">${n.id?`<button class="btn ghost-bad" data-act="org-del" data-id="${n.id}" style="margin-right:auto">Smazat</button>`:''}<button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="org-save" data-id="${n.id||''}">Uložit</button></div>`;
+}
+function depthOf(id){let n=orgN(id),d=0;while(n&&n.parent&&d<30){d++;n=orgN(n.parent)}return d}
+
+/* ---- zástup vedoucího po dobu nepřítomnosti ---- */
+function delegForm(eid){
+  const e=empById(eid), mine=db.hr.deleg.filter(x=>x.from===eid&&x.d2>=ui.date), others=actives().filter(x=>x.id!==eid&&isMgr(x.id));
+  return `<h2>Zástup za: ${esc(e.name)}</h2>
+  <p class="hint" style="margin-top:0">Po dobu nepřítomnosti (dovolená, nemoc) převezme jiný vedoucí povinnosti nad lidmi pod ${esc(posName(e))}: schvalování, kontakty, doklady a později rozpis směn. Po skončení se zástup sám zruší.</p>
+  ${mine.length?`<div class="cat-list">${mine.map(x=>`<div class="cat-row"><div class="grow">🔁 <b>${esc(empName(x.to))}</b> · ${fmtDMY(x.d1)} – ${fmtDMY(x.d2)}</div><button class="link" data-act="deleg-del" data-id="${x.id}">Zrušit</button></div>`).join('')}</div>`:''}
+  <label class="f">Kdo zastoupí<select name="to">${others.map(x=>`<option value="${x.id}">${esc(x.name)} – ${esc(posName(x))}</option>`).join('')}</select></label>
+  <div class="two"><label class="f">Od<input type="date" name="d1" value="${ui.date}"></label><label class="f">Do<input type="date" name="d2" value="${addDays(ui.date,7)}"></label></div>
+  <div class="actions"><button class="btn" data-act="close">Zavřít</button><button class="btn primary" data-act="deleg-save" data-id="${eid}" ${others.length?'':'disabled'}>Předat zástup</button></div>`;
+}
+
+/* ---- přijetí nového zaměstnance (odkaz) ---- */
+const inviteLink=id=>location.href.split('#')[0].split('?')[0]+'#pozvanka'+(id?'/'+id:'');
+function inviteForm(){
+  const limit=ui.role==='owner'?null:(()=>{const e=meEmp();const ids=new Set();[ui.me,...activeDelegs(ui.me).map(x=>x.from)].forEach(s=>{const x=empById(s);if(x&&x.posId)subtree(x.posId).slice(1).forEach(i=>ids.add(i))});return [...ids]})();
+  return `<h2>Přijmout nového zaměstnance</h2>
+  <p class="hint" style="margin-top:0">Vyplň jen základ. Zbytek (kontakt, údaje pro mzdy, zdravotní průkaz, dotazník, potvrzení BOZP a HACCP) si vyplní sám přes odkaz – doma za pár minut.</p>
+  <label class="f">Jméno a příjmení<input type="text" name="name" placeholder="Např. Karel Svoboda"></label>
+  <div class="two"><label class="f">Úvazek<select name="contract">${CONTRACTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+  <label class="f">Nástup<input type="date" name="start" value="${addDays(ui.date,7)}"></label></div>
+  <label class="f">Pozice<select name="pos">${posOpts(null,limit)}</select></label>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="inv-create">Vytvořit pozvánku</button></div>`;
+}
+function inviteDone(e){return `<h2>Pozvánka pro ${esc(e.name)}</h2>
+  <p>Pošli tenhle odkaz (SMS, WhatsApp, e-mail). Otevře ho v mobilu, vytvoří si účet, vyplní údaje, přečte a potvrdí BOZP a HACCP. Ty pak registraci jen zkontroluješ a schválíš.</p>
+  <div class="invite-link"><input type="text" readonly value="${esc(inviteLink(e.id))}"><button class="btn" data-act="inv-copy" data-id="${e.id}">Kopírovat</button>${navigator.share?`<button class="btn" data-act="inv-share" data-id="${e.id}">Sdílet…</button>`:''}</div>
+  <p class="hint">V demu odkaz funguje jen v tomto prohlížeči (data nejsou na serveru) – vyzkoušej si ho tlačítkem níže. Používej jen vymyšlené údaje.</p>
+  <div class="actions"><button class="btn" data-act="close">Zavřít</button><button class="btn primary" data-act="inv-try" data-id="${e.id}">Vyzkoušet pozvánku</button></div>`}
+
+/* ---- formulářová pole (registrace i úprava majitelem) ---- */
+const fIn=(l,n,v,t,ph,x)=>`<label class="f">${l}<input type="${t||'text'}" name="${n}" value="${esc(v||'')}" ${ph?`placeholder="${esc(ph)}"`:''} ${x||''}></label>`;
+const fRadio=(n,opts,v,chg)=>`<div class="radios row-radios">${opts.map(([k,l])=>`<label><input type="radio" name="${n}" value="${k}" ${v===k?'checked':''} ${chg?`data-change="${chg}"`:''}> ${esc(l)}</label>`).join('')}</div>`;
+function fAccount(e,r){return fIn('E-mail','email',r.email,'email','jmeno@email.cz','autocomplete="email"')+fIn('Mobil','phone',r.phone,'tel','+420 777 123 456','autocomplete="tel"')}
+function fPersonal(e,r){const pm=r.permit||{};
+  return fIn('Jméno a příjmení','name',e.name,'text','','autocomplete="name"')+
+  `<div class="two">${fIn('Datum narození','birth',r.birth,'date')}${fIn('Rodné číslo <small>– potřebuje účetní</small>','rc',r.rc,'text','např. 900101/1234','inputmode="numeric"')}</div>`+
+  fIn('Trvalé bydliště','addr',r.addr,'text','Ulice č. p., PSČ Obec','autocomplete="street-address"')+
+  `<div class="field"><span class="lbl">Státní občanství</span>${fRadio('citizen',CITIZEN,r.citizen||'CZ','hr-cit')}</div>
+  <div class="two permit-only"><label class="f">Pobytové oprávnění<select name="ptype">${PERMIT_T.map(t=>`<option ${pm.type===t?'selected':''}>${t}</option>`).join('')}</select></label>${fIn('Platí do','puntil',pm.until,'date')}</div>
+  <div class="two"><label class="f">Zdravotní pojišťovna<select name="insurer"><option value="">— vyber —</option>${INSURERS.map(([k,l])=>`<option value="${k}" ${r.insurer===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  ${fIn('Číslo účtu pro výplatu','bank',r.bank,'text','123456789/0100','inputmode="numeric"')}</div>`}
+function fHealth(e,r){const hl=r.health||{};
+  return `<div class="field"><span class="lbl">Máš zdravotní průkaz pracovníka v potravinářství?</span>${fRadio('hhas',[['ano','Ano, mám'],['ne','Zatím ne – doložím před nástupem']],hl.has===false?'ne':hl.has?'ano':'','hr-hhas')}</div>
+  <div class="hhas-only"><div class="field"><span class="lbl">Fotka průkazu <small>– nepovinné</small></span>
+    <div class="photo-box"><div id="hpPrev">${hl.photo?`<img src="${hl.photo}" alt="Zdravotní průkaz">`:''}</div><label class="btn sm">📷 ${hl.photo?'Vyfotit znovu':'Vyfotit / vybrat'}<input type="file" accept="image/*" data-change="hr-photo" hidden></label></div></div>
+  ${fIn('Platnost do <small>– jen pokud je na průkazu uvedená</small>','huntil',hl.until,'date')}</div>`}
+function fQuestions(e,r){const q=r.q||{};
+  return HR_Q.map(x=>`<div class="field qrow"><span class="lbl">${esc(x.q)}${x.hint?` <small>${esc(x.hint)}</small>`:''}</span>${fRadio('q_'+x.k,x.o,q[x.k]||'')}</div>`).join('')+
+  `<p class="hint">Seznam otázek si upraví majitel s účetní.</p>`}
+const gv=(root,n)=>{const c=root.querySelector(`[name="${n}"]:checked`);if(c)return c.value;const el=root.querySelector(`[name="${n}"]:not([type=radio]):not([type=checkbox])`);return el?el.value.trim():''};
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function readAccount(root,e,r,strict){const email=gv(root,'email'),phone=gv(root,'phone');
+  if(strict&&!EMAIL_RE.test(email))return 'Zadej platný e-mail';
+  if(strict&&phone.replace(/\D/g,'').length<9)return 'Zadej telefon (aspoň 9 číslic)';
+  r.email=email;r.phone=phone}
+function readPersonal(root,e,r,strict){const f={name:gv(root,'name'),birth:gv(root,'birth'),rc:gv(root,'rc'),addr:gv(root,'addr'),citizen:gv(root,'citizen')||'CZ',insurer:gv(root,'insurer'),bank:gv(root,'bank'),ptype:gv(root,'ptype'),puntil:gv(root,'puntil')};
+  if(strict){if(!f.name)return 'Vyplň jméno';if(!f.birth)return 'Vyplň datum narození';if(!f.addr)return 'Vyplň trvalé bydliště';
+    if(f.citizen==='X'&&f.ptype!=='Trvalý pobyt'&&!f.puntil)return 'Vyplň, do kdy platí pobytové oprávnění';
+    if(!f.insurer)return 'Vyber zdravotní pojišťovnu';if(!/\d{2,}\/\d{4}$/.test(f.bank.replace(/\s/g,'')))return 'Zadej číslo účtu ve tvaru 123456789/0100'}
+  if(f.name)e.name=f.name; Object.assign(r,{birth:f.birth,rc:f.rc,addr:f.addr,citizen:f.citizen,insurer:f.insurer,bank:f.bank});
+  r.permit=f.citizen==='X'?{type:f.ptype,until:f.puntil}:null}
+function readHealth(root,e,r,strict){const has=gv(root,'hhas');if(strict&&!has)return 'Vyber, jestli máš zdravotní průkaz';
+  r.health=has==='ne'?{has:false}:has==='ano'?{has:true,until:gv(root,'huntil'),photo:ui.hrPhoto!==undefined?ui.hrPhoto:(r.health||{}).photo||null}:r.health||null;ui.hrPhoto=undefined}
+function readQuestions(root,e,r,strict){const q={};for(const x of HR_Q){q[x.k]=gv(root,'q_'+x.k);if(strict&&!q[x.k])return 'Odpověz na otázku: '+x.q}r.q=q}
+function shrinkImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.src=fr.result};fr.readAsDataURL(file)})}
+function hrForm(e){const r=hrOf(e);ui.hrPhoto=undefined;
+  return `<h2>Údaje: ${esc(e.name)}</h2><div id="hrf" class="obf ${r.citizen==='X'?'cit-x':''} ${(r.health||{}).has?'hhas':''}">
+  <h4>Úvazek a pozice</h4><div class="two"><label class="f">Úvazek<select name="contract">${CONTRACTS.map(([k,l])=>`<option value="${k}" ${r.contract===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  ${fIn('Nástup','start',r.start,'date')}</div><label class="f">Pozice<select name="pos"><option value="">— nezařazen(a) —</option>${posOpts(e.posId)}</select></label>
+  <h4>Kontakt</h4>${fAccount(e,r)}<label class="inline-check"><input type="checkbox" name="consent" ${r.consent?'checked':''} disabled> souhlas se zveřejněním jména a telefonu kolegům <small>(mění jen zaměstnanec sám)</small></label>
+  <h4>Osobní údaje</h4>${fPersonal(e,r)}<h4>Zdravotní průkaz</h4>${fHealth(e,r)}<h4>Dotazník</h4>${fQuestions(e,r)}</div>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="hr-save" data-id="${e.id}">Uložit</button></div>`}
+
+/* ---- registrace přes odkaz (průvodce pro nového zaměstnance) ---- */
+const OB_STEPS=[['Účet',fAccount,readAccount],['Osobní údaje',fPersonal,readPersonal],['Zdravotní průkaz',fHealth,readHealth],['Dotazník',fQuestions,readQuestions],['Dokumenty'],['Odeslat']];
+function obEmp(){const id=location.hash.split('/')[1]||sessionStorage.getItem(OBKEY);return id?empById(id):null}
+function viewOnboard(){
+  const e=obEmp(); let h=`<div class="ob-wrap">`;
+  if(!e) return h+`<div class="card" style="padding:22px">
+    <h1>Vítej v týmu – ${esc(db.business.name)}</h1>
+    <p>Tady si vytvoříš účet do aplikace, vyplníš údaje pro nástup a potvrdíš školení BOZP a HACCP. Zabere to asi 5 minut.</p>
+    <label class="f" style="display:block;font-weight:600;margin:14px 0">Tvoje jméno a příjmení<input type="text" id="obName" placeholder="Např. Karel Svoboda" style="margin-top:4px;font-weight:400" autocomplete="name"></label>
+    <button class="btn primary" data-act="ob-start" style="width:100%;padding:12px">Začít</button>
+    <p class="hint">Obecný odkaz provozovny. Majitel obvykle pošle osobní odkaz, kde už je vyplněná pozice a úvazek.</p></div></div>`;
+  ui.me=e.id; const r=hrOf(e);
+  const top=`<div class="ob-firm"><b>${esc(firm())}</b> · ${esc(posFull(e))} · ${esc(ctrS(r.contract))}${r.start?' · nástup '+fmtDMY(r.start):''}</div>`;
+  if(r.status==='archived') return h+`<div class="card" style="padding:22px">${top}<h1>Odkaz už neplatí</h1><p>Ozvi se prosím majiteli.</p></div></div>`;
+  if(r.status==='pending'||r.status==='active') return h+`<div class="card" style="padding:22px;border-color:#cfe3d7;background:var(--accent-weak)">${top}
+    <h1>${r.status==='active'?'✓ Registrace je schválená':'✓ Odesláno – čeká na schválení'}</h1>
+    <p>${r.status==='active'?'Můžeš začít používat aplikaci.':'Majitel nebo tvůj vedoucí teď údaje zkontroluje. Jakmile registraci schválí, uvidíš v aplikaci úkoly a směny.'}</p>
+    <p class="hint">Podepsané papírové verze dokumentů (BOZP, HACCP${(r.q||{}).prohl==='ano'?', prohlášení poplatníka':''} a smlouvu) odevzdej při nástupu. Elektronické potvrzení zatím nenahrazuje podpis.</p>
+    <button class="btn primary" data-act="ob-finish" style="width:100%;padding:12px">Přejít do aplikace</button></div></div>`;
+  const s=Math.min(r.step||0,OB_STEPS.length-1), [title,fn]=OB_STEPS[s];
+  h+=`<div class="card" style="padding:22px">${top}
+    <div class="ob-dots">${OB_STEPS.map((x,i)=>`<span class="${i<s?'done':i===s?'cur':''}" title="${x[0]}"></span>`).join('')}</div>
+    <div class="ob-step">Krok ${s+1} ze ${OB_STEPS.length} · ${title}</div>
+    ${r.retNote&&s===0?`<div class="card alert" style="margin:0 0 12px"><b>Majitel tě prosí o doplnění:</b> ${esc(r.retNote)}</div>`:''}`;
+  if(fn){
+    h+=`<h1>${['Vytvoř si účet','Osobní údaje','Zdravotní průkaz','Pár otázek pro účetní'][s]}</h1>
+    ${s===0?`<p class="sub">Na tenhle telefon a e-mail ti budou chodit upozornění a rozpis směn.</p>`:s===1?'<p class="sub">Potřebuje je účetní pro výplatu a přihlášky na pojištění. Občanský průkaz nefoť – není potřeba.</p>':s===3?'<p class="sub">Odpovědi vidí jen majitel a účetní.</p>':''}
+    <div id="obForm" class="obf ${r.citizen==='X'?'cit-x':''} ${(r.health||{}).has?'hhas':''}">${fn(e,r)}</div>
+    ${s===0?'<p class="hint">V ostré verzi ti na telefon přijde ověřovací kód a nastavíš si heslo.</p>':''}`;
+  } else if(s===4){
+    const docs=db.trainings, ok=docs.filter(tr=>db.acks.find(a=>a.trainingId===tr.id&&a.employeeId===e.id)).length;
+    h+=`<h1>Přečti si pravidla provozovny</h1><p class="sub">Potvrzeno ${ok} z ${docs.length}</p><div class="bar" style="margin:8px 0 14px"><span style="width:${docs.length?ok/docs.length*100:100}%"></span></div>
+    ${docs.map(tr=>{const a=db.acks.find(x=>x.trainingId===tr.id&&x.employeeId===e.id);
+      return `<div class="tl"><div class="grow"><b>${esc(tr.title)}</b><div class="small">${a?'✓ Potvrzeno '+fmtShort(a.date)+' '+a.time:tr.file?'📄 PDF dokument':'Text'}</div></div>
+      <button class="btn ${a?'sm':'primary'}" data-act="tr-read" data-id="${tr.id}">${a?'Zobrazit':'Přečíst a potvrdit'}</button></div>`}).join('')}
+    <h4 style="margin:16px 0 4px">Podepsané papíry</h4><p class="hint" style="margin:0 0 4px">Potvrzení v aplikaci zatím nenahrazuje podpis – podepsanou papírovou verzi odevzdáš při nástupu a účetní si ji tu odškrtne.</p>${paperHtml(e,false)}`;
+  } else {
+    h+=`<h1>Souhlas a odeslání</h1>
+    <label class="ack"><input type="checkbox" id="obConsent" ${r.consent?'checked':''}> <span>Souhlasím, aby kolegové v aplikaci viděli moje <b>jméno a telefon</b> (kvůli záskokům a domluvě směn). Souhlas můžu kdykoli odvolat v profilu.</span></label>
+    <p class="hint">Bez souhlasu uvidí tvůj kontakt jen majitel, tvůj vedoucí a účetní.</p>
+    <div class="kv">${[['E-mail',r.email],['Telefon',r.phone],['Datum narození',r.birth?fmtDMY(r.birth):''],['Bydliště',r.addr],['Pojišťovna',(INSURERS.find(c=>c[0]===r.insurer)||[0,''])[1]],['Účet',r.bank],
+      ['Zdravotní průkaz',!r.health?'':r.health.has?'má'+(r.health.until?' do '+fmtDMY(r.health.until):''):'doloží před nástupem']].map(([l,v])=>`<div><span>${l}</span>${esc(v||'—')}</div>`).join('')}</div>`;
+  }
+  h+=`<div class="actions ob-nav">${s?`<button class="btn" data-act="ob-back">← Zpět</button>`:''}<button class="btn primary" data-act="ob-next">${s===OB_STEPS.length-1?'Odeslat ke schválení':'Pokračovat'}</button></div></div>`;
+  return h+`</div>`;
+}
+function viewPendingMe(e){const r=hrOf(e);
+  return `<div class="card" style="padding:22px;max-width:600px"><h1>Registrace čeká na schválení</h1>
+    <p>Odesláno ${r.submitted?fmtD(r.submitted.d)+' '+r.submitted.t:''}. Jakmile ji majitel nebo tvůj vedoucí (${esc(posName(e))}) schválí, uvidíš tu úkoly a směny.</p>
+    <p class="hint">V demu: přepni nahoře na <b>Majitel</b> → Zaměstnanci → Evidence a registraci schval.</p></div>`}
+
+/* ---- zaměstnanec: profil a kontakty ---- */
+function viewProfile(){
+  const e=meEmp(); if(!e) return `<div class="card empty">Vyber nahoře, kdo jsi.</div>`;
+  const r=hrOf(e), mates=actives().filter(x=>x.id!==e.id&&hrOf(x).consent);
+  let h=`<div class="page-head"><div><h1>${esc(e.name)}</h1><div class="sub">${esc(posFull(e))} · ${esc(ctrS(r.contract))}</div></div></div>`;
+  const al=hrAlerts([e]);
+  if(al.length) h+=`<div class="card alert ${al.some(a=>a.cls==='bad')?'bad':''}"><h3>Pozor na doklady</h3>${alertList(al)}</div>`;
+  h+=`<div class="card"><h3>Moje dokumenty</h3>${paperHtml(e,false)}</div>`;
+  h+=`<div class="card"><h3>Můj kontakt</h3><div class="kv"><div><span>Telefon</span>${esc(r.phone||'—')}</div><div><span>E-mail</span>${esc(r.email||'—')}</div></div>
+    <label class="ack"><input type="checkbox" data-change="hr-consent" ${r.consent?'checked':''}> <span>Kolegové můžou vidět moje jméno a telefon</span></label></div>`;
+  const byPos={}; mates.forEach(x=>(byPos[posName(x)]=byPos[posName(x)]||[]).push(x));
+  h+=`<div class="card"><h3>Kontakty na kolegy (${mates.length})</h3>${mates.length?Object.entries(byPos).map(([p,L])=>`<div class="small" style="margin-top:8px;font-weight:700">${esc(p)}</div>${L.map(x=>contactRow(x)).join('')}`).join('')
+    :'<div class="hint">Zatím nikdo nedal souhlas se zveřejněním.</div>'}<div class="hint" style="margin-top:8px">Vidíš jen kolegy, kteří souhlasili se zveřejněním jména a telefonu.</div></div>`;
+  return h;
+}
+const contactRow=x=>{const r=hrOf(x),t=(r.phone||'').replace(/\s/g,'');
+  return `<div class="tl"><div class="avatar sm" style="background:${avColor(x.id)}">${esc(initials(x.name))}</div><div class="grow"><b>${esc(x.name)}</b><div class="small">${esc(r.phone||'')}</div></div>
+    ${t?`<a class="btn sm" href="tel:${esc(t)}" data-act="noop">📞 Zavolat</a>`:''}<button class="btn sm" data-act="hr-vcard" data-id="${x.id}" title="Uložit do kontaktů v telefonu">📇</button></div>`};
+
+/* ---- vedoucí: můj tým ---- */
+function viewTeam(){
+  const me=meEmp(); if(!me||!canLead(me.id)) return `<div class="card empty">Nemáš pod sebou žádné lidi.</div>`;
+  const L=reportsOf(me.id), dl=activeDelegs(me.id), pend=L.filter(x=>hrSt(x)==='pending'), inv=L.filter(x=>hrSt(x)==='invited'), act=L.filter(x=>hrSt(x)==='active'), al=hrAlerts([...act,...pend]);
+  let h=`<div class="page-head"><div><h1>Můj tým</h1><div class="sub">${esc(posFull(me))} · lidé pod tebou ve struktuře firmy</div></div>
+    <div class="head-actions">${isMgr(me.id)?`<button class="btn" data-act="deleg-form" data-id="${me.id}">🔁 Zástup za mě</button>`:''}<button class="btn primary" data-act="emp-invite">✉ Přijmout nového</button></div></div>`;
+  if(dl.length) h+=`<div class="card alert"><b>Zastupuješ:</b> ${dl.map(x=>`${esc(empName(x.from))} (${esc(posName(empById(x.from)))}) do ${fmtDMY(x.d2)}`).join(', ')} – jeho lidé jsou v seznamu níže.</div>`;
+  if(al.length) h+=`<div class="card alert ${al.some(a=>a.cls==='bad')?'bad':''}"><h3>Doklady s končící platností</h3>${alertList(al)}</div>`;
+  if(pend.length) h+=`<div class="card"><h3>Čekají na schválení (${pend.length})</h3>${pend.map(e=>hrRow(e,'team-open')).join('')}</div>`;
+  if(inv.length) h+=`<div class="card"><h3>Pozvaní – ještě nevyplnili (${inv.length})</h3>${inv.map(e=>hrRow(e,'team-open')).join('')}</div>`;
+  h+=`<div class="card"><h3>Tým (${act.length})</h3>${act.map(x=>contactRow(x).replace('<div class="tl">',`<div class="tl clickable" data-act="team-open" data-id="${x.id}">`)).join('')||'<div class="hint">Nikdo.</div>'}
+    <div class="hint" style="margin-top:8px">Kontakty na svůj tým vidíš vždy, i bez jejich souhlasu se zveřejněním. Údaje pro mzdy vidí jen majitel a účetní.</div></div>`;
+  return h;
+}
+
+/* ---- účetní ---- */
+function viewAcct(){
+  const f=ui.acctF||'active', L=db.employees.filter(e=>hrSt(e)===f);
+  let h=`<div class="page-head"><div><h1>Podklady pro mzdy</h1><div class="sub">${esc(db.acct.name)} · ${esc(firm())} · vidíš jen to, co potřebuješ k výplatám</div></div>
+    <div class="head-actions"><button class="btn" data-act="hr-csv">⬇ Export do Excelu</button></div></div>
+    <div class="subtabs">${[['active','Aktivní'],['pending','Nástupy ke schválení'],['archived','Ukončení']].map(([k,l])=>`<button class="${k===f?'on':''}" data-act="acct-f" data-t="${k}">${l} (${db.employees.filter(e=>hrSt(e)===k).length})</button>`).join('')}</div>`;
+  const miss=L.reduce((s,e)=>s+paperMissing(e),0);
+  if(f==='active'&&miss) h+=`<div class="card alert"><b>Chybí ${miss} podepsaných papírů.</b> Odškrtni je u člověka, až dorazí.</div>`;
+  h+=`<div class="card">${L.map(e=>{const r=hrOf(e), flags=HR_Q.filter(q=>(r.q||{})[q.k]&&(r.q||{})[q.k]!=='ne').map(q=>q.k==='duchod'?'důchod: '+qAns(r,q.k).toLowerCase():{exek:'exekuce',insolv:'insolvence',student:'student',jine:'jiné zaměstnání',prohl:'prohlášení poplatníka'}[q.k]);
+    return hrRow(e,'acct-open',flags.length?`<div class="tags">${flags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'')}).join('')||'<div class="hint">Nikdo.</div>'}</div>`;
+  return h;
+}
+function viewAcctHours(){
+  const m=parseD(ui.date), mn=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'][m.getMonth()]+' '+m.getFullYear();
+  return `<div class="page-head"><div><h1>Hodiny a výplaty – ${mn}</h1><div class="sub">Měsíční podklad na každého člověka</div></div></div>
+  <div class="card"><h3>Přibude s rozpisem směn</h3><p>Hodiny se budou počítat z naplánovaných směn. Vedoucí je může upravit (např. když někdo odešel dřív) – s poznámkou a v historii. Tady pak uvidíš na každého:</p>
+  <ul><li>počet směn a odpracované hodiny za měsíc (bez konkrétních dnů),</li><li>úpravy od vedoucího,</li><li>příplatky za záskok (0–100 %),</li><li>nemoc a OČR i s daty (kvůli náhradě mzdy),</li><li>export měsíce do PDF a Excelu.</li></ul></div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Zaměstnanec</th><th>Úvazek</th><th>Směn</th><th>Hodin</th><th>Úpravy</th><th>Příplatky</th><th>Nemoc / OČR</th></tr></thead>
+  <tbody>${actives().map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(ctrS(hrOf(e).contract))}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+/* ---- vCard, CSV, PDF ---- */
+function vcard(e){const r=hrOf(e), p=e.name.replace(/\(.*?\)/g,'').trim().split(/\s+/), last=p.length>1?p.pop():'', vc=s=>String(s||'').replace(/([,;\\])/g,'\\$1');
+  return ['BEGIN:VCARD','VERSION:3.0',`N:${vc(last)};${vc(p.join(' '))};;;`,`FN:${vc(e.name)}`,`ORG:${vc(firm())}`,`TITLE:${vc(posFull(e))}`,
+    r.phone?`TEL;TYPE=CELL:${r.phone.replace(/\s/g,'')}`:'',r.email?`EMAIL:${r.email}`:'',`NOTE:${vc(db.business.name+' – '+posName(e))}`,'END:VCARD'].filter(Boolean).join('\r\n')}
+async function shareVcard(e){
+  const name=slug(e.name)+'.vcf';
+  const blob=new Blob([vcard(e)],{type:'text/vcard'}), file=new File([blob],name,{type:'text/vcard'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:e.name});return}catch(x){if(x.name==='AbortError')return}}
+  dlBlob(blob,name); toast('Kontakt stažen – otevři soubor a ulož ho do kontaktů');
+}
+function hrCsv(){
+  const L=db.employees.filter(e=>hrSt(e)!=='invited'), q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const head=['Jméno','Stav','Úvazek','Pozice','Pobočka','Nástup','Konec','Datum narození','Rodné číslo','Trvalé bydliště','Občanství','Pobytové oprávnění','Platí do','Zdravotní pojišťovna','Číslo účtu','E-mail','Telefon',...HR_Q.map(x=>x.q),'Zdravotní průkaz','Chybí podepsané papíry'];
+  const rows=L.map(e=>{const r=hrOf(e);return [e.name,HR_ST[r.status][0],ctrL(r.contract),posName(e),branchName(e),r.start?fmtDMY(r.start):'',r.end?fmtDMY(r.end):'',r.birth?fmtDMY(r.birth):'',r.rc,r.addr,
+    (CITIZEN.find(c=>c[0]===r.citizen)||[0,''])[1],r.permit?r.permit.type:'',r.permit&&r.permit.until?fmtDMY(r.permit.until):'',r.insurer,r.bank,r.email,r.phone,...HR_Q.map(x=>qAns(r,x.k)),
+    !r.health?'':r.health.has?'ano'+(r.health.until?' do '+fmtDMY(r.health.until):''):'ne',paperItems(e).filter(p=>!(r.paper||{})[p.k]).map(p=>p.l).join(', ')]});
+  dlBlob(new Blob(['﻿'+[head,...rows].map(x=>x.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`zamestnanci-${ui.date}.csv`);toast('Tabulka stažena (otevři v Excelu)');
+}
+function buildHrCard(fonts,e){
+  const doc=pdfNew(fonts,'portrait'), W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), r=hrOf(e);
+  const st={font:'DejaVu',fontSize:9,cellPadding:1.8,overflow:'linebreak',lineColor:[227,230,225],lineWidth:0.1}, hs={font:'DejaVu',fontStyle:'bold',fillColor:[29,111,71],textColor:255};
+  doc.setFont('DejaVu','bold');doc.setFontSize(16);doc.text('Osobní karta zaměstnance',14,16);
+  doc.setFont('DejaVu','normal');doc.setFontSize(9);doc.setTextColor(105,113,108);doc.text(`${firm()} · vytvořeno ${fmtD(REAL_TODAY)} ${nowTime()}`,14,22);doc.setTextColor(27,33,30);
+  const sec=(t,rows,y)=>{doc.autoTable({startY:y,styles:st,headStyles:hs,margin:{left:14,right:14},head:[[t,'']],body:rows,columnStyles:{0:{cellWidth:62,fontStyle:'bold'}}});return doc.lastAutoTable.finalY+6};
+  let y=sec('Zaměstnanec',[['Jméno',e.name],['Stav',HR_ST[r.status][0]],['Úvazek',ctrL(r.contract)],['Pozice',posFull(e)],['Nástup',r.start?fmtDMY(r.start):''],...(r.end?[['Konec',fmtDMY(r.end)]]:[]),['Telefon',r.phone||''],['E-mail',r.email||'']],28);
+  y=sec('Údaje pro mzdy',[['Datum narození',r.birth?fmtDMY(r.birth):''],['Rodné číslo',r.rc||''],['Trvalé bydliště',r.addr||''],['Občanství',(CITIZEN.find(c=>c[0]===r.citizen)||[0,''])[1]],
+    ...(r.citizen==='X'?[['Pobytové oprávnění',(r.permit?r.permit.type:'')+(r.permit&&r.permit.until?' – do '+fmtDMY(r.permit.until):'')]]:[]),
+    ['Zdravotní pojišťovna',(INSURERS.find(c=>c[0]===r.insurer)||[0,r.insurer||''])[1]],['Číslo účtu',r.bank||''],
+    ['Zdravotní průkaz',!r.health?'':r.health.has?'ano'+(r.health.until?', platí do '+fmtDMY(r.health.until):''):'zatím nemá']],y);
+  y=sec('Dotazník',HR_Q.map(x=>[x.q,qAns(r,x.k)]),y);
+  y=sec('Dokumenty',paperItems(e).map(p=>[p.l,[p.read,(r.paper||{})[p.k]?'podepsaný papír dodán '+fmtDMY(r.paper[p.k].d):'podepsaný papír chybí'].filter(Boolean).join(' · ')]),y);
+  doc.setFontSize(8);doc.setTextColor(105,113,108);doc.text('Údaje vyplnil zaměstnanec v aplikaci. Elektronické potvrzení nenahrazuje podpis.',14,H-8);
+  return {blob:doc.output('blob'),name:`karta-${slug(e.name)}.pdf`};
+}
+function tplFill(t,e){const r=hrOf(e), dots='....................';
+  const map={firma:firm(),pobocka:branchName(e)||db.business.name,jmeno:plainName(e.name),datum_narozeni:r.birth?fmtDMY(r.birth):dots,rodne_cislo:r.rc||dots,adresa:r.addr||dots,
+    pozice:posName(e),uvazek:ctrL(r.contract),nastup:r.start?fmtDMY(r.start):dots,konec:r.end?fmtDMY(r.end):dots,ucet:r.bank||dots,dnes:fmtDMY(REAL_TODAY)};
+  return t.body.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in map?map[k]:m)}
+function buildContract(fonts,t,e){
+  const doc=pdfNew(fonts,'portrait'), H=doc.internal.pageSize.getHeight(), W=doc.internal.pageSize.getWidth();
+  const lines=tplFill(t,e).split('\n'); let y=20, first=true;
+  for(const ln of lines){
+    const big=first&&ln.trim(); doc.setFont('DejaVu',big?'bold':'normal');doc.setFontSize(big?15:10.5);
+    const wr=ln.trim()?doc.splitTextToSize(ln,W-28):[''];
+    for(const w of wr){if(y>H-18){doc.addPage();y=20}doc.text(w,big?W/2:14,y,big?{align:'center'}:undefined);y+=big?8:5.2}
+    if(ln.trim())first=false;
+  }
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('DejaVu','normal');doc.setFontSize(7.5);doc.setTextColor(150);doc.text('Vzor z dema – před použitím nechte šablonu zkontrolovat.',14,H-8);doc.text(`${i}/${n}`,W-14,H-8,{align:'right'})}
+  return {blob:doc.output('blob'),name:`smlouva-${slug(e.name)}.pdf`};
+}
+const TPL_KEYS=['firma','pobocka','jmeno','datum_narozeni','rodne_cislo','adresa','pozice','uvazek','nastup','konec','ucet','dnes'];
+function tplListForm(){return `<h2>📄 Šablony smluv</h2><p class="hint" style="margin-top:0">Šablony si nahrává jen majitel. Údaje zaměstnance se do nich doplní samy. V demu jsou jen stručné vzory.</p>
+  <div class="cat-list">${db.hr.templates.map(t=>`<button class="cat-row" data-act="tpl-edit" data-id="${t.id}"><div class="grow"><b>${esc(t.name)}</b><div class="small">pro ${esc(t.contract?ctrS(t.contract):'všechny úvazky')}</div></div><span class="chev">›</span></button>`).join('')}</div>
+  <div class="actions"><button class="btn" data-act="tpl-edit">+ Nová šablona</button><button class="btn primary" data-act="close">Hotovo</button></div>`}
+function tplForm(t){t=t||{name:'',contract:'',body:''};return `<h2>${t.id?'Upravit šablonu':'Nová šablona'}</h2>
+  <div class="two"><label class="f">Název<input type="text" name="name" value="${esc(t.name)}"></label><label class="f">Pro úvazek<select name="contract"><option value="">všechny</option>${CONTRACTS.map(([k])=>`<option value="${k}" ${t.contract===k?'selected':''}>${ctrS(k)}</option>`).join('')}</select></label></div>
+  <label class="f">Text smlouvy<textarea name="body" rows="14" style="font-family:ui-monospace,Consolas,monospace;font-size:13px">${esc(t.body)}</textarea></label>
+  <div class="hint">Doplní se samo: ${TPL_KEYS.map(k=>'<code>{{'+k+'}}</code>').join(' ')}. První řádek je nadpis.</div>
+  <div class="actions">${t.id?`<button class="btn ghost-bad" data-act="tpl-del" data-id="${t.id}" style="margin-right:auto">Smazat</button>`:''}<button class="btn" data-act="tpl-list">Zpět</button><button class="btn primary" data-act="tpl-save" data-id="${t.id||''}">Uložit</button></div>`}
+const pdfRun=async(el,fn)=>{const lbl=el.textContent;try{el.disabled=true;el.textContent='Připravuji PDF…';const out=fn(await pdfPrep());el.disabled=false;el.textContent=lbl;deliverPdf(out)}
+  catch(x){el.disabled=false;el.textContent=lbl;toast('PDF se nepodařilo vytvořit – zkontroluj připojení k internetu')}};
+
+/* ---- nástěnka majitele a notifikace ---- */
+function hrNudge(){
+  const pend=db.employees.filter(e=>hrSt(e)==='pending'), al=hrAlerts([...actives(),...pend]);
+  if(!pend.length&&!al.length) return '';
+  return `<div class="card alert ${al.some(a=>a.cls==='bad')?'bad':''}"><div class="task-head"><h3>Zaměstnanci</h3><button class="btn sm" data-act="ppl-go">Otevřít evidenci</button></div><ul>
+    ${pend.map(e=>`<li><b>${esc(e.name)}</b> (${esc(posName(e))}, ${esc(ctrS(hrOf(e).contract))}) vyplnil(a) registraci – čeká na schválení</li>`).join('')}
+    ${al.map(a=>`<li><b>${esc(a.e.name)}</b> – ${esc(a.txt)}</li>`).join('')}</ul></div>`;
+}
+function hrNotifs(d){
+  const out=[], pend=db.employees.filter(e=>hrSt(e)==='pending'), al=hrAlerts(actives());
+  if(pend.length){const e=pend[0];out.push({id:'hr-new',who:'majitel a vedoucí',open:'people',title:'🧑‍🍳 Nový zaměstnanec čeká na schválení',
+    body:`${e.name} (${posName(e)}, ${ctrS(hrOf(e).contract)}) vyplnil(a) registraci a potvrdil(a) školení. Zkontroluj údaje a schval.`})}
+  if(al.length){const a=al[0];out.push({id:'hr-doc',who:'majitel a vedoucí',open:'people',title:a.k==='permit'?'🛂 Končí povolení k pobytu':'🩺 Končí zdravotní průkaz',body:`${a.e.name} – ${a.txt}.`})}
+  return out;
+}
+
+/* ---- záložky a role ---- */
+TABS.acct=[['acct','Zaměstnanci'],['hours','Hodiny a výplaty']];
+VIEWS.acct={acct:viewAcct,hours:viewAcctHours};
+Object.assign(VIEWS.staff,{team:viewTeam,profile:viewProfile});
+function tabsFor(role){
+  if(role!=='staff') return TABS[role];
+  const t=TABS.staff.slice(); if(ui.me&&canLead(ui.me)) t.push(['team','Můj tým']); t.push(['profile','Profil a kontakty']); return t;
+}
+
+/* ---- akce ---- */
+Object.assign(A,{
+  noop:()=>{},
+  'ppl-tab':el=>{ui.pplTab=el.dataset.t;ui.empId=null;render()},
+  'ppl-go':()=>{ui.tab.owner='people';ui.pplTab='hr';ui.empId=null;saveUi();render();window.scrollTo(0,0)},
+  'acct-f':el=>{ui.acctF=el.dataset.t;render()},
+  'emp-invite':()=>openModal(inviteForm()),
+  'inv-create':()=>{const name=val('name'),pos=val('pos');if(!name){toast('Vyplň jméno');return}if(!pos){toast('Vyber pozici');return}
+    const e={id:uid(),name,groupId:null,posId:pos,hr:{status:'invited',contract:val('contract'),start:val('start'),invited:{d:ui.date,t:nowTime(),by:whoAmI()},q:{},paper:{},step:0}};
+    db.employees.push(e);save();render();openModal(inviteDone(e))},
+  'inv-copy':el=>copyText(inviteLink(el.dataset.id),'Odkaz zkopírován'),
+  'inv-share':el=>navigator.share({title:'Pozvánka – '+firm(),text:'Ahoj, tady je odkaz na registraci do naší aplikace:',url:inviteLink(el.dataset.id)}).catch(()=>{}),
+  'inv-try':el=>{closeModal();sessionStorage.removeItem(OBKEY);location.hash='pozvanka'+(el.dataset.id?'/'+el.dataset.id:'');window.scrollTo(0,0)},
+  'ob-start':()=>{const n=$('#obName').value.trim();if(!n){toast('Napiš své jméno');$('#obName').focus();return}
+    const e={id:uid(),name:n,groupId:null,posId:null,hr:{status:'invited',contract:null,invited:{d:ui.date,t:nowTime(),by:'link'},q:{},paper:{},step:0}};
+    db.employees.push(e);save();location.hash='pozvanka/'+e.id;window.scrollTo(0,0)},
+  'ob-next':()=>{const e=obEmp();if(!e)return;const r=hrOf(e),s=r.step||0,st=OB_STEPS[s];
+    if(st[2]){const err=st[2]($('#obForm'),e,r,true);if(err){toast(err);return}}
+    else if(s===4){const miss=db.trainings.filter(tr=>!db.acks.find(a=>a.trainingId===tr.id&&a.employeeId===e.id));if(miss.length){toast('Nejdřív přečti a potvrď: '+miss[0].title);return}}
+    else{r.consent=$('#obConsent').checked;r.status='pending';r.submitted={d:ui.date,t:nowTime()};delete r.retNote;save();render();window.scrollTo(0,0);toast('Odesláno ke schválení');return}
+    r.step=s+1;save();render();window.scrollTo(0,0)},
+  'ob-back':()=>{const e=obEmp();if(!e)return;const r=hrOf(e);r.step=Math.max(0,(r.step||0)-1);ui.hrPhoto=undefined;save();render();window.scrollTo(0,0)},
+  'ob-finish':()=>{const e=obEmp();ui.role='staff';if(e)ui.me=e.id;ui.tab.staff=e&&hrSt(e)==='active'?'today':'profile';sessionStorage.removeItem(OBKEY);saveUi();
+    history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0);toast('Vítej v týmu!')},
+  'hr-approve':el=>{const e=empById(el.dataset.id),r=hrOf(e);r.status='active';r.approved={d:ui.date,t:nowTime(),by:whoAmI()};delete r.retNote;save();closeModal();render();toast(e.name+' – schváleno ✓')},
+  'hr-return':el=>{const e=empById(el.dataset.id),n=prompt('Co má doplnit nebo opravit? (uvidí to v odkazu)','');if(n===null)return;
+    const r=hrOf(e);r.status='invited';r.step=0;r.retNote=n.trim()||'Zkontroluj prosím údaje.';save();closeModal();render();toast('Vráceno k doplnění – pošli mu znovu odkaz')},
+  'hr-edit':el=>{const e=empById(el.dataset.id);openModal(hrForm(e),true)},
+  'hr-save':el=>{const e=empById(el.dataset.id),r=hrOf(e),root=$('#hrf');
+    r.contract=gv(root,'contract');r.start=gv(root,'start');e.posId=gv(root,'pos')||null;
+    readAccount(root,e,r,false);readPersonal(root,e,r,false);readHealth(root,e,r,false);readQuestions(root,e,r,false);save();closeModal();render();toast('Uloženo')},
+  'hr-photo-open':el=>{const e=empById(el.dataset.id),p=(hrOf(e).health||{}).photo;if(p)openModal(`<h2>Zdravotní průkaz – ${esc(e.name)}</h2><img src="${p}" style="max-width:100%;border-radius:8px"><div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`)},
+  'hr-archive':el=>{const e=empById(el.dataset.id);
+    openModal(`<h2>Ukončit spolupráci: ${esc(e.name)}</h2><p>Zruší se mu přístup do aplikace a zmizí z rozpisu. Údaje a dokumenty zůstanou v evidenci po zákonnou dobu (určí účetní), najdeš je v Evidenci pod „Ukončení“.</p>
+      <label class="f">Poslední den<input type="date" name="end" value="${ui.date}"></label>
+      <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn danger" data-act="hr-archive-ok" data-id="${e.id}">Ukončit</button></div>`)},
+  'hr-archive-ok':el=>{const e=empById(el.dataset.id),r=hrOf(e);r.status='archived';r.end=val('end')||ui.date;r.archived={d:ui.date,by:whoAmI()};r.prevGroup=e.groupId||null;e.groupId=null;
+    db.tasks.forEach(t=>{if(t.assignee===e.id)t.assignee=null});db.hr.deleg=db.hr.deleg.filter(x=>x.from!==e.id&&x.to!==e.id);save();closeModal();render();toast('Spolupráce ukončena')},
+  'hr-restore':el=>{const e=empById(el.dataset.id),r=hrOf(e);r.status='active';delete r.end;if(r.prevGroup&&db.groups.some(g=>g.id===r.prevGroup))e.groupId=r.prevGroup;delete r.prevGroup;save();render();toast('Obnoveno')},
+  'hr-vcard':el=>shareVcard(empById(el.dataset.id)),
+  'hr-csv':hrCsv,
+  'hr-card-pdf':el=>pdfRun(el,f=>buildHrCard(f,empById(el.dataset.id))),
+  'hr-contract':el=>{const e=empById(el.dataset.id),c=hrOf(e).contract,T=db.hr.templates;
+    if(!T.length){toast('Nejdřív přidej šablonu smlouvy');return}
+    openModal(`<h2>Smlouva pro ${esc(e.name)}</h2><label class="f">Šablona<select name="tpl">${T.map(t=>`<option value="${t.id}" ${t.contract===c?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+      <p class="hint">Údaje zaměstnance se doplní samy. Co chybí, zůstane vytečkované k ručnímu doplnění.</p>
+      <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="hr-contract-pdf" data-id="${e.id}">Vytvořit PDF</button></div>`)},
+  'hr-contract-pdf':el=>{const t=db.hr.templates.find(x=>x.id===val('tpl')),e=empById(el.dataset.id);pdfRun(el,f=>{const o=buildContract(f,t,e);closeModal();return o})},
+  'tpl-list':()=>openModal(tplListForm()),
+  'tpl-edit':el=>openModal(tplForm(db.hr.templates.find(t=>t.id===el.dataset.id)),true),
+  'tpl-save':el=>{const name=val('name'),body=dlg().querySelector('[name="body"]').value;if(!name||!body.trim()){toast('Vyplň název a text');return}
+    const t=db.hr.templates.find(x=>x.id===el.dataset.id);if(t)Object.assign(t,{name,contract:val('contract'),body});else db.hr.templates.push({id:uid(),name,contract:val('contract'),body});
+    save();openModal(tplListForm());toast('Šablona uložena')},
+  'tpl-del':el=>{if(!confirm('Smazat šablonu?'))return;db.hr.templates=db.hr.templates.filter(t=>t.id!==el.dataset.id);save();openModal(tplListForm())},
+  'team-open':el=>{const e=empById(el.dataset.id);openModal(hrPersonCard(e,'mgr')+`<div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`,true)},
+  'acct-open':el=>{const e=empById(el.dataset.id);openModal(`<h2>${esc(e.name)}</h2>`+hrPersonCard(e,'acct')+`<div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`,true)},
+  'org-person':el=>{const e=empById(el.dataset.id);
+    openModal(`<h2>${esc(e.name)}</h2><label class="f">Pozice ve struktuře<select name="pos"><option value="">— nezařazen(a) —</option>${posOpts(e.posId)}</select></label>
+      <div class="actions"><button class="btn" data-act="emp-open" data-id="${e.id}" style="margin-right:auto">Detail</button>${isMgr(e.id)?`<button class="btn" data-act="deleg-form" data-id="${e.id}">🔁 Zástup</button>`:''}<button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="org-move" data-id="${e.id}">Přesunout</button></div>`)},
+  'org-move':el=>{const p=val('pos');closeModal();orgMove(el.dataset.id,p)},
+  'org-edit':el=>{const n=orgN(el.dataset.id);openModal(orgForm(n))},
+  'org-add':el=>openModal(orgForm(null,el.dataset.id)),
+  'org-save':el=>{const name=val('name');if(!name){toast('Vyplň název');return}
+    const kind=gv(dlg(),'kind')||'staff',parent=val('parent'),n=orgN(el.dataset.id);
+    if(n)Object.assign(n,{name,kind,parent});else db.org.nodes.push({id:uid(),name,kind,parent});save();closeModal();render()},
+  'org-del':el=>{const n=orgN(el.dataset.id);if(kids(n.id).length||pplOn(n.id).length){toast('Nejdřív přesuň lidi a pozice, které jsou pod ní');return}
+    if(!confirm('Smazat „'+n.name+'“?'))return;db.org.nodes=db.org.nodes.filter(x=>x.id!==n.id);save();closeModal();render()},
+  'org-company':()=>{const n=prompt('Název firmy',firm());if(n&&n.trim()){db.org.company=n.trim();save();render()}},
+  'own-add':()=>{const n=$('#ownNew').value.trim();if(!n)return;db.owners.push({id:uid(),name:n});save();render();openModal(orgForm(db.org.nodes.find(x=>x.kind==='owner')))},
+  'own-del':el=>{db.owners=db.owners.filter(o=>o.id!==el.dataset.id);save();render();openModal(orgForm(db.org.nodes.find(x=>x.kind==='owner')))},
+  'deleg-form':el=>openModal(delegForm(el.dataset.id)),
+  'deleg-save':el=>{const to=val('to'),d1=val('d1'),d2=val('d2');if(!to||!d1||!d2||d2<d1){toast('Zkontroluj termín');return}
+    db.hr.deleg.push({id:uid(),from:el.dataset.id,to,d1,d2});save();closeModal();render();toast('Zástup předán: '+empName(to)+' do '+fmtShort(d2))},
+  'deleg-del':el=>{const x=db.hr.deleg.find(d=>d.id===el.dataset.id);db.hr.deleg=db.hr.deleg.filter(d=>d!==x);save();openModal(delegForm(x.from));render()},
+  'emp-new':()=>openModal(empForm()),
+  'emp-save':el=>{const name=val('name');if(!name){toast('Vyplň jméno');return}
+    const id=el.dataset.id, groupId=val('group')||null, posId=val('pos')||null, contract=val('contract'), pc=checked('perm'), perms={};PERMS.forEach(([k])=>{if(pc.includes(k))perms[k]=true});
+    if(id){const e=empById(id);Object.assign(e,{name,groupId,perms,posId});hrOf(e).contract=contract}
+    else db.employees.push({id:uid(),name,groupId,perms,posId,hr:{status:'active',contract,start:ui.date,q:{},paper:{}}});
+    save();closeModal();render()}
+});
+Object.assign(C,{
+  'hr-paper':el=>{if(ui.role!=='acct'){el.checked=!el.checked;return}const r=hrOf(empById(el.dataset.id));r.paper=r.paper||{};
+    if(el.checked)r.paper[el.dataset.k]={d:ui.date,t:nowTime(),by:'acct'};else delete r.paper[el.dataset.k];save();
+    const lb=el.closest('.pchk');lb.classList.toggle('on',el.checked);lb.querySelector('span').innerHTML='Podepsaný papír dodán'+(el.checked?` <small>${fmtDMY(ui.date)}</small>`:'');render()},
+  'hr-consent':el=>{const r=hrOf(meEmp());r.consent=el.checked;save();toast(el.checked?'Kolegové teď uvidí tvé jméno a telefon':'Kontakt už kolegové neuvidí')},
+  'hr-cit':el=>el.closest('.obf').classList.toggle('cit-x',el.value==='X'),
+  'hr-hhas':el=>el.closest('.obf').classList.toggle('hhas',el.value==='ano'),
+  'hr-photo':async el=>{const f=el.files&&el.files[0];if(!f)return;try{ui.hrPhoto=await shrinkImg(f);$('#hpPrev').innerHTML=`<img src="${ui.hrPhoto}" alt="Zdravotní průkaz">`}catch(x){toast('Fotku se nepodařilo načíst')}}
+});
+function empForm(e){e=e||{name:'',groupId:null};const r=e.hr||{};return `<h2>${e.id?'Upravit zaměstnance':'Nový zaměstnanec'}</h2>
+  <label class="f">Jméno<input type="text" name="name" value="${esc(e.name)}" placeholder="Např. Karel Svoboda"></label>
+  <div class="two"><label class="f">Úvazek<select name="contract">${CONTRACTS.map(([k,l])=>`<option value="${k}" ${r.contract===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="f">Pozice<select name="pos"><option value="">— nezařazen(a) —</option>${posOpts(e.posId)}</select></label></div>
+  <label class="f">Skupina (směny)<select name="group"><option value="">— bez skupiny (vidí vše každý den) —</option>${db.groups.map(g=>`<option value="${g.id}" ${g.id===e.groupId?'selected':''}>${esc(g.name)} – ${esc(schedLabel(g,ui.date))}</option>`).join('')}</select></label>
+  <div class="field"><span class="lbl">Oprávnění</span><div class="radios">${PERMS.map(([k,l])=>`<label><input type="checkbox" name="perm" value="${k}" ${e.perms&&e.perms[k]?'checked':''}> ${l}</label>`).join('')}</div>
+    <div class="hint" style="margin-top:4px">Obsah mrazáku vidí všichni. Kdo může zadávat vaky, dostává i upozornění na mrazák (každý 1. den v měsíci).</div></div>
+  ${e.id?'':'<p class="hint">Ručně přidaný zaměstnanec je hned aktivní. Údaje pro mzdy doplníš v detailu (Upravit údaje), nebo ho raději pozvi odkazem – vyplní si je sám.</p>'}
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="emp-save" data-id="${e.id||''}">Uložit</button></div>`}
+/* drag & drop ve struktuře firmy */
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.pchip[draggable]');if(c){e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(z&&(z.dataset.drop||z.classList.contains('loose'))){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z)return;e.preventDefault();z.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(id)orgMove(id,z.dataset.drop)});
+
 function notifState(){
   if(isIOS&&!isStandalone()) return 'ios';
   if(!('Notification' in window)||!('serviceWorker' in navigator)) return 'none';
@@ -2212,7 +2889,8 @@ function notifSamples(){
     {id:'sum',who:'majitel',open:'dash',title:`📊 Včera splněno ${ydone.length} z ${yo.length}`,
       body:[ymiss.length?'Nesplněno: '+ymiss.slice(0,2).map(o=>o.task.name+(o.slot?' ('+o.slot.toLowerCase()+')':'')).join(', ')+(ymiss.length>2?' a další':'')+'.':'Nic nechybí.',
         ydev.length?`Odchylky: ${ydev.length}.`:'', open?`Otevřené závady: ${open}.`:''].filter(Boolean).join(' ')},
-    ...stockNotifs(d)
+    ...stockNotifs(d),
+    ...hrNotifs(d)
   ];
 }
 function notifStateHtml(){
@@ -2262,6 +2940,7 @@ function openTarget(o){
   if(o==='walk'){ui.role='walk';ui.wPhase='plan';ui.wView=null}
   else if(o==='dash'){ui.role='owner';ui.tab.owner='dash';ui.empId=null}
   else if(o==='training'){ui.role='staff';ui.tab.staff='training'}
+  else if(o==='people'){ui.role='owner';ui.tab.owner='people';ui.pplTab='hr';ui.empId=null}
   else if(o==='stock'){if(ui.role==='walk')ui.role='staff';ui.tab[ui.role]='stock';ui.stockDev='all';ui.stockQ=''}
   saveUi();closeModal();render();window.scrollTo(0,0);
 }

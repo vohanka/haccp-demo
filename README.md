@@ -53,3 +53,14 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - **Oprávnění** u zaměstnance (Upravit): zadávat a vyndávat vaky, upravovat číselníky, vidět ceny a dělat inventuru. Obsah mrazáku vidí všichni.
 - V demu bez štítků pomůžou odkazy „Demo: další volný štítek / vak z mrazáku“ v okně skenování. Dřív uložená data dema se o Mrazák doplní automaticky.
 - Návrh funkce: `Návrhy funkcí/mrazak-zasoby.md`, nápad se štítky: `Nápady řešení problémů/stitky-qr-mrazak.md`.
+
+## Evidence zaměstnanců a struktura firmy
+- **Přijmout nového** (Zaměstnanci): majitel nebo vedoucí vyplní jméno, úvazek (HPP, DPP, DPČ, brigáda), pozici a nástup a pošle osobní odkaz. Zaměstnanec si v mobilu projde 6 kroků: účet (e-mail, mobil), osobní údaje pro mzdy, zdravotní průkaz (fotka a platnost nepovinné), dotazník (exekuce, insolvence, důchod, student, jiné zaměstnání, prohlášení poplatníka), přečtení a potvrzení BOZP a HACCP, souhlas se zveřejněním jména a telefonu kolegům. Pak registrace **čeká na schválení** – do té doby nevidí úkoly ani směny.
+- **Občanský průkaz se nefotí ani neopisuje** (zákony a uchovávání kopií dokladů).
+- **Podepsané papíry**: potvrzení v aplikaci nenahrazuje podpis. U každého dokumentu (BOZP, HACCP, prohlášení poplatníka, smlouva) je políčko „Podepsaný papír dodán“ – zaměstnanec ho vidí, odškrtnout ho může jen účetní.
+- **Evidence** (Zaměstnanci → Evidence): čekající na schválení, pozvaní, aktivní, ukončení (archiv – přístup zrušen, data zůstávají). Hlídá se platnost zdravotního průkazu (30 dní předem) a povolení k pobytu cizinců (60 dní předem) – v Přehledu majitele, u vedoucího a v testovacích notifikacích.
+- **Struktura firmy** (Zaměstnanci → Struktura firmy): jedna pro celou firmu – majitelé, pobočky, vedoucí pozice a pozice. Lidi jde přetahovat myší (na mobilu klepnout), pozice přejmenovat, přesunout a přidávat. Vedoucí řídí jen lidi pod sebou (záložka **Můj tým**: schvalování, kontakty, doklady). **Zástup** za vedoucího na dovolenou s datem od–do, pak sám skončí.
+- **Účetní** (nová role v přepínači nahoře): podklady pro mzdy – údaje, dotazník, dokumenty s odškrtáváním papírů, karta zaměstnance v PDF, **export do Excelu** (CSV). Záložka Hodiny a výplaty se naplní s rozpisem směn.
+- **Smlouvy ze šablony** (PDF): šablony nahrává jen majitel (Evidence → Šablony smluv), údaje zaměstnance se doplní samy. V demu stručné vzory DPP a HPP.
+- **Kontakty**: u každého tlačítko **📇 Uložit do kontaktů** (vCard). Zaměstnanec v záložce **Profil a kontakty** vidí kolegy, kteří dali souhlas, svoje dokumenty a může souhlas změnit.
+- Demo je veřejné – zkoušej jen s vymyšlenými údaji. Návrh: `Návrhy funkcí/zamestnanci-smeny.md`.
