@@ -3,7 +3,7 @@
 Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot, úkoly, závady, školení, záznamy pro kontrolu).
 
 - Vše je v jednom souboru `index.html`, data se ukládají jen do localStorage prohlížeče.
-- Přepínač **Zaměstnanec / Majitel** nahoře zatím nahrazuje přihlášení.
+- Přepínač **Zaměstnanec / Majitel / Účetní** nahoře zatím nahrazuje přihlášení (na mobilu tlačítko 👤 vpravo nahoře – role, člověk, den, notifikace, poznámka k demu).
 - Připomínky k demu se píšou přes tlačítko „Poznámka k demu“ vpravo dole.
 
 ## Změny podle zpětné vazby (Kuba, 29. 11.)
@@ -16,7 +16,7 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - Zaměstnanci: karty s aktivitou a detail – co má hotové a co ne.
 
 ## Průvodce (krok za krokem)
-- Třetí volba nahoře „Průvodce“ (nebo tlačítko „Projít krok za krokem“ v Dnes) – hlavně pro mobil.
+- *(Od fáze C je Průvodce součástí záložky Dnes – viz níže.)*
 - Nejdřív plán na dnes: úkoly se dají šipkami seřadit, pořadí se pamatuje. Klepnutím na úkol se začne rovnou jím.
 - Pak jeden úkol přes celou obrazovku (teplota s velkými − / +, checklist s velkými body) → „Hotovo, další →“.
 - „Přeskočit – udělám později“ pošle úkol na konec; na závěr shrnutí, co je hotové a co zbývá.
@@ -89,3 +89,12 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - **Nesplněné úkoly**: v Záznamech pro kontrolu jde k nesplněnému úkolu doplnit **vysvětlení** (se jménem a datem, i v PDF). **📅 Provozovna zavřená** (dovolená, sanitární den, svátek…) – ty dny se nepočítají jako nesplněné, v Dnes je to vidět a v PDF je seznam zavřených dnů.
 - **Chyby přímo u pole**: registrace, nápravné opatření, závada, checklist, teplota – červený rámeček a text pod polem, odroluje se k němu a zmizí po opravě.
 - Oprava: první spuštění bez uložených dat padalo (nasazeno hned zvlášť).
+
+## Přestavba navigace – fáze C (1. 12.)
+- **Dnes a Průvodce v jednom**: Průvodce zmizel z přepínače rolí. Záložka **Dnes** má režim **Plán** (výchozí – velké „▶ Začít“, seznam úkolů, klepnutím na úkol začneš jím) a **Vše najednou** (dřívější seznam se všemi řádky). Řazení šipkami je schované pod „Upravit pořadí“. V každém kroku je tlačítko **🔧 Závada** s předvyplněným zařízením.
+- **Části dne**: ranní úkoly do 10:00, během dne do 18:00, večerní od 14:00 do 22:00. Ráno Průvodce projde jen to, co je na řadě teď, a pak řekne „Večerní tě čekají od 14:00“ (jde je udělat i dřív). Zapsat večerní úkol před 14:00 se aplikace zeptá. Nesplněné po termínu jsou označené „po termínu“.
+- **Hlavička**: na mobilu jeden řádek – místo přepínače rolí, výběru člověka a dne je tlačítko **👤 jméno** s menu ukázky (role, člověk, den, notifikace, poznámka k demu).
+- **Spodní lišta na mobilu** s ikonami a odznaky (kolik čeká: úkoly teď, nepotvrzená školení, mrazák, schvalování, co hoří).
+- **Majitel: 6 záložek místo 7** – Přehled · **HACCP** (Úkoly, Zařízení, Dokumenty a školení) · Mrazák · **Lidé** · **Kontrola** · **Nastavení** (firma a provozovna, šablony smluv, číselníky, účetní, upozornění a report, ukázková data).
+- **Přehled „Co je potřeba vyřešit“** pro majitele i vedoucího: jeden seřazený seznam (otevřené závady, odchylky a přeměření, úkoly po termínu, včera nesplněné, schvalování, mrazák, doklady, školení), každý řádek s jedním tlačítkem. Když nic nehoří, velké „✅ Všechno v pořádku“. Pod tím průběh dne po částech, sbalený týden (klepnutím na den ho otevřeš) a tabulka úkolů s problémy nahoře.
+- **Vedoucí** (kdo má vedoucí pozici ve Struktuře firmy) má navíc záložku **Přehled** (svůj tým) a z ní **Záznamy pro kontrolu** s PDF – kontrola často přijde, když majitel není na místě.

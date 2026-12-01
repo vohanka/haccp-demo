@@ -15,6 +15,8 @@ Nálezy označené ✔ jsem ověřil přímo v kódu.
 > **Stav:** opraveno 1. 12. 2026 (body 1–11 a z fáze A navíc 16px pole, kontrast, větší tlačítka na mobilu a ochrana rozepsaných formulářů). Výpis změn je v README.
 >
 > **Fáze B** hotová 1. 12. 2026: vědomé potvrzení teploty, přeměření za 30 minut, závady s autorem a časem uzavření (uzavírá i vedoucí), Vrátit v Mrazáku, vysvětlení nesplněných úkolů a dny „provozovna zavřená“, chyby přímo u polí.
+>
+> **Fáze C** hotová 1. 12. 2026: Dnes + Průvodce v jednom s částmi dne, hlavička v jednom řádku s menu ukázky, spodní lišta s odznaky, majitel 6 záložek (HACCP, Lidé, Kontrola, Nastavení), Přehled „Co je potřeba vyřešit“ pro majitele i vedoucího.
 
 | # | Co | Kde | Proč to vadí |
 |---|---|---|---|
