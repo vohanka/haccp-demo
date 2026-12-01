@@ -19,6 +19,8 @@ Nálezy označené ✔ jsem ověřil přímo v kódu.
 > **Fáze C** hotová 1. 12. 2026: Dnes + Průvodce v jednom s částmi dne, hlavička v jednom řádku s menu ukázky, spodní lišta s odznaky, majitel 6 záložek (HACCP, Lidé, Kontrola, Nastavení), Přehled „Co je potřeba vyřešit“ pro majitele i vedoucího.
 >
 > **Fáze D** hotová 1. 12. 2026: uvítání ukázka / vlastní provozovna s průvodcem nastavením v 5 krocích, připravenost na kontrolu v %, balíček pro kontrolu (období, IČO a adresa, zařízení, zdravotní průkazy, podpis), mrazák v Kč, 30 dní v číslech, report s verdiktem a klidovým režimem, nová lednice rovnou do kontroly teplot.
+>
+> **Fáze E** hotová 1. 12. 2026: data patří pobočce, přepínač poboček u majitele se souhrnem všech poboček, zaměstnanci a vedoucí vidí svou pobočku, správa poboček v Nastavení, ukázková Kavárna Na Rohu.
 
 | # | Co | Kde | Proč to vadí |
 |---|---|---|---|

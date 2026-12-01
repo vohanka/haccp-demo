@@ -109,3 +109,11 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - **Denní report s verdiktem v předmětu** („✅ vše v pořádku“ / „⚠ 3 věci k vyřešení“), příjemci majitel a vedoucí, seznam toho, co je potřeba vyřešit. V Nastavení volba **klidový režim** (jen když je co řešit).
 - **Nová lednice / mrazák / vitrína** se rovnou zařadí do kontroly teplot (zaškrtnuté ve formuláři; když úkol teplot neexistuje, založí se).
 - **Prázdné stavy radí**: bez zařízení „+ Přidat zařízení“, bez dokumentů „+ Nahrát“ nebo „Použít vzorové“. Firma a provozovna se upravují formulářem v Nastavení.
+
+## Více poboček – fáze E (1. 12.)
+- **Data patří pobočce**: zařízení, úkoly, skupiny (směny), zavřené dny, závady a záznamy mají pobočku; vaky v mrazáku patří pobočce podle zařízení. Co pobočku nemá (starší data), patří první pobočce – nic se nemigruje.
+- **Majitel** má nad obsahem přepínač **🏪 Všechny pobočky / Bistro U Lípy / Kavárna Na Rohu**. U „všech“ je v Přehledu řádek za každou pobočku (úkoly, po termínu, odchylky, závady, připravenost) a „Co je potřeba vyřešit“ ze všech poboček s názvem pobočky – tlačítko rovnou přepne na danou pobočku. HACCP (úkoly a zařízení), Mrazák a Záznamy pro kontrolu se vedou pro každou pobočku zvlášť, u „všech“ se nejdřív vybírá pobočka. Dokumenty a školení a Lidé jsou společné pro firmu.
+- **Zaměstnanec a vedoucí** vidí jen svou pobočku – podle pozice ve Struktuře firmy (Petr → Bistro, Marek a Eva → Kavárna). Vedoucí Kavárny má Přehled a Záznamy pro kontrolu jen za Kavárnu.
+- Nové zařízení, úkol, skupina, závada nebo zavřený den se založí v aktuální pobočce. PDF, tisk, štítky a inventura mají název a adresu pobočky.
+- **Nastavení → Pobočky**: přejmenování, adresa provozovny a **+ Přidat pobočku** (založí se i pozice Provozní).
+- Ukázková data mají druhou pobočku **Kavárna Na Rohu**: vitrína, lednice, mrazák, kávovar, úkoly, dva lidé (provozní Marek, baristka Eva), historie 14 dní a otevřená závada. Starší uložená data dema se o ni doplní samy.
