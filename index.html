@@ -1775,7 +1775,8 @@ function viewDevices(){
   return h+devsB().map(dv=>{
     const used=db.tasks.filter(t=>t.deviceIds.includes(dv.id)).map(t=>t.name), nb=db.stock.bags.filter(b=>live(b)&&b.deviceId===dv.id);
     if(nb.length) used.push('Mrazák: '+vakuL(nb.length));
-    return `<div class="card list-item"><div class="li-main"><h3 class="edit-name" data-act="dev-rename" data-id="${dv.id}" title="Přejmenovat">${esc(dv.name)}</h3>
+    const st=dv.type==='fridge'||dv.type==='freezer';
+    return `<div class="card list-item"><div class="li-main"><h3>${st?`<button class="sdev-name" data-act="stk-dev-open" data-id="${dv.id}" title="Otevřít obsah">${esc(dv.name)}</button><button class="ed-btn" data-act="dev-rename" data-id="${dv.id}" title="Přejmenovat" aria-label="Přejmenovat">✎</button>`:`<span class="edit-name" data-act="dev-rename" data-id="${dv.id}" title="Přejmenovat">${esc(dv.name)}</span>`}</h3>
       <div class="meta">${esc((DEVICE_TYPES[dv.type]||DEVICE_TYPES.other).label)} · ${isTempDev(dv)?'limit '+limitLabel(dv)+' · předvoleno '+num(presetOf(dv).toFixed(1))+' °C':'bez měření teploty'}</div>
       ${used.length?`<div class="tags">${used.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:'<div class="meta">Zatím není v žádném úkolu.</div>'}</div>
       <div class="li-actions"><button class="btn sm" data-act="dev-edit" data-id="${dv.id}">Upravit</button><button class="btn sm ghost-bad" data-act="dev-del" data-id="${dv.id}">Smazat</button></div></div>`;
@@ -2551,10 +2552,12 @@ function devPopHtml(id){const d=devById(id); if(!d) return '';
   return `<div class="devpop" data-dev="${d.id}"><div class="task-head"><div><h2 style="margin:0">${d.type==='freezer'?'❄':'🧊'} ${esc(d.name)} ${canRenameDev()?`<button class="ed-btn" data-act="dev-rename" data-id="${d.id}" title="Přejmenovat" aria-label="Přejmenovat">✎</button>`:''}</h2>
     <div class="meta">${all.length?vakuL(all.length)+' · '+sumL(all):'Prázdné'}${lf?` · <span class="warn-text">${lf}× přes limit</span>`:''}</div></div></div>
     ${all.length>3?`<label class="f" style="margin:10px 0 0">Hledat v ${d.type==='freezer'?'mrazáku':'lednici'}<input type="search" id="devQ" placeholder="Např. krkovice nebo číslo štítku" value="${esc(ui.devQ||'')}" autocomplete="off"></label>`:''}
+    <div class="stk-bar"><button class="link" data-act="pop-open" data-on="1">Rozbalit vše</button><button class="link" data-act="pop-open" data-on="">Sbalit vše</button><button class="btn sm" data-act="pop-pdf" data-id="${d.id}" style="margin-left:auto">📄 Export do PDF (tabulka)</button></div>
     <div id="devPopList">${devPopList(d)}</div>
     <div class="actions"><button class="btn" data-act="stk-scan">📷 Načíst QR</button><button class="btn primary" data-act="close">Zavřít</button></div></div>`}
 function devPopList(d){const q=(ui.devQ||'').trim().toLowerCase(), L=db.stock.bags.filter(b=>live(b)&&b.deviceId===d.id&&(!q||bagTitle(b).toLowerCase().includes(q)||b.code.toLowerCase().includes(q)||(b.supplier||'').toLowerCase().includes(q)));
-  return L.length?`<div class="sgroups">${groupBags(L).map(sGroupHtml).join('')}</div>`:`<div class="empty" style="padding:14px">${q?'Nic neodpovídá hledání.':'Prázdné.'}</div>`}
+  const op=q||ui.devPopOpen?' open':'';
+  return L.length?`<div class="sgroups">${groupBags(L).map(G=>sGroupHtml(G).replace('<details class="sgrp">',`<details class="sgrp"${op}>`)).join('')}</div>`:`<div class="empty" style="padding:14px">${q?'Nic neodpovídá hledání.':'Prázdné.'}</div>`}
 function stockListHtml(){
   const q=(ui.stockQ||'').trim().toLowerCase(), F=ui.stockF||'all', filt=!!q||F!=='all', adm=can('catalog');
   const match=b=>!q||bagTitle(b).toLowerCase().includes(q)||b.code.toLowerCase().includes(q)||(b.supplier||'').toLowerCase().includes(q);
@@ -2967,7 +2970,9 @@ Object.assign(A,{
   'stk-demo-bag':()=>{const L=db.stock.bags.filter(b=>b.state==='freezer');if(!L.length){toast('Mrazák je prázdný');return}SC.last='';onCode(L[Math.floor(Math.random()*L.length)].code)},
   'stk-bag':el=>{const b=db.stock.bags.find(x=>x.id===el.dataset.id), pop=el.closest('.devpop');if(!b)return;openBag(b,false);
     if(pop){const d=devById(pop.dataset.dev);dlg().insertAdjacentHTML('afterbegin',`<button class="link" data-act="stk-dev-open" data-id="${d.id}" style="padding-left:0;margin-bottom:6px">‹ Zpět na ${esc(d.name)}</button>`)}},
-  'stk-dev-open':(el,e)=>{if(e)e.preventDefault();ui.devQ='';openModal(devPopHtml(el.dataset.id),true)},
+  'pop-open':el=>{const on=!!el.dataset.on;document.querySelectorAll('#modal .sgrp').forEach(x=>x.open=on);ui.devPopOpen=on},
+  'pop-pdf':el=>pdfRun(el,f=>buildInventory(f,[el.dataset.id],can('prices'),true)),
+  'stk-dev-open':(el,e)=>{if(e)e.preventDefault();ui.devQ='';ui.devPopOpen=false;openModal(devPopHtml(el.dataset.id),true)},
   'stk-do':stkDo,
   'undo-last':()=>{const f=undoFn;hideUndo();if(f)f()},
   'stk-trash-show':el=>{const bx=el.parentElement.querySelector('.trash-box');bx.classList.toggle('hidden');if(!bx.classList.contains('hidden'))bx.scrollIntoView({block:'nearest',behavior:'smooth'})},
