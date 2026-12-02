@@ -138,6 +138,8 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 **Mrazák**
 - Žádná upozornění nahoře. Lednice a mrazáky **pod sebou, sbalené** – obsah po rozkliknutí. Hledání a filtry (přes limit, rozmrazuje se, z lednice do mrazáku) rozbalí, co odpovídá.
 - Admin (majitel nebo kdo smí upravovat číselníky) si vybere, co **sleduje** (mrazáky i lednice / jen mrazáky / jen lednice) a **pořadí přetáhne** za ⠿. Majitel přidá lednici / mrazák rovnou tady.
+- **Klepnutí na název** otevře celý obsah jedné lednice / mrazáku v okně (s vlastním hledáním; z vaku se jde „‹ Zpět“). Šipka vpravo rozbalí obsah přímo v seznamu.
+- **✎ Přejmenovat** může každý, i zaměstnanec (třeba na číslo ze štítku „Mrazák 1“). Ukládá se, kdo a kdy přejmenoval.
 - „🔕 Vím o tom“ je v rozbalené surovině. Přesun z lednice do mrazáku už není v odznaku ani v Přehledu.
 
 **Úkoly a kontrola**

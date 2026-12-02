@@ -562,6 +562,10 @@ details.sdev>summary h3{margin:0}
 .sdev-chev{font-size:22px;color:var(--muted);transition:transform .15s;flex:none}
 details.sdev[open] .sdev-chev{transform:rotate(90deg)}
 details.sdev>.sgroups,details.sdev>.hint{padding:0 14px 10px}
+.sdev-name{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:#c9cfc8;text-underline-offset:3px}
+.sdev-name:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.ed-btn{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.85em;padding:2px 6px;margin-left:2px;border-radius:6px;vertical-align:middle}
+.ed-btn:hover{color:var(--accent);background:var(--accent-weak)}
 .stk-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:14px}
 .stk-bar select{width:auto;font-size:14px;padding:5px 8px;margin-left:4px}
 .wz-item .drag-h{margin-left:auto}
@@ -1263,6 +1267,7 @@ function render(){
   $('#main').innerHTML=brBar+(meE&&hrSt(meE)==='pending'?viewPendingMe(meE):pick?pickBranchView(tk):VIEWS[ui.role][tk]())+
     `<div class="demo-foot">Demo verze · data se ukládají jen v tomto prohlížeči · roli, člověka a den přepneš nahoře (na mobilu tlačítkem 👤 vpravo nahoře)</div>`;
   if($('#modal .demo-menu')) $('#modal .dialog').innerHTML=demoForm();
+  {const p=$('#modal .devpop');if(p){const l=$('#devPopList'),d=devById(p.dataset.dev);if(l&&d)l.innerHTML=devPopList(d)}} /* okno mrazáku po změně (Vím o tom…) */
   if(!render._wc){render._wc=1;let seen='1';try{seen=localStorage.getItem(WELCOME_KEY)}catch(e){}if(!seen&&!$('#modal .dialog'))openModal(welcomeHtml())}
 }
 
@@ -2296,7 +2301,8 @@ const A={
   'tr-ack':el=>{db.acks.push({trainingId:el.dataset.id,employeeId:ui.me,date:ui.date,time:nowTime()});save();closeModal();render();toast('Potvrzeno ✓')},
   'tr-file-rm':()=>{trFile=null;$('#fileBox').innerHTML=fileBoxHtml()},
   'goto-day':el=>{ui.date=el.dataset.d;ui.tab[ui.role]='dash';saveUi();render();window.scrollTo(0,0)},
-  'dev-rename':(el,e)=>{if(e)e.preventDefault();const dv=devById(el.dataset.id);const n=prompt('Nový název',dv.name);if(n&&n.trim()){dv.name=n.trim();save();render();toast('Přejmenováno')}},
+  'dev-rename':(el,e)=>{if(e)e.preventDefault();const dv=devById(el.dataset.id);const n=prompt('Nový název – třeba tak, jak mu říkáte, nebo číslo ze štítku (Mrazák 1)',dv.name);
+    if(n&&n.trim()&&n.trim()!==dv.name){dv.renamed={from:dv.name,by:whoAmI(),d:ui.date,t:nowTime()};dv.name=n.trim();save();render();const p=$('#modal .devpop');if(p)$('#modal .dialog').innerHTML=devPopHtml(dv.id);toast('Přejmenováno')}},
   'emp-open':el=>{ui.empId=el.dataset.id;render();window.scrollTo(0,0)},
   'emp-back':()=>{ui.empId=null;render();window.scrollTo(0,0)},
   'ob-exit':()=>{sessionStorage.removeItem(OBKEY);history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0)},
@@ -2531,13 +2537,23 @@ function viewStock(){
     ${F==='old'?`<div class="hint" style="margin-top:6px">Upozornění přijde v den, kdy vak limit překročí, pak každý 1. den v měsíci (další ${fmtDMY(next1st(addDays(ui.date,1)))}) majiteli${stockMgrs().length?' a správcům mrazáku':''} – dokud vak nevyndáte, nebo nedáte <b>🔕 Vím o tom</b> (v rozbalené surovině).</div>`:''}
     <div class="stk-bar">${adm?`<label>Sledovat <select data-change="stk-watch" aria-label="Které lednice a mrazáky sledovat">${[['all','mrazáky i lednice'],['freezer','jen mrazáky'],['fridge','jen lednice']].map(([k,l])=>`<option value="${k}" ${W===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
       <button class="link" data-act="stk-openall">Rozbalit / sbalit vše</button>${ui.role==='owner'?'<button class="btn sm" data-act="stk-devnew">+ Lednice / mrazák</button>':''}</div>
-    ${adm?'<p class="hint" style="margin:6px 0 0">Pořadí změníš přetažením za ⠿ – nejpoužívanější nahoru. Platí pro všechny v pobočce.</p>':''}</div>
+    <p class="hint" style="margin:6px 0 0">Klepni na název – otevře se celý obsah. Šipka vpravo rozbalí přímo tady, ✎ přejmenuje (třeba na číslo ze štítku).${adm?' Pořadí změníš přetažením za ⠿ – nejpoužívanější nahoru.':''}</p></div>
     <div id="stockList">${stockListHtml()}</div>`;
   return h;
 }
 /** Lednice a mrazáky v pořadí, které si nastavil admin, jen ty sledované */
 function stockDevsView(){const W=db.stock.watch||'all', o=db.stock.devOrder||[], ix=id=>{const i=o.indexOf(id);return i<0?999:i};
   return stockDevs().filter(d=>W==='all'||d.type===W).sort((a,b)=>ix(a.id)-ix(b.id)||(a.type==='freezer'?0:1)-(b.type==='freezer'?0:1))}
+/** Detail jedné lednice / mrazáku v okně: celý obsah, vlastní hledání, přejmenování */
+function devPopHtml(id){const d=devById(id); if(!d) return '';
+  const all=db.stock.bags.filter(b=>live(b)&&b.deviceId===d.id), late=all.filter(bagLate), lf=late.filter(b=>b.state==='freezer'&&!b.muted).length;
+  return `<div class="devpop" data-dev="${d.id}"><div class="task-head"><div><h2 style="margin:0">${d.type==='freezer'?'❄':'🧊'} ${esc(d.name)} <button class="ed-btn" data-act="dev-rename" data-id="${d.id}" title="Přejmenovat" aria-label="Přejmenovat">✎</button></h2>
+    <div class="meta">${all.length?vakuL(all.length)+' · '+sumL(all):'Prázdné'}${lf?` · <span class="warn-text">${lf}× přes limit</span>`:''}</div></div></div>
+    ${all.length>3?`<label class="f" style="margin:10px 0 0">Hledat v ${d.type==='freezer'?'mrazáku':'lednici'}<input type="search" id="devQ" placeholder="Např. krkovice nebo číslo štítku" value="${esc(ui.devQ||'')}" autocomplete="off"></label>`:''}
+    <div id="devPopList">${devPopList(d)}</div>
+    <div class="actions"><button class="btn" data-act="stk-scan">📷 Načíst QR</button><button class="btn primary" data-act="close">Zavřít</button></div></div>`}
+function devPopList(d){const q=(ui.devQ||'').trim().toLowerCase(), L=db.stock.bags.filter(b=>live(b)&&b.deviceId===d.id&&(!q||bagTitle(b).toLowerCase().includes(q)||b.code.toLowerCase().includes(q)||(b.supplier||'').toLowerCase().includes(q)));
+  return L.length?`<div class="sgroups">${groupBags(L).map(sGroupHtml).join('')}</div>`:`<div class="empty" style="padding:14px">${q?'Nic neodpovídá hledání.':'Prázdné.'}</div>`}
 function stockListHtml(){
   const q=(ui.stockQ||'').trim().toLowerCase(), F=ui.stockF||'all', filt=!!q||F!=='all', adm=can('catalog');
   const match=b=>!q||bagTitle(b).toLowerCase().includes(q)||b.code.toLowerCase().includes(q)||(b.supplier||'').toLowerCase().includes(q);
@@ -2549,7 +2565,7 @@ function stockListHtml(){
     const late=all.filter(bagLate), lf=late.filter(b=>b.state==='freezer'&&!b.muted).length, lt=late.filter(b=>b.state==='thaw').length, lm=late.filter(b=>b.state==='fridge').length;
     return `<details class="card sdev" data-dev="${d.id}" data-sort-item="${d.id}" ${filt||ui.stockOpen.has(d.id)?'open':''}><summary>
       ${adm&&!filt?'<span class="drag-h" data-drag title="Přetáhni a změň pořadí" aria-label="Přetáhnout – změnit pořadí">⠿</span>':''}
-      <div class="grow"><h3>${d.type==='freezer'?'❄':'🧊'} <span ${ui.role==='owner'?`class="edit-name" data-act="dev-rename" data-id="${d.id}" title="Přejmenovat"`:''}>${esc(d.name)}</span></h3>
+      <div class="grow"><h3>${d.type==='freezer'?'❄':'🧊'} <button class="sdev-name" data-act="stk-dev-open" data-id="${d.id}" title="Otevřít obsah">${esc(d.name)}</button><button class="ed-btn" data-act="dev-rename" data-id="${d.id}" title="Přejmenovat" aria-label="Přejmenovat ${esc(d.name)}">✎</button></h3>
         <div class="meta">${all.length?vakuL(all.length)+' · '+sumL(all):'Prázdné'}${filt?` · vybráno: ${vakuL(L.length)}`:''}</div></div>
       <span class="sdev-pills">${lf?`<span class="pill bad">${lf}× přes limit</span>`:''}${lt?`<span class="pill warn">${lt}× rozmrazené</span>`:''}${lm?`<span class="pill muted">${lm}× do mrazáku</span>`:''}</span>
       <span class="sdev-chev" aria-hidden="true">›</span></summary>
@@ -2948,7 +2964,9 @@ Object.assign(A,{
   'stk-manual':stkManual,
   'stk-demo-new':()=>{SC.last='';onCode(freeCode())},
   'stk-demo-bag':()=>{const L=db.stock.bags.filter(b=>b.state==='freezer');if(!L.length){toast('Mrazák je prázdný');return}SC.last='';onCode(L[Math.floor(Math.random()*L.length)].code)},
-  'stk-bag':el=>{const b=db.stock.bags.find(x=>x.id===el.dataset.id);if(b)openBag(b,false)},
+  'stk-bag':el=>{const b=db.stock.bags.find(x=>x.id===el.dataset.id), pop=el.closest('.devpop');if(!b)return;openBag(b,false);
+    if(pop){const d=devById(pop.dataset.dev);dlg().insertAdjacentHTML('afterbegin',`<button class="link" data-act="stk-dev-open" data-id="${d.id}" style="padding-left:0;margin-bottom:6px">‹ Zpět na ${esc(d.name)}</button>`)}},
+  'stk-dev-open':(el,e)=>{if(e)e.preventDefault();ui.devQ='';openModal(devPopHtml(el.dataset.id),true)},
   'stk-do':stkDo,
   'undo-last':()=>{const f=undoFn;hideUndo();if(f)f()},
   'stk-trash-show':el=>{const bx=el.parentElement.querySelector('.trash-box');bx.classList.toggle('hidden');if(!bx.classList.contains('hidden'))bx.scrollIntoView({block:'nearest',behavior:'smooth'})},
@@ -2985,6 +3003,7 @@ Object.assign(C,{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='stockQ'){ui.stockQ=t.value;$('#stockList').innerHTML=stockListHtml()}
+  else if(t.id==='devQ'){ui.devQ=t.value;const p=$('#modal .devpop'),d=p&&devById(p.dataset.dev);if(d)$('#devPopList').innerHTML=devPopList(d)}
   else if(t.id==='catQ'){ui.catQ=t.value;$('#catRows').innerHTML=catRows()}
   else if(t.classList.contains('bqty')&&ui.batch){const x=ui.batch.bags[Number(t.dataset.i)];if(x){x.qty=t.value;ui.batch.lastQty=t.value}
     const B=ui.batch, tot=B.bags.map(y=>parseNum(y.qty)).filter(v=>v>0).reduce((s,v)=>s+v,0), el=$('#batchTot');
