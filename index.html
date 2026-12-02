@@ -569,7 +569,8 @@ details.sdev>.sgroups,details.sdev>.hint{padding:0 14px 10px}
 .stk-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:14px}
 .stk-bar select{width:auto;font-size:14px;padding:5px 8px;margin-left:4px}
 .wz-item .drag-h{margin-left:auto}
-.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;vertical-align:middle}.dot.ok{background:#2e9a5f}.dot.bad{background:var(--bad)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;vertical-align:middle}.dot.ok{background:#2e9a5f}.dot.bad{background:var(--bad)}.dot.warn{background:#e08a1e}.dot.muted{background:#b3bab2}
+.st.warn{color:var(--warn);font-weight:600}.st.muted{color:var(--muted)}
 table.ppl-t td{vertical-align:middle}
 table.ppl-t select{font-size:14px;padding:6px 8px;max-width:230px;width:100%}
 .pp-open{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
@@ -2301,7 +2302,7 @@ const A={
   'tr-ack':el=>{db.acks.push({trainingId:el.dataset.id,employeeId:ui.me,date:ui.date,time:nowTime()});save();closeModal();render();toast('Potvrzeno ✓')},
   'tr-file-rm':()=>{trFile=null;$('#fileBox').innerHTML=fileBoxHtml()},
   'goto-day':el=>{ui.date=el.dataset.d;ui.tab[ui.role]='dash';saveUi();render();window.scrollTo(0,0)},
-  'dev-rename':(el,e)=>{if(e)e.preventDefault();const dv=devById(el.dataset.id);const n=prompt('Nový název – třeba tak, jak mu říkáte, nebo číslo ze štítku (Mrazák 1)',dv.name);
+  'dev-rename':(el,e)=>{if(e)e.preventDefault();if(!canRenameDev()){toast('Přejmenovat může jen vedoucí nebo majitel');return}const dv=devById(el.dataset.id);const n=prompt('Nový název – třeba tak, jak mu říkáte, nebo číslo ze štítku (Mrazák 1)',dv.name);
     if(n&&n.trim()&&n.trim()!==dv.name){dv.renamed={from:dv.name,by:whoAmI(),d:ui.date,t:nowTime()};dv.name=n.trim();save();render();const p=$('#modal .devpop');if(p)$('#modal .dialog').innerHTML=devPopHtml(dv.id);toast('Přejmenováno')}},
   'emp-open':el=>{ui.empId=el.dataset.id;render();window.scrollTo(0,0)},
   'emp-back':()=>{ui.empId=null;render();window.scrollTo(0,0)},
@@ -2537,7 +2538,7 @@ function viewStock(){
     ${F==='old'?`<div class="hint" style="margin-top:6px">Upozornění přijde v den, kdy vak limit překročí, pak každý 1. den v měsíci (další ${fmtDMY(next1st(addDays(ui.date,1)))}) majiteli${stockMgrs().length?' a správcům mrazáku':''} – dokud vak nevyndáte, nebo nedáte <b>🔕 Vím o tom</b> (v rozbalené surovině).</div>`:''}
     <div class="stk-bar">${adm?`<label>Sledovat <select data-change="stk-watch" aria-label="Které lednice a mrazáky sledovat">${[['all','mrazáky i lednice'],['freezer','jen mrazáky'],['fridge','jen lednice']].map(([k,l])=>`<option value="${k}" ${W===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
       <button class="link" data-act="stk-openall">Rozbalit / sbalit vše</button>${ui.role==='owner'?'<button class="btn sm" data-act="stk-devnew">+ Lednice / mrazák</button>':''}</div>
-    <p class="hint" style="margin:6px 0 0">Klepni na název – otevře se celý obsah. Šipka vpravo rozbalí přímo tady, ✎ přejmenuje (třeba na číslo ze štítku).${adm?' Pořadí změníš přetažením za ⠿ – nejpoužívanější nahoru.':''}</p></div>
+    <p class="hint" style="margin:6px 0 0">Klepni na název – otevře se celý obsah. Šipka vpravo rozbalí přímo tady${canRenameDev()?', ✎ přejmenuje (třeba na číslo ze štítku)':''}.${adm?' Pořadí změníš přetažením za ⠿ – nejpoužívanější nahoru.':''}</p></div>
     <div id="stockList">${stockListHtml()}</div>`;
   return h;
 }
@@ -2547,7 +2548,7 @@ function stockDevsView(){const W=db.stock.watch||'all', o=db.stock.devOrder||[],
 /** Detail jedné lednice / mrazáku v okně: celý obsah, vlastní hledání, přejmenování */
 function devPopHtml(id){const d=devById(id); if(!d) return '';
   const all=db.stock.bags.filter(b=>live(b)&&b.deviceId===d.id), late=all.filter(bagLate), lf=late.filter(b=>b.state==='freezer'&&!b.muted).length;
-  return `<div class="devpop" data-dev="${d.id}"><div class="task-head"><div><h2 style="margin:0">${d.type==='freezer'?'❄':'🧊'} ${esc(d.name)} <button class="ed-btn" data-act="dev-rename" data-id="${d.id}" title="Přejmenovat" aria-label="Přejmenovat">✎</button></h2>
+  return `<div class="devpop" data-dev="${d.id}"><div class="task-head"><div><h2 style="margin:0">${d.type==='freezer'?'❄':'🧊'} ${esc(d.name)} ${canRenameDev()?`<button class="ed-btn" data-act="dev-rename" data-id="${d.id}" title="Přejmenovat" aria-label="Přejmenovat">✎</button>`:''}</h2>
     <div class="meta">${all.length?vakuL(all.length)+' · '+sumL(all):'Prázdné'}${lf?` · <span class="warn-text">${lf}× přes limit</span>`:''}</div></div></div>
     ${all.length>3?`<label class="f" style="margin:10px 0 0">Hledat v ${d.type==='freezer'?'mrazáku':'lednici'}<input type="search" id="devQ" placeholder="Např. krkovice nebo číslo štítku" value="${esc(ui.devQ||'')}" autocomplete="off"></label>`:''}
     <div id="devPopList">${devPopList(d)}</div>
@@ -2565,7 +2566,7 @@ function stockListHtml(){
     const late=all.filter(bagLate), lf=late.filter(b=>b.state==='freezer'&&!b.muted).length, lt=late.filter(b=>b.state==='thaw').length, lm=late.filter(b=>b.state==='fridge').length;
     return `<details class="card sdev" data-dev="${d.id}" data-sort-item="${d.id}" ${filt||ui.stockOpen.has(d.id)?'open':''}><summary>
       ${adm&&!filt?'<span class="drag-h" data-drag title="Přetáhni a změň pořadí" aria-label="Přetáhnout – změnit pořadí">⠿</span>':''}
-      <div class="grow"><h3>${d.type==='freezer'?'❄':'🧊'} <button class="sdev-name" data-act="stk-dev-open" data-id="${d.id}" title="Otevřít obsah">${esc(d.name)}</button><button class="ed-btn" data-act="dev-rename" data-id="${d.id}" title="Přejmenovat" aria-label="Přejmenovat ${esc(d.name)}">✎</button></h3>
+      <div class="grow"><h3>${d.type==='freezer'?'❄':'🧊'} <button class="sdev-name" data-act="stk-dev-open" data-id="${d.id}" title="Otevřít obsah">${esc(d.name)}</button>${canRenameDev()?`<button class="ed-btn" data-act="dev-rename" data-id="${d.id}" title="Přejmenovat" aria-label="Přejmenovat ${esc(d.name)}">✎</button>`:''}</h3>
         <div class="meta">${all.length?vakuL(all.length)+' · '+sumL(all):'Prázdné'}${filt?` · vybráno: ${vakuL(L.length)}`:''}</div></div>
       <span class="sdev-pills">${lf?`<span class="pill bad">${lf}× přes limit</span>`:''}${lt?`<span class="pill warn">${lt}× rozmrazené</span>`:''}${lm?`<span class="pill muted">${lm}× do mrazáku</span>`:''}</span>
       <span class="sdev-chev" aria-hidden="true">›</span></summary>
@@ -3530,7 +3531,13 @@ const isUnav=(eid,d)=>SH().unavail.some(u=>u.eid===eid&&u.date===d);
 const cancelUntil=s=>{const a=addDays(s.at,SH().cfg.cancelDays),b=addDays(s.date,-1);return a<b?a:b};
 /** Zápis jde zrušit jen pár dní PO zapsání (ne před směnou) – pak už je rozpis naplánovaný. Vzatou 🔥 směnu a přidělenou vedoucím ne. */
 const canCancel=s=>!s.offer&&!s.fixed&&s.date>ui.date&&ui.date<=cancelUntil(s);
-const shMgr=()=>ui.role==='owner'||(ui.role==='staff'&&!!ui.me&&canLead(ui.me));
+/** Upravovat rozpis: majitel vždy; vedoucí jen po zapnutí „Upravit rozpis“ a jen svůj tým; zaměstnanec nikdy (jen se zapisuje sám) */
+const shLead=()=>ui.role==='staff'&&!!ui.me&&canLead(ui.me);
+const shMgr=()=>ui.role==='owner'||(shLead()&&!!ui.shEdit);
+const shTeam=()=>ui.role==='owner'?null:new Set([ui.me,...reportsOf(ui.me).map(x=>x.id)]);
+const shCanEdit=eid=>{if(!shMgr())return false;const T=shTeam();return !T||T.has(eid)};
+/** Přejmenovat lednici / mrazák smí majitel a vedoucí */
+const canRenameDev=()=>ui.role==='owner'||shLead();
 const shBr=()=>{const c=ui.role==='owner'?curBr():empBr(meEmp());return c==='all'?null:c};
 const fixedGrp=br=>db.groups.find(g=>brOf(g)===br&&(g.sched==='ls'||g.sched==='days'));
 const hourly=e=>{const c=hrOf(e).contract;return !!c&&c!=='HPP'};
@@ -3567,7 +3574,10 @@ function viewShifts(){return ui.role==='owner'?viewShiftsOwner():viewShiftsStaff
 function viewShiftsStaff(){
   const e=meEmp(); if(!e) return `<div class="card empty">Vyber nahoře, kdo jsi.</div>`;
   const br=empBr(e), g=empGroup(e.id), S=SH(), T=g?SCHED_T[g.sched]||SCHED_T.any:null, sign=!!g&&g.sched==='signup', bn=(orgN(br)||{}).name||db.business.name;
-  let h=`<div class="page-head"><div><h1>Směny</h1><div class="sub">${esc(bn)} · ${g?`${esc(g.name)} – ${T[0]} ${esc(T[1].toLowerCase())}`:'nejsi v žádné partě'}</div></div></div>`;
+  if(!shLead()) ui.shEdit=false;
+  let h=`<div class="page-head"><div><h1>Směny</h1><div class="sub">${esc(bn)} · ${g?`${esc(g.name)} – ${T[0]} ${esc(T[1].toLowerCase())}`:'nejsi v žádné partě'}</div></div>
+    ${shLead()?`<div class="head-actions"><button class="btn ${ui.shEdit?'primary':''}" data-act="sh-edit">${ui.shEdit?'✓ Hotovo':'✎ Upravit rozpis'}</button></div>`:''}</div>
+    ${ui.shEdit?'<div class="card alert" style="padding:10px 14px"><b>Upravuješ rozpis</b> – můžeš měnit jen lidi ze svého týmu. Až budeš hotový(á), dej <b>✓ Hotovo</b>.</div>':''}`;
   const offs=offersFor(e.id);
   if(offs.length) h+=`<div class="card fire-card"><h3>🔥 Hoří – volná směna s příplatkem</h3>${offs.map(o=>`<div class="tl"><div class="grow"><b>${fmtD(o.date)} · ${esc(o.name)} ${tmL(o.from,o.to)}</b><div class="small">${o.bonus?`příplatek <b>+${o.bonus} %</b> · `:''}kdo dřív klepne, ten jde</div></div><button class="btn primary" data-act="sh-take" data-id="${o.id}">Beru ji</button></div>`).join('')}</div>`;
   const next=[]; for(let i=0;i<45&&next.length<6;i++){const d=addDays(ui.date,i);rosterDay(d,br).on.filter(x=>x.eid===e.id).forEach(x=>next.push(x))}
@@ -3594,7 +3604,7 @@ function rostTable(br,ym){
   const mgr=shMgr(), me=ui.role==='staff'?ui.me:null, myG=me&&empGroup(me), sign=!!(myG&&myG.sched==='signup'&&brOf(myG)===br);
   const cur=ym===ymOf(ui.date), all=monthDays(ym), days=cur&&!ui.shPast?all.filter(d=>d>=ui.date):all, offs=openOffers(br);
   const chip=x=>{const cls=`nm${x.eid===me?' me':''}${x.kind==='ex'?' ex':''}`, lbl=`${esc(shortName(x.eid))}${x.bonus?` <small>+${x.bonus} %</small>`:''}`, ti=esc(empName(x.eid)+(x.kind==='ex'?' – '+x.name:''));
-    return mgr?`<button class="${cls}" data-act="sh-person" data-d="${x.date}" data-eid="${x.eid}" data-k="${x.kind}" data-id="${x.sid||x.exId||''}" title="${ti}">${lbl}</button>`:`<span class="${cls}" title="${ti}">${lbl}</span>`};
+    return shCanEdit(x.eid)?`<button class="${cls}" data-act="sh-person" data-d="${x.date}" data-eid="${x.eid}" data-k="${x.kind}" data-id="${x.sid||x.exId||''}" title="${ti}">${lbl}</button>`:`<span class="${cls}" title="${ti}">${lbl}</span>`};
   let rows='';
   for(const d of days){
     const R=rosterDay(d,br), cl=closedOn(d), un=!!me&&isUnav(me,d), mine=!!me&&R.on.some(x=>x.eid===me), fut=d>=ui.date;
@@ -3604,7 +3614,7 @@ function rostTable(br,ym){
       if(l.slot?!slotRuns(l.slot,d):!on.length&&!off.length){tds+=`<td data-l="${lab}" class="na"><span class="small">—</span></td>`;continue}
       let c='';
       if(l.id==='g'){const gs=[...new Set(on.filter(x=>x.gid).map(x=>x.gid))];c+=gs.map(id=>`<span class="gtag">${esc(shortG(db.groups.find(g=>g.id===id)))}</span>`).join('')}
-      c+=on.map(chip).join('')+off.map(x=>mgr?`<button class="nm off" data-act="sh-restore" data-id="${x.ex.id}" title="Vrátit do směny">${esc(shortName(x.eid))} <small>${esc(x.ex.reason||'')}</small></button>`:`<span class="nm off">${esc(shortName(x.eid))} <small>${esc(x.ex.reason||'')}</small></span>`).join('');
+      c+=on.map(chip).join('')+off.map(x=>shCanEdit(x.eid)?`<button class="nm off" data-act="sh-restore" data-id="${x.ex.id}" title="Vrátit do směny">${esc(shortName(x.eid))} <small>${esc(x.ex.reason||'')}</small></button>`:`<span class="nm off">${esc(shortName(x.eid))} <small>${esc(x.ex.reason||'')}</small></span>`).join('');
       const free=l.slot?Math.max(0,l.need-on.length):Math.max(0,off.length-on.filter(x=>x.kind==='ex').length);
       const of=offs.find(o=>o.date===d&&(o.slotId||'g')===l.id);
       if(of) c+=`<span class="nm fire" title="Volná směna s příplatkem">🔥 ${of.bonus?'+'+of.bonus+' %':'volno'}</span>`+(me&&!mine&&!un&&fut?`<button class="btn sm primary" data-act="sh-take" data-id="${of.id}">Beru</button>`:mgr?`<button class="sh-x" data-act="sh-offer-del" data-id="${of.id}" title="Zrušit nabídku" aria-label="Zrušit nabídku">✕</button>`:'');
@@ -3619,7 +3629,7 @@ function rostTable(br,ym){
   }
   return `${cur?`<button class="link" data-act="sh-past" style="padding-left:0">${ui.shPast?'Skrýt dny před dneškem':'Zobrazit i dny před dneškem'}</button>`:''}
   <div class="table-wrap"><table class="rost"><thead><tr><th>Den</th>${L.map(l=>`<th>${esc(l.name)}<div class="small">${l.time}${l.slot?' · '+lidiL(l.need):''}</div></th>`).join('')}${sign?'<th>Nemůžu</th>':''}</tr></thead><tbody>${rows||`<tr><td colspan="${L.length+1}" class="small">Žádné dny.</td></tr>`}</tbody></table></div>
-  <div class="hint" style="margin-top:8px">${mgr?'Klepni na jméno – odebrat ze směny (nemoc, OČR, pozdní zrušení). <b>＋</b> přidá člověka, <b>🔥</b> vyhlásí volnou směnu s příplatkem. ':''}${me?'<span class="nm me">Ty</span> jsi zvýrazněný(á). ':''}<span class="nm off">Přeškrtnutí</span> chybí.</div>`}
+  <div class="hint" style="margin-top:8px">${mgr?`Klepni na jméno${ui.role==='owner'?'':' (jen lidé z tvého týmu)'} – odebrat ze směny (nemoc, OČR, pozdní zrušení). <b>＋</b> přidá člověka, <b>🔥</b> vyhlásí volnou směnu s příplatkem. `:''}${me?'<span class="nm me">Ty</span> jsi zvýrazněný(á). ':''}<span class="nm off">Přeškrtnutí</span> chybí.</div>`}
 /** Rozpis po lidech – klasická tabulka jako v Excelu: řádek = člověk, sloupec = den, v buňce zkratka směny */
 function rostPeople(br,ym){
   const L=lanesOf(br); if(!L.length) return rostTable(br,ym);
@@ -3716,21 +3726,23 @@ function pplMissing(e){const r=hrOf(e), m=[];
   const p=paperMissing(e); if(p) m.push(p===1?'1 podepsaný papír':p<5?p+' podepsané papíry':p+' podepsaných papírů');
   hrAlerts([e]).forEach(a=>m.push(a.txt));
   return m}
-function pplRow(e){const r=hrOf(e), m=pplMissing(e), ok=!m.length, br=empBr(e), G=db.groups.filter(g=>brOf(g)===br||g.id===e.groupId);
-  return `<tr><td class="pp-name"><button class="pp-open" data-act="emp-open" data-id="${e.id}"><span class="dot ${ok?'ok':'bad'}" aria-hidden="true"></span><span class="avatar sm" style="background:${avColor(e.id)}">${esc(initials(e.name))}</span><span class="pp-n"><b>${esc(e.name)}</b><span class="small">${esc(r.phone||'bez telefonu')}</span></span><span class="chev">›</span></button></td>
+function pplRow(e){const r=hrOf(e), m=pplMissing(e), ok=!m.length, br=empBr(e), G=db.groups.filter(g=>brOf(g)===br||g.id===e.groupId), st=r.status;
+  const stCell=st==='pending'?`<span class="st warn">● čeká na schválení${m.length>1?' · chybí: '+esc(m.filter(x=>x!=='čeká na schválení').join(', ')):''}</span> <button class="btn sm primary" data-act="emp-open" data-id="${e.id}">Zkontrolovat</button>`
+    :st==='invited'?`<span class="st muted">● pozván(a)${r.invited?' '+fmtShort(r.invited.d):''} – ještě nevyplnil(a) registraci</span> <button class="btn sm" data-act="inv-copy" data-id="${e.id}">Kopírovat odkaz</button>`
+    :ok?'<span class="st ok">✓ vše v pořádku</span>':`<span class="st bad">chybí: ${esc(m.join(', '))}</span>`;
+  return `<tr><td class="pp-name"><button class="pp-open" data-act="emp-open" data-id="${e.id}"><span class="dot ${st==='pending'?'warn':st==='invited'?'muted':ok?'ok':'bad'}" aria-hidden="true"></span><span class="avatar sm" style="background:${avColor(e.id)}">${esc(initials(e.name))}</span><span class="pp-n"><b>${esc(e.name)}</b><span class="small">${esc(r.phone||'bez telefonu')}</span></span><span class="chev">›</span></button></td>
     <td data-l="Pozice"><select data-change="ppl-pos" data-id="${e.id}" aria-label="Pozice – ${esc(e.name)}"><option value="">— bez pozice —</option>${posOpts(e.posId)}<option value="__new">＋ Nová pozice…</option></select></td>
     <td data-l="Úvazek"><select data-change="ppl-ctr" data-id="${e.id}" aria-label="Úvazek – ${esc(e.name)}">${CONTRACTS.map(([k])=>`<option value="${k}" ${r.contract===k?'selected':''}>${ctrS(k)}</option>`).join('')}</select></td>
     <td data-l="Směny"><select data-change="ppl-grp" data-id="${e.id}" aria-label="Parta – ${esc(e.name)}"><option value="">— bez party —</option>${G.map(g=>`<option value="${g.id}" ${g.id===e.groupId?'selected':''}>${esc(g.name)} · ${esc((SCHED_T[g.sched]||SCHED_T.any)[1].toLowerCase())}</option>`).join('')}</select></td>
-    <td data-l="Stav" class="pp-st">${ok?'<span class="st ok">✓ vše v pořádku</span>':`<span class="st bad">chybí: ${esc(m.join(', '))}</span>`}</td></tr>`}
+    <td data-l="Stav" class="pp-st">${stCell}</td></tr>`}
 function viewPplList(){
   const L=db.employees.filter(empIn), by=s=>L.filter(e=>hrSt(e)===s).sort((a,b)=>a.name.localeCompare(b.name,'cs')), pend=by('pending'), inv=by('invited'), act=by('active'), arch=by('archived'), al=hrAlerts([...act,...pend]);
   const okN=act.filter(e=>!pplMissing(e).length).length;
   let h=`<div class="stock-tools"><button class="btn sm" data-act="tpl-list">📄 Šablony smluv</button><button class="btn sm" data-act="hr-csv">⬇ Export do Excelu</button></div>`;
-  if(al.length) h+=`<div class="card alert ${al.some(a=>a.cls==='bad')?'bad':''}"><h3>Doklady s končící platností</h3>${alertList(al)}</div>`;
-  if(pend.length) h+=`<div class="card alert"><h3>Čekají na schválení (${pend.length})</h3>${pend.map(e=>hrRow(e)).join('')}</div>`;
-  if(inv.length) h+=`<div class="card"><h3>Pozvaní – ještě nevyplnili (${inv.length})</h3>${inv.map(e=>hrRow(e)).join('')}</div>`;
-  h+=`<div class="card"><div class="task-head"><div><h3>Aktivní (${act.length})</h3><div class="meta">Pozici, úvazek a partu měníš rovnou tady. <span class="dot ok"></span> má vše, <span class="dot bad"></span> něco chybí – ${okN} z ${act.length} v pořádku. Klepni na jméno pro detail (kontakty, doklady, smlouva, tisk).</div></div></div>
-    ${act.length?`<div class="table-wrap"><table class="ppl-t"><thead><tr><th>Jméno</th><th>Pozice</th><th>Úvazek</th><th>Směny (parta)</th><th>Co chybí</th></tr></thead><tbody>${act.map(pplRow).join('')}</tbody></table></div>`:'<div class="empty">Zatím žádní zaměstnanci. Pošli jim odkaz přes <b>Přijmout nového</b>.</div>'}</div>`;
+  /* bez upozorňovacích karet nahoře – čekající na schválení, pozvaní i končící doklady jsou rovnou v tabulce (nahoře a se stavem) */
+  const rows=[...pend,...inv,...act];
+  h+=`<div class="card"><div class="task-head"><div><h3>Lidé (${rows.length})</h3><div class="meta">Pozici, úvazek a partu měníš rovnou tady. <span class="dot ok"></span> má vše, <span class="dot bad"></span> něco chybí – ${okN} z ${act.length} aktivních v pořádku${pend.length?`, ${pend.length} ${pend.length===1?'čeká':'čekají'} na schválení`:''}${inv.length?`, ${inv.length} ${inv.length===1?'pozvaný ještě nevyplnil':'pozvaní ještě nevyplnili'} registraci`:''}. Klepni na jméno pro detail (kontakty, doklady, smlouva, tisk).</div></div></div>
+    ${rows.length?`<div class="table-wrap"><table class="ppl-t"><thead><tr><th>Jméno</th><th>Pozice</th><th>Úvazek</th><th>Směny (parta)</th><th>Stav / co chybí</th></tr></thead><tbody>${rows.map(pplRow).join('')}</tbody></table></div>`:'<div class="empty">Zatím žádní zaměstnanci. Pošli jim odkaz přes <b>Přijmout nového</b>.</div>'}</div>`;
   if(arch.length) h+=`<details class="card more"><summary>Ukončení (${arch.length}) – data zůstávají po zákonnou dobu</summary>${arch.map(e=>hrRow(e)).join('')}</details>`;
   return h}
 function posNewForm(e){const def=(posOf(e)&&posOf(e).parent)||empBr(e), parents=db.org.nodes.filter(n=>n.kind!=='staff'&&n.kind!=='owner');
@@ -3774,7 +3786,7 @@ Object.assign(A,{
       <label class="f">Hledat náhradu<select name="bonus"><option value="">Nehledat – nechat volné</option><option value="0">🔥 Vyhlásit volnou směnu bez příplatku</option>${BONUS.map(b=>`<option value="${b}">🔥 Vyhlásit s příplatkem +${b} %</option>`).join('')}</select></label>
       <p class="hint">Nemoc, OČR a pozdní zrušení uvidí účetní v Hodinách. Volnou směnu uvidí všichni z pobočky, kdo ten den nemají směnu – kdo dřív klepne, ten jde.</p>
       <div class="actions"><button class="btn" data-act="close">Zavřít</button><button class="btn danger" data-act="sh-remove" data-d="${d}" data-eid="${eid}" data-k="${k}" data-id="${id}">Odebrat ze směny</button></div>`)},
-  'sh-remove':el=>{const S=SH(),d=el.dataset.d,eid=el.dataset.eid,k=el.dataset.k,id=el.dataset.id,reason=val('reason')||'Jiné',bonus=val('bonus');
+  'sh-remove':el=>{const S=SH(),d=el.dataset.d,eid=el.dataset.eid,k=el.dataset.k,id=el.dataset.id,reason=val('reason')||'Jiné',bonus=val('bonus');if(!shCanEdit(eid)){closeModal();return}
     const x=rosterDay(d).on.find(y=>y.eid===eid&&y.kind===k&&(y.sid||y.exId||'')===id); if(!x){closeModal();render();return}
     const ex0=k==='ex'?S.ex.find(y=>y.id===id):null, br=k==='grp'?brOf(db.groups.find(g=>g.id===x.gid)||{}):k==='slot'?brOf(slotById(x.lane)||{}):(ex0&&ex0.branchId)||defBr();
     const rec={id:uid(),eid,date:d,on:false,branchId:br,reason,by:whoAmI(),d:ui.date,t:nowTime()};
@@ -3785,16 +3797,17 @@ Object.assign(A,{
     if(bonus!==''){const o={id:uid(),branchId:br,date:d,slotId:k==='slot'?x.lane:null,name:k==='slot'?x.name:'Záskok – '+x.name,from:x.from,to:x.to,bonus:Number(bonus)||0,d:ui.date,t:nowTime(),by:whoAmI()};
       S.offers.push(o);shLog('offer',{date:d,what:o.name,bonus:o.bonus,branchId:br})}
     save();closeModal();render();toast(empName(eid)+' – odebrán(a) ze směny'+(bonus!==''?' · volná směna vyhlášena 🔥':''))},
-  'sh-restore':el=>{const S=SH(),x=S.ex.find(y=>y.id===el.dataset.id);if(!x)return;if(!confirm(`Vrátit ${empName(x.eid)} do směny ${fmtD(x.date)}?`))return;
+  'sh-restore':el=>{const S=SH(),x=S.ex.find(y=>y.id===el.dataset.id);if(!x||!shCanEdit(x.eid))return;if(!confirm(`Vrátit ${empName(x.eid)} do směny ${fmtD(x.date)}?`))return;
     S.ex=S.ex.filter(y=>y!==x);if(x.slotId&&slotById(x.slotId))S.signups.push({id:uid(),slotId:x.slotId,date:x.date,eid:x.eid,at:ui.date,t:nowTime(),fixed:true});
     shLog('restore',{eid:x.eid,date:x.date,branchId:x.branchId});save();render()},
   'sh-add':el=>{const d=el.dataset.d,l=el.dataset.l,br=shBr(),R=rosterDay(d,br),busy=new Set(R.on.filter(x=>x.lane===l).map(x=>x.eid)),sl=l==='g'?null:slotById(l),tm=sl||grpTime(fixedGrp(br));
-    const P=actives().filter(e=>!busy.has(e.id)).sort((a,b)=>(empBr(a)===br?0:1)-(empBr(b)===br?0:1)||a.name.localeCompare(b.name,'cs'));
+    const P=actives().filter(e=>!busy.has(e.id)&&shCanEdit(e.id)).sort((a,b)=>(empBr(a)===br?0:1)-(empBr(b)===br?0:1)||a.name.localeCompare(b.name,'cs'));
     openModal(`<h2>Přidat do směny</h2><p style="margin:0 0 10px"><b>${fmtD(d)}</b> · ${esc(sl?sl.name:'Stálá směna – záskok')} ${tmL(tm.from,tm.to)}</p>
       <label class="f">Kdo<select name="eid">${P.map(e=>`<option value="${e.id}">${esc(e.name)}${empBr(e)!==br?' – '+esc(branchName(e)):''}${onShift(e.id,d)?' (ten den už má směnu)':''}${isUnav(e.id,d)?' (napsal(a), že nemůže)':''}</option>`).join('')}</select></label>
       <label class="f">Příplatek<select name="bonus"><option value="0">bez příplatku</option>${BONUS.map(b=>`<option value="${b}">+${b} %</option>`).join('')}</select></label>
       <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="sh-add-save" data-d="${d}" data-l="${l}">Přidat</button></div>`)},
-  'sh-add-save':el=>{const S=SH(),d=el.dataset.d,l=el.dataset.l,eid=val('eid'),bonus=Number(val('bonus'))||0,br=shBr(),sl=l==='g'?null:slotById(l);if(!eid)return;
+  'sh-edit':()=>{ui.shEdit=!ui.shEdit;render()},
+  'sh-add-save':el=>{const S=SH(),d=el.dataset.d,l=el.dataset.l,eid=val('eid'),bonus=Number(val('bonus'))||0,br=shBr(),sl=l==='g'?null:slotById(l);if(!eid||!shCanEdit(eid))return;
     if(sl) S.signups.push({id:uid(),slotId:sl.id,date:d,eid,at:ui.date,t:nowTime(),bonus,fixed:true});
     else{const tm=grpTime(fixedGrp(br));S.ex.push({id:uid(),eid,date:d,on:true,branchId:br,name:'Záskok',from:tm.from,to:tm.to,bonus,by:whoAmI(),d:ui.date,t:nowTime()})}
     S.unavail=S.unavail.filter(u=>!(u.eid===eid&&u.date===d));

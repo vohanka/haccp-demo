@@ -122,7 +122,7 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 **Lidé**
 - Místo stromu pozic **seznam lidí**: pozice, úvazek (HPP, DPP…) a parta se mění rozbalovacím okýnkem přímo vedle jména. U pozice je i **＋ Nová pozice…** (předvolené pozice + vlastní).
 - **Semafor** u jména: zelená = vše v pořádku, červená = co chybí (napsané slovy: údaje pro mzdy, podepsané papíry, nepotvrzené školení, telefon, doklady). Podrobnosti, kontakty, smlouva a tisk po klepnutí na jméno.
-- Podzáložky **Lidé · Aktivita · Struktura firmy** (Evidence je teď součástí seznamu Lidé).
+- Podzáložky **Lidé · Aktivita · Struktura firmy** (Evidence je teď součástí seznamu Lidé). Žádné karty nahoře – čekající na schválení (Zkontrolovat), pozvaní (Kopírovat odkaz) i končící doklady jsou rovnou v tabulce.
 - **Zdravotní průkazy** se ve výchozím stavu nehlídají (z registrace, upozornění, připravenosti i PDF zmizely). Zapnout jde v Nastavení → Zdravotní průkazy. *Zrušení povinnosti je třeba ověřit.*
 
 **Směny** (nová záložka pro majitele, vedoucí i zaměstnance)
@@ -130,6 +130,7 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - **Rozpis vidí všichni stejně** – po dnech (v buňce jména, volná místa) nebo po lidech (tabulka jako v Excelu se zkratkami a legendou). Měsíce šipkami.
 - Partu si zaměstnanec vybere sám při registraci nebo v Profilu, majitel ji změní kdykoli (i v seznamu Lidé).
 - **Rušení zápisu jen do 2 dnů od zapsání** (lhůta v Nastavení, nejpozději den před směnou). Potom jen přes vedoucího – ukáže se telefon na vedoucího, který má ten den službu.
+- Zaměstnanec rozpis jen vidí (a sám se zapisuje / označí „nemůžu“). Vedoucí upravuje až po **✎ Upravit rozpis** a jen lidi ze svého týmu, majitel vždy.
 - Vedoucí a majitel v rozpisu: klepnutím na jméno **odebrat ze směny** s důvodem (nemoc, OČR, pozdní zrušení…), **＋** přidat člověka, **🔥 volná směna s příplatkem** 0–100 % – kdo dřív klepne „Beru“, ten jde.
 - **Historie** každého zápisu a změny, přehled pozdních zrušení za 30 dní.
 - **Hodiny** za měsíc (majitel i účetní): směny, hodiny, víkendy, příplatky, nemoc / OČR / zrušení, odhad odměny pro DPP / DPČ / brigády. Sazba stejná, nebo jiná o víkendu (např. 140 / 170 Kč). Export do Excelu.
@@ -139,7 +140,7 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - Žádná upozornění nahoře. Lednice a mrazáky **pod sebou, sbalené** – obsah po rozkliknutí. Hledání a filtry (přes limit, rozmrazuje se, z lednice do mrazáku) rozbalí, co odpovídá.
 - Admin (majitel nebo kdo smí upravovat číselníky) si vybere, co **sleduje** (mrazáky i lednice / jen mrazáky / jen lednice) a **pořadí přetáhne** za ⠿. Majitel přidá lednici / mrazák rovnou tady.
 - **Klepnutí na název** otevře celý obsah jedné lednice / mrazáku v okně (s vlastním hledáním; z vaku se jde „‹ Zpět“). Šipka vpravo rozbalí obsah přímo v seznamu.
-- **✎ Přejmenovat** může každý, i zaměstnanec (třeba na číslo ze štítku „Mrazák 1“). Ukládá se, kdo a kdy přejmenoval.
+- **✎ Přejmenovat** smí vedoucí a majitel (třeba na číslo ze štítku „Mrazák 1“), zaměstnanec ne. Ukládá se, kdo a kdy přejmenoval.
 - „🔕 Vím o tom“ je v rozbalené surovině. Přesun z lednice do mrazáku už není v odznaku ani v Přehledu.
 
 **Úkoly a kontrola**
