@@ -117,3 +117,33 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - Nové zařízení, úkol, skupina, závada nebo zavřený den se založí v aktuální pobočce. PDF, tisk, štítky a inventura mají název a adresu pobočky.
 - **Nastavení → Pobočky**: přejmenování, adresa provozovny a **+ Přidat pobočku** (založí se i pozice Provozní).
 - Ukázková data mají druhou pobočku **Kavárna Na Rohu**: vitrína, lednice, mrazák, kávovar, úkoly, dva lidé (provozní Marek, baristka Eva), historie 14 dní a otevřená závada. Starší uložená data dema se o ni doplní samy.
+
+## Zpětná vazba z meetingů – fáze F (2. 12.)
+**Lidé**
+- Místo stromu pozic **seznam lidí**: pozice, úvazek (HPP, DPP…) a parta se mění rozbalovacím okýnkem přímo vedle jména. U pozice je i **＋ Nová pozice…** (předvolené pozice + vlastní).
+- **Semafor** u jména: zelená = vše v pořádku, červená = co chybí (napsané slovy: údaje pro mzdy, podepsané papíry, nepotvrzené školení, telefon, doklady). Podrobnosti, kontakty, smlouva a tisk po klepnutí na jméno.
+- Podzáložky **Lidé · Aktivita · Struktura firmy** (Evidence je teď součástí seznamu Lidé).
+- **Zdravotní průkazy** se ve výchozím stavu nehlídají (z registrace, upozornění, připravenosti i PDF zmizely). Zapnout jde v Nastavení → Zdravotní průkazy. *Zrušení povinnosti je třeba ověřit.*
+
+**Směny** (nová záložka pro majitele, vedoucí i zaměstnance)
+- Party mají **šablonu**: 🔁 dlouhý–krátký týden, 📌 pevné dny (rozpis se vyplní sám), ✍️ **zápis do směn** (vypsané směny, lidé se zapisují a označí dny, kdy nemůžou – brigádníci, bary), 🕊 bez rozpisu. Šablony jsou popsané v Směny → Nastavení, u party i čas směny.
+- **Rozpis vidí všichni stejně** – po dnech (v buňce jména, volná místa) nebo po lidech (tabulka jako v Excelu se zkratkami a legendou). Měsíce šipkami.
+- Partu si zaměstnanec vybere sám při registraci nebo v Profilu, majitel ji změní kdykoli (i v seznamu Lidé).
+- **Rušení zápisu jen do 2 dnů od zapsání** (lhůta v Nastavení, nejpozději den před směnou). Potom jen přes vedoucího – ukáže se telefon na vedoucího, který má ten den službu.
+- Vedoucí a majitel v rozpisu: klepnutím na jméno **odebrat ze směny** s důvodem (nemoc, OČR, pozdní zrušení…), **＋** přidat člověka, **🔥 volná směna s příplatkem** 0–100 % – kdo dřív klepne „Beru“, ten jde.
+- **Historie** každého zápisu a změny, přehled pozdních zrušení za 30 dní.
+- **Hodiny** za měsíc (majitel i účetní): směny, hodiny, víkendy, příplatky, nemoc / OČR / zrušení, odhad odměny pro DPP / DPČ / brigády. Sazba stejná, nebo jiná o víkendu (např. 140 / 170 Kč). Export do Excelu.
+- Ukázka: Skupiny A/B na dlouhý–krátký týden, brigádník Tomáš a Kavárna se zapisují, Lucie nemocná a záskok Olega za +10 %, otevřená 🔥 směna v sobotu.
+
+**Mrazák**
+- Žádná upozornění nahoře. Lednice a mrazáky **pod sebou, sbalené** – obsah po rozkliknutí. Hledání a filtry (přes limit, rozmrazuje se, z lednice do mrazáku) rozbalí, co odpovídá.
+- Admin (majitel nebo kdo smí upravovat číselníky) si vybere, co **sleduje** (mrazáky i lednice / jen mrazáky / jen lednice) a **pořadí přetáhne** za ⠿. Majitel přidá lednici / mrazák rovnou tady.
+- „🔕 Vím o tom“ je v rozbalené surovině. Přesun z lednice do mrazáku už není v odznaku ani v Přehledu.
+
+**Úkoly a kontrola**
+- Úkoly jsou **HACCP** (teploty, sanitace, výrobník ledu… – jdou do záznamů a PDF pro kontrolu) a **provozní** (velký úklid, kávovar, lékárnička – jen pro tým). Zaměstnanec je má v Dnes v jednom seznamu.
+- Záznamy pro kontrolu ukazují výchozí **HACCP**; jde přepnout na teploty, odchylky, provozní nebo všechno. Připravenost počítá jen HACCP.
+- Plán dne: pořadí úkolů se mění **přetažením** za ⠿ (myš i prst), šipky zůstaly pod „Šipky“.
+- U všech názvů, které jde přejmenovat (zařízení, firma, pobočka), je vidět ✎.
+- Horní přepínač rolí je označený **Ukázka** – v ostré verzi ho nahradí přihlášení.
+- Otevřené: má u mrazáku „+“ znamenat víc mrazit? Zatím zůstává jako u lednice (+ = vyšší číslo).

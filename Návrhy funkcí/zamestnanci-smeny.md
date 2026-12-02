@@ -2,7 +2,7 @@
 
 Stav (1. 12. 2026):
 - **Evidence zaměstnanců** je v demu (nástup přes odkaz, schválení, struktura firmy, role účetní, kontakty, smlouvy ze šablony, archiv).
-- **Rozpis směn** čeká na odpovědi 15–17.
+- **Rozpis směn** je v demu (fáze F, 2. 12.) – party se šablonou, zápis do směn, rušení, záskoky, 🔥 volné směny, hodiny pro účetní.
 - Seznam otázek do dotazníku (bod 2) dodá majitel; v demu jsou typické otázky.
 - Co vidí účetní: potvrzeno jako první nástřel, bude se ladit.
 
@@ -64,13 +64,13 @@ Pořadí: nejdřív **evidence** (základ: kdo je kdo, úvazek, pozice), pak **r
       2. **Vyhlásit závod:** na zvolenou dobu (např. 1 h) se nabídka směny ukáže všem vhodným lidem v aplikaci a přijde jim notifikace. Kdo klepne první, ten jde. Manažer může nastavit příplatek **0–100 %** (např. 5 %).
 
       Výměna se zapíše do rozpisu i do historie a příplatek do podkladů pro účetní.
-15.–17. Odpovědi dodá majitel později:
-    - 15: mají se lidé na HPP vyplnit automaticky podle dlouhého a krátkého týdne a brigádníci zapisovat na volná místa?
+15.–17. Odpovědi:
+    - 15: **ano** (meeting 2. 12.) – party A/B se propisují samy podle dlouhého–krátkého týdne, brigádníci a bary se zapisují na vypsané směny. Šablona se vybírá u party, v pobočce jich může být víc. Partu si zaměstnanec vybere sám, majitel ji může změnit.
     - 16: uzávěrka, zveřejnění a přesuny po uzávěrce,
     - 17: maximum a minimum směn, náhradníci při plné směně.
 18. **Rušení směn:**
-    - Sám si ji člověk v aplikaci zruší nejpozději **48 h před začátkem**. Lhůtu nastavuje manažer (může ji snížit i zvýšit).
-    - Později v aplikaci zrušit **nejde**. Člověk musí zavolat manažerovi a domluvit se s ním. Aplikace mu místo tlačítka ukáže „Zavolat manažerovi“.
+    - ~~48 h před začátkem~~ – to je pozdě (rozpis se plánuje dopředu). **Dohoda 2. 12.:** zápis jde sám zrušit jen **do 2 dnů od zapsání** (nejpozději den před směnou). Lhůtu nastavuje majitel.
+    - Později v aplikaci zrušit **nejde**. Aplikace ukáže telefon na vedoucího, který má **ten den službu**.
     - Manažer ho pak sám odebere ze směny a vybere důvod: pozdní zrušení / nemoc / OČR / jiné. Tím se zrušení dostane do přehledu pozdních zrušení.
     - Nemoc a OČR zadává do systému **manažer** (zaměstnanec volá).
 19. **Výměna a nabídnutí směny:** manažer má přepínač **„Dovolit zaměstnancům vyměňovat směny“**. Když je zapnutý, mění si je lidé sami bez schvalování. Když je vypnutý, výměny dělá jen manažer.
