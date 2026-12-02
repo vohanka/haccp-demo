@@ -122,6 +122,7 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 **Lidé**
 - Místo stromu pozic **seznam lidí**: pozice, úvazek (HPP, DPP…) a parta se mění rozbalovacím okýnkem přímo vedle jména. U pozice je i **＋ Nová pozice…** (předvolené pozice + vlastní).
 - **Semafor** u jména: zelená = vše v pořádku, červená = co chybí (napsané slovy: údaje pro mzdy, podepsané papíry, nepotvrzené školení, telefon, doklady). Podrobnosti, kontakty, smlouva a tisk po klepnutí na jméno.
+- Lidé jsou **bez výběru pobočky** (jsou společní pro firmu) – seznam i Aktivita jsou rozdělené nadpisy podle poboček.
 - Podzáložky **Lidé · Aktivita · Struktura firmy** (Evidence je teď součástí seznamu Lidé). Žádné karty nahoře – čekající na schválení (Zkontrolovat), pozvaní (Kopírovat odkaz) i končící doklady jsou rovnou v tabulce.
 - **Zdravotní průkazy** se ve výchozím stavu nehlídají (z registrace, upozornění, připravenosti i PDF zmizely). Zapnout jde v Nastavení → Zdravotní průkazy. *Zrušení povinnosti je třeba ověřit.*
 

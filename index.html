@@ -569,7 +569,10 @@ details.sdev>.sgroups,details.sdev>.hint{padding:0 14px 10px}
 .stk-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:14px}
 .stk-bar select{width:auto;font-size:14px;padding:5px 8px;margin-left:4px}
 .wz-item .drag-h{margin-left:auto}
-.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;vertical-align:middle}.dot.ok{background:#2e9a5f}.dot.bad{background:var(--bad)}.dot.warn{background:#e08a1e}.dot.muted{background:#b3bab2}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;vertical-align:middle}.dot.ok{background:#2e9a5f}.dot.bad{background:var(--bad)}.br-h{margin:16px 2px 8px;font-size:15px}
+table.ppl-t tr.br-row th{background:#f4f5f2;color:var(--ink);font-size:13px;text-transform:none;letter-spacing:0;padding:8px 10px}
+@media (max-width:900px){table.ppl-t tr.br-row,table.ppl-t tr.br-row th{display:block;border-radius:8px;margin-top:6px}}
+.dot.warn{background:#e08a1e}.dot.muted{background:#b3bab2}
 .st.warn{color:var(--warn);font-weight:600}.st.muted{color:var(--muted)}
 table.ppl-t td{vertical-align:middle}
 table.ppl-t select{font-size:14px;padding:6px 8px;max-width:230px;width:100%}
@@ -1263,9 +1266,10 @@ function render(){
   if(!tabsFor(ui.role).some(t=>t[0]===ui.tab[ui.role])) ui.tab[ui.role]=tabsFor(ui.role)[0][0];
   renderTabs();
   const meE=(ui.role==='staff'||ui.role==='walk')&&empById(ui.me), tk=ui.tab[ui.role], cb=curBr();
-  const brBar=ui.role==='owner'&&multiBr()?`<div class="br-bar no-print"><span aria-hidden="true">🏪</span><select data-change="branch" aria-label="Pobočka"><option value="all" ${cb==='all'?'selected':''}>Všechny pobočky</option>${branches().map(b=>`<option value="${b.id}" ${cb===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>`:'';
+  const ppl=ui.role==='owner'&&tk==='people'; /* Lidé jsou společní pro firmu – bez výběru pobočky, rozdělení podle poboček je přímo v seznamu */
+  const brBar=ui.role==='owner'&&multiBr()&&!ppl?`<div class="br-bar no-print"><span aria-hidden="true">🏪</span><select data-change="branch" aria-label="Pobočka"><option value="all" ${cb==='all'?'selected':''}>Všechny pobočky</option>${branches().map(b=>`<option value="${b.id}" ${cb===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>`:'';
   const pick=ui.role==='owner'&&cb==='all'&&(tk==='stock'||tk==='records'||tk==='shifts'||(tk==='haccp'&&ui.hTab!=='training'));
-  $('#main').innerHTML=brBar+(meE&&hrSt(meE)==='pending'?viewPendingMe(meE):pick?pickBranchView(tk):VIEWS[ui.role][tk]())+
+  $('#main').innerHTML=brBar+(meE&&hrSt(meE)==='pending'?viewPendingMe(meE):pick?pickBranchView(tk):ppl?withBr('all',VIEWS.owner.people):VIEWS[ui.role][tk]())+
     `<div class="demo-foot">Demo verze · data se ukládají jen v tomto prohlížeči · roli, člověka a den přepneš nahoře (na mobilu tlačítkem 👤 vpravo nahoře)</div>`;
   if($('#modal .demo-menu')) $('#modal .dialog').innerHTML=demoForm();
   {const p=$('#modal .devpop');if(p){const l=$('#devPopList'),d=devById(p.dataset.dev);if(l&&d)l.innerHTML=devPopList(d)}} /* okno mrazáku po změně (Vím o tom…) */
@@ -3173,7 +3177,7 @@ function viewPeople(){
   const d=ui.date, L=actives().filter(empIn);
   let h=pplHead();
   if(!L.length) return h+`<div class="card empty">Zatím žádní zaměstnanci. Pošli jim odkaz přes <b>Přijmout nového</b>.</div>`;
-  return h+`<div class="people-grid">${L.map(e=>{
+  const card=e=>{
     const s=empSummary(e.id,d), tp=s.today.length?Math.round(s.todayDone/s.today.length*100):0;
     return `<div class="pcard" data-act="emp-open" data-id="${e.id}" role="button" tabindex="0">
       <div class="p-head"><div class="avatar" style="background:${avColor(e.id)}">${esc(initials(e.name))}</div>
@@ -3184,8 +3188,12 @@ function viewPeople(){
         <div class="p-stat"><div class="v">${s.n7}</div><div class="l">záznamů za 7 dní</div></div></div>
       <div class="tags">${trTags(e.id)}</div>
       <div class="p-more">Zobrazit detail →</div></div>`;
-  }).join('')}</div>`;
+  };
+  return h+byBranch(L).map(([b,P])=>`${b?`<h3 class="br-h">🏪 ${esc(b.name)} <span class="small">· ${P.length}</span></h3>`:''}<div class="people-grid">${P.map(card).join('')}</div>`).join('');
 }
+/** Lidé rozdělení podle poboček (podle pozice ve struktuře). Jedna pobočka = bez nadpisů. */
+function byBranch(L){if(!multiBr()) return [[null,L]];
+  return branches().map(b=>[b,L.filter(e=>empBr(e)===b.id)]).filter(x=>x[1].length)}
 function hrRow(e,act,extra){const r=hrOf(e), miss=r.status==='invited'?0:paperMissing(e), al=hrAlerts([e]);
   return `<div class="hrrow" data-act="${act||'emp-open'}" data-id="${e.id}" role="button" tabindex="0">
     <div class="avatar" style="background:${avColor(e.id)}">${esc(initials(e.name))}</div>
@@ -3745,9 +3753,9 @@ function viewPplList(){
   const okN=act.filter(e=>!pplMissing(e).length).length;
   let h=`<div class="stock-tools"><button class="btn sm" data-act="tpl-list">📄 Šablony smluv</button><button class="btn sm" data-act="hr-csv">⬇ Export do Excelu</button></div>`;
   /* bez upozorňovacích karet nahoře – čekající na schválení, pozvaní i končící doklady jsou rovnou v tabulce (nahoře a se stavem) */
-  const rows=[...pend,...inv,...act];
+  const rows=[...pend,...inv,...act], ord=e=>({pending:0,invited:1}[hrSt(e)]??2);
   h+=`<div class="card"><div class="task-head"><div><h3>Lidé (${rows.length})</h3><div class="meta">Pozici, úvazek a partu měníš rovnou tady. <span class="dot ok"></span> má vše, <span class="dot bad"></span> něco chybí – ${okN} z ${act.length} aktivních v pořádku${pend.length?`, ${pend.length} ${pend.length===1?'čeká':'čekají'} na schválení`:''}${inv.length?`, ${inv.length} ${inv.length===1?'pozvaný ještě nevyplnil':'pozvaní ještě nevyplnili'} registraci`:''}. Klepni na jméno pro detail (kontakty, doklady, smlouva, tisk).</div></div></div>
-    ${rows.length?`<div class="table-wrap"><table class="ppl-t"><thead><tr><th>Jméno</th><th>Pozice</th><th>Úvazek</th><th>Směny (parta)</th><th>Stav / co chybí</th></tr></thead><tbody>${rows.map(pplRow).join('')}</tbody></table></div>`:'<div class="empty">Zatím žádní zaměstnanci. Pošli jim odkaz přes <b>Přijmout nového</b>.</div>'}</div>`;
+    ${rows.length?`<div class="table-wrap"><table class="ppl-t"><thead><tr><th>Jméno</th><th>Pozice</th><th>Úvazek</th><th>Směny (parta)</th><th>Stav / co chybí</th></tr></thead>${byBranch(rows).map(([b,P])=>`<tbody>${b?`<tr class="br-row"><th colspan="5">🏪 ${esc(b.name)} <span class="small">· ${P.length}</span></th></tr>`:''}${P.sort((x,y)=>ord(x)-ord(y)).map(pplRow).join('')}</tbody>`).join('')}</table></div>`:'<div class="empty">Zatím žádní zaměstnanci. Pošli jim odkaz přes <b>Přijmout nového</b>.</div>'}</div>`;
   if(arch.length) h+=`<details class="card more"><summary>Ukončení (${arch.length}) – data zůstávají po zákonnou dobu</summary>${arch.map(e=>hrRow(e)).join('')}</details>`;
   return h}
 function posNewForm(e){const def=(posOf(e)&&posOf(e).parent)||empBr(e), parents=db.org.nodes.filter(n=>n.kind!=='staff'&&n.kind!=='owner');
