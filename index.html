@@ -1074,6 +1074,11 @@ function hrSeed(x,today){
     email:'oleh.k@example.com',phone:'+420 601 000 108',birth:'1990-01-17',rc:'900117/0000',addr:'Křenová 15, 602 00 Brno',citizen:'X',permit:{type:'Dočasná ochrana (Ukrajina)',until:addDays(today,25)},insurer:'111',bank:'1000001008/0000',
     health:{has:true,until:addDays(today,400)},q:Q({prohl:'ano'}),consent:true,paper:papers('smlouva')}});
 }
+/** HACCP úkol jde do záznamů pro kontrolu (teploty, sanitace, výrobník ledu…). Provozní (kávovar, velký úklid, lékárnička) je jen pro tým – hygienu nezajímá. */
+const OPS_RE=/kávovar|úklid provozovny|lékárnič|hasicí/i;
+const taskCat=t=>!t?'haccp':t.kind==='temp'?'haccp':t.cat||(OPS_RE.test(t.name||'')?'ops':'haccp');
+const recCat=r=>{if(r.cat)return r.cat;if(r.kind==='temp')return 'haccp';const t=db.tasks.find(x=>x.id===r.taskId);return t?taskCat(t):OPS_RE.test(r.taskName||'')?'ops':'haccp'};
+const CAT_L={haccp:'HACCP',ops:'provozní'};
 /** Rozepsané (neuložené) hodnoty v Dnes – přežijí překreslení po uložení jiného řádku (musí být před seed(), ten volá makeRecord) */
 const drafts={};
 function makeRecord(o,extra){
@@ -1700,11 +1705,6 @@ function reportHtml(d){
 }
 
 /* ================= MAJITEL: Úkoly ================= */
-/** HACCP úkol jde do záznamů pro kontrolu (teploty, sanitace, výrobník ledu…). Provozní (kávovar, velký úklid, lékárnička) je jen pro tým – hygienu nezajímá. */
-const OPS_RE=/kávovar|úklid provozovny|lékárnič|hasicí/i;
-const taskCat=t=>!t?'haccp':t.kind==='temp'?'haccp':t.cat||(OPS_RE.test(t.name||'')?'ops':'haccp');
-const recCat=r=>{if(r.cat)return r.cat;if(r.kind==='temp')return 'haccp';const t=db.tasks.find(x=>x.id===r.taskId);return t?taskCat(t):OPS_RE.test(r.taskName||'')?'ops':'haccp'};
-const CAT_L={haccp:'HACCP',ops:'provozní'};
 const TEMPLATES=[
   {name:'Kontrola teplot lednic a mrazáků',kind:'temp',devTypes:['fridge','freezer','vitrine'],days:ALL_DAYS,slots:2,instructions:'Odečti teplotu z teploměru uvnitř zařízení. Předvolenou hodnotu dolaď tlačítky − a +, nebo ji přepiš.'},
   {name:'Úklid WC',kind:'check',devTypes:['wc'],days:ALL_DAYS,slots:2,steps:['Doplnit papír, mýdlo a ručníky','Umýt umyvadlo a baterii','Umýt a vydezinfikovat mísu','Vytřít podlahu','Vynést koš']},
