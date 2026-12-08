@@ -4,7 +4,15 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 
 - Vše je v jednom souboru `index.html`, data se ukládají jen do localStorage prohlížeče.
 - Přepínač **Zaměstnanec / Majitel / Účetní** nahoře zatím nahrazuje přihlášení (na mobilu tlačítko 👤 vpravo nahoře – role, člověk, den, notifikace, poznámka k demu).
-- Připomínky k demu se píšou přes tlačítko „Poznámka k demu“ vpravo dole.
+- Připomínky k demu: **📝 Připomínky** vpravo dole (na mobilu v menu 👤) zapne připomínkový režim – viz níže.
+
+## Připomínkový režim
+- Při prvním zapnutí se zeptá na jméno. Pak **🎯 Připomínkovat**: prvek pod myší se zvýrazní, klik (na mobilu klepnutí) aplikaci neovládá, jen otevře okénko na připomínku k tomu prvku. „⬆ Větší prvek“ vybere nadřazený celek, klik jinam změní prvek a text zůstane. Ctrl+Enter uloží, Esc zavře.
+- **👆 Procházet** (nebo Alt+klik) ovládá aplikaci normálně – třeba otevřít okno a připomínkovat jeho obsah.
+- U prvků s připomínkou jsou očíslované **špendlíky** (barva podle stavu), klik otevře připomínku v seznamu.
+- **📋 Seznam**: filtry podle stavu (**Nová · Řeší se · K ověření · Hotovo · Zamítnuto**), jen tahle obrazovka; stav mění kdokoli (ukládá se kdo a kdy), úprava, smazání, **👁 Ukázat** přepne na obrazovku a prvek zvýrazní.
+- Bez serveru – připomínky jsou v prohlížeči. **⬇ Stáhnout JSON** (na mobilu sdílení) se pošle dál, **📂 Načíst JSON** soubor načte a sloučí (podle id, novější vyhrává). U každé připomínky je obrazovka (role, záložka, pobočka, den, okno), popis a CSS cesta prvku, jeho poloha a velikost okna.
+- Staré lokální „Poznámky k demu“ se jednou převedly na připomínky (jen s obrazovkou, bez prvku). Režim zůstává zapnutý i po obnovení stránky.
 
 ## Změny podle zpětné vazby (Kuba, 29. 11.)
 - Teploty: předvolená hodnota s tlačítky − / + (krok 0,5 °C), dá se přepsat ručně.

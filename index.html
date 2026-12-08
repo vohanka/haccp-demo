@@ -281,10 +281,51 @@ td.warn-text{color:#6b3a00}
 .email-b li{margin:3px 0}
 .fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:#24302a;color:#fff;border:0;border-radius:99px;padding:12px 18px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .fab .n{background:#fff;color:#24302a;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px}
-.note-item{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px;display:flex;gap:8px;align-items:flex-start}
-.note-item > div{flex:1;white-space:pre-wrap}
-.note-item .ctx{font-size:12px;color:var(--muted)}
-.notes-list{max-height:35vh;overflow-y:auto}
+/* Připomínkový režim */
+#rv{--rv:#e8590c;font-size:14px}
+.rv-hl{position:fixed;pointer-events:none;z-index:9990;border:2px dashed var(--rv);background:rgba(232,89,12,.07);border-radius:4px;display:none}
+.rv-hl.sel{border-style:solid;background:rgba(232,89,12,.14);box-shadow:0 0 0 4px rgba(232,89,12,.18)}
+.rv-hl.flash{animation:rvFlash 1s ease-in-out 3}
+@keyframes rvFlash{50%{box-shadow:0 0 0 10px rgba(232,89,12,.35)}}
+body.rv-pick,body.rv-pick *{cursor:crosshair!important}
+body.rv-pick #rv,body.rv-pick #rv *{cursor:auto!important}
+body.rv-pick #rv button,body.rv-pick #rv .rv-pin{cursor:pointer!important}
+body.rv-on .fab{display:none}
+body.rv-on .toast{z-index:9999;bottom:86px}
+.rv-bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9995;background:#24302a;color:#fff;border-radius:14px;padding:5px;display:flex;gap:3px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:96vw;flex-wrap:wrap;justify-content:center}
+.rv-bar button{background:transparent;color:#fff;border:0;padding:8px 11px;border-radius:10px;font:inherit;font-weight:600;white-space:nowrap}
+.rv-bar button.on{background:var(--rv)}
+.rv-bar .rv-n{background:#fff;color:#24302a;border-radius:99px;padding:0 6px;margin-left:4px;font-size:12px}
+.rv-bar .rv-t{font-weight:700;padding:0 6px 0 8px;color:#ffb38a;white-space:nowrap}
+.rv-pin{position:fixed;z-index:9985;min-width:22px;height:22px;border-radius:11px 11px 11px 2px;background:var(--rv);color:#fff;font:700 12px/22px system-ui,sans-serif;text-align:center;padding:0 6px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);box-sizing:content-box}
+.rv-pin.st-doing{background:#1c6dd0}.rv-pin.st-check{background:#8e44ad}.rv-pin.st-done{background:#1d6f47}.rv-pin.st-rej{background:#8a918d}
+.rv-pop{position:fixed;z-index:9996;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.3);width:min(380px,94vw);padding:12px;border-top:4px solid var(--rv)}
+.rv-pop.center{left:50%;top:22%;transform:translateX(-50%)}
+.rv-pop textarea,.rv-pop input,.rv-panel textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid #b9c0bb;border-radius:8px;padding:8px}
+.rv-pop .rv-el,.rv-it .rv-el{font-size:12px;color:var(--muted);margin:2px 0 8px;word-break:break-word}
+.rv-row{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:8px}
+.rv-row .grow{flex:1}
+.rv-panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:#fff;z-index:9994;box-shadow:-6px 0 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.rv-ph{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.rv-ph h2{margin:0;font-size:18px;flex:1}
+.rv-pf{padding:8px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rv-list{flex:1;overflow-y:auto;padding:4px 14px 12px}
+.rv-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.rv-it{border-bottom:1px solid var(--line);padding:10px 0}
+.rv-it.hi{background:#fff4ec;margin:0 -14px;padding:10px 14px}
+.rv-it .rv-txt{white-space:pre-wrap;margin:4px 0}
+.rv-it .rv-meta{font-size:12px;color:var(--muted)}
+.rv-it select{width:auto;min-height:0;font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:3px 8px;border:1px solid var(--line)}
+.rv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:var(--rv)}
+.rv-dot.st-doing{background:#1c6dd0}.rv-dot.st-check{background:#8e44ad}.rv-dot.st-done{background:#1d6f47}.rv-dot.st-rej{background:#8a918d}
+@media (max-width:640px){
+  .rv-bar{bottom:calc(66px + env(safe-area-inset-bottom))}
+  body.rv-on .toast{bottom:136px}
+  .rv-bar .rv-t,.rv-bar .rv-l{display:none}
+  .rv-bar{flex-wrap:nowrap;gap:1px}
+  .rv-bar button{padding:9px 9px}
+  .rv-pop,.rv-pop.center{left:0!important;right:0;bottom:0;top:auto!important;transform:none;width:auto;border-radius:14px 14px 0 0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
 .danger-zone{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 .save-err{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:70;background:var(--bad);color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:15px}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#24302a;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
@@ -682,14 +723,14 @@ table.ppl-t .pp-name{min-width:210px}
   <nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
 </header>
 <main id="main"></main>
-<button class="fab" data-act="notes-open" id="fab"></button>
+<button class="fab" data-act="rv-start" id="fab" title="Připomínkový režim – klikni na cokoli v aplikaci a napiš k tomu připomínku"></button>
 <div id="modal"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
 /* ================= Pomocné funkce ================= */
-const KEY='haccp-demo-v1', UIKEY='haccp-demo-ui', NKEY='haccp-demo-notes';
+const KEY='haccp-demo-v1', UIKEY='haccp-demo-ui', NKEY='haccp-demo-notes', RVKEY='haccp-demo-review';
 const DAYS=['Po','Út','St','Čt','Pá','So','Ne'];
 const ALL_DAYS=[1,2,3,4,5,6,7];
 const DEVICE_TYPES={
@@ -1111,7 +1152,8 @@ try{Object.assign(ui,JSON.parse(localStorage.getItem(UIKEY)||'{}'))}catch(e){}
 if(ui.role==='walk') ui.role='staff'; /* Průvodce běží jen jako krok přes celou obrazovku z Dnes */
 ui.date=REAL_TODAY; ui.recFrom=null; ui.recTo=null; ui.recFilter='haccp'; ui.recMissed=true; ui.stockOpen=new Set();
 let db=loadDb(); if(!db){db=seed();localStorage.setItem(KEY,JSON.stringify(db))}
-let notes=[]; try{notes=JSON.parse(localStorage.getItem(NKEY)||'[]')}catch(e){}
+/* Připomínky k demu: {name, items, on, mode} – jen v tomto prohlížeči, ven se posílají jako JSON */
+let rvS={name:'',items:[],on:false,mode:'pick'}; try{Object.assign(rvS,JSON.parse(localStorage.getItem(RVKEY)||'{}'))}catch(e){}
 let _rm=null;
 const recMap=()=>{if(!_rm){_rm={};for(const r of db.records)_rm[r.key]=r}return _rm};
 function save(){_rm=null;let ok=true;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){ok=false}saveWarn(ok);return ok}
@@ -1120,7 +1162,7 @@ function saveWarn(ok){let b=document.getElementById('saveErr');if(ok){if(b)b.rem
   if(!b){b=document.createElement('div');b.id='saveErr';b.className='save-err';document.body.appendChild(b)}
   b.innerHTML='<b>⚠ Neuloženo!</b> Paměť prohlížeče je plná (velká PDF nebo fotky). Poslední změna se neuloží – řekni vedoucímu nebo majiteli.'}
 function saveUi(){try{localStorage.setItem(UIKEY,JSON.stringify({role:ui.role,me:ui.me,tab:ui.tab,showAll:ui.showAll,todayMode:ui.todayMode,hTab:ui.hTab,branch:ui.branch}))}catch(e){}}
-function saveNotes(){localStorage.setItem(NKEY,JSON.stringify(notes))}
+function rvSave(){try{localStorage.setItem(RVKEY,JSON.stringify(rvS))}catch(e){toast('Připomínky se nepodařilo uložit – plná paměť prohlížeče. Stáhni JSON.')}}
 const empName=id=>{if(id==='owner')return 'Majitel';if(id==='acct')return 'Účetní';if(id==='link')return 'obecný odkaz';const e=db.employees.find(x=>x.id===id);return e?e.name:'Bývalý zaměstnanec'};
 const devById=id=>db.devices.find(x=>x.id===id);
 function stat(o){const r=recMap()[o.key];if(r)return r.ok===false?'dev':r.partial?'part':'done';return o.date<ui.date?'missed':'pending'}
@@ -1160,7 +1202,7 @@ function demoForm(){
   <div class="seg-switch">${[['staff','Zaměstnanec'],['owner','Majitel'],['acct','Účetní']].map(([r,l])=>`<button data-act="demo-role" data-role="${r}" class="${(st?'staff':ui.role)===r?'on':''}">${l}</button>`).join('')}</div>
   ${st&&T.length?`<label class="f" style="margin-top:12px">Jsem<select data-change="me">${T.map(e=>`<option value="${e.id}" ${e.id===ui.me?'selected':''}>${esc(e.name)}${hrSt(e)==='pending'?' (čeká na schválení)':''}${canLead(e.id)?' – vedoucí':''}</option>`).join('')}</select></label>`:''}
   <div class="field" style="margin-top:12px"><span class="lbl">Den – pro vyzkoušení opakovaných úkolů a historie</span><div class="datenav">${dateNavHtml()}</div></div>
-  <div class="actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-act="notif-open">🔔 Vyzkoušet notifikace</button><button class="btn" data-act="notes-open">💬 Poznámka k demu${notes.length?` (${notes.length})`:''}</button></div>
+  <div class="actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-act="notif-open">🔔 Vyzkoušet notifikace</button><button class="btn" data-act="rv-start">📝 Připomínkový režim${rvOpenN()?` (${rvOpenN()})`:''}</button></div>
   <div class="actions"><button class="btn primary" data-act="close">Hotovo</button></div></div>`;
 }
 function renderTop(){
@@ -1173,7 +1215,7 @@ function renderTop(){
   const sim=ui.date!==REAL_TODAY;
   $('#dateNav').innerHTML=dateNavHtml();
   $('#demoChip').innerHTML=`👤 ${esc(ui.role==='owner'?'Majitel':ui.role==='acct'?'Účetní':empName(ui.me))}${sim?' <em>· '+fmtShort(ui.date)+'</em>':''} ▾`;
-  $('#fab').innerHTML=`💬 <span class="fab-l">Poznámka k demu</span>${notes.length?`<span class="n">${notes.length}</span>`:''}`;
+  $('#fab').innerHTML=`📝 <span class="fab-l">Připomínky</span>${rvOpenN()?`<span class="n">${rvOpenN()}</span>`:''}`;
 }
 function renderTabs(){
   const cur=ui.tab[ui.role];
@@ -1256,8 +1298,8 @@ function viewSettings(){
   <div class="card"><h3>🔔 Upozornění a denní report</h3><div class="meta">Co a kdy chodí majiteli, vedoucím a zaměstnancům.</div>
     <label class="f" style="margin-top:8px">Denní report e-mailem<select data-change="report-mode"><option value="daily" ${db.business.reportMode!=='quiet'?'selected':''}>Každý večer ve 22:30</option><option value="quiet" ${db.business.reportMode==='quiet'?'selected':''}>Klidový režim – jen když je co řešit</option></select></label>
     <div class="actions"><button class="btn sm" data-act="notif-open">Vyzkoušet notifikace</button><button class="btn sm" data-act="report-open">Náhled denního reportu</button></div></div>
-  <div class="card"><h3>🧪 Ukázková data</h3><div class="meta">Poznámky k demu a návrat do původního stavu.</div>
-    <div class="actions"><button class="btn sm" data-act="notes-open">💬 Poznámky k demu</button><button class="btn sm" data-act="wc-own">🏪 Začít s vlastní provozovnou</button><button class="btn sm ghost-bad" data-act="reset-demo">Obnovit ukázková data</button></div></div>
+  <div class="card"><h3>🧪 Ukázková data</h3><div class="meta">Připomínky k demu a návrat do původního stavu.</div>
+    <div class="actions"><button class="btn sm" data-act="rv-start">📝 Připomínkový režim</button><button class="btn sm" data-act="rv-list">📋 Seznam připomínek${rvS.items.length?` (${rvS.items.length})`:''}</button><button class="btn sm" data-act="wc-own">🏪 Začít s vlastní provozovnou</button><button class="btn sm ghost-bad" data-act="reset-demo">Obnovit ukázková data</button></div></div>
   </div>`;
 }
 const isOnb=()=>location.hash.startsWith('#pozvanka');
@@ -2070,22 +2112,244 @@ const actPdfDl=()=>{if(_pdfOut){dlBlob(_pdfOut.blob,_pdfOut.name);closeModal()}}
 
 /* ================= Pozvánka pro nového zaměstnance ================= */
 const OBKEY='haccp-demo-onb';
-/* ================= Poznámky k demu ================= */
+/* ================= Připomínkový režim ================= */
+/* Kolega zapne režim, klikne na cokoli v aplikaci a napíše k tomu připomínku. Připomínky mají stav a jsou v seznamu.
+   Bez serveru – ukládají se v prohlížeči a ven se posílají jako JSON („Stáhnout JSON“, druhá strana „Načíst JSON“).
+   „Procházet“ (nebo Alt+klik) ovládá aplikaci normálně, aby se šlo proklikat třeba do okna. */
 function ctxLabel(){if(ui.role==='walk')return 'Dnes · krok za krokem';
   const tab=tabsFor(ui.role).find(x=>x[0]===ui.tab[ui.role]);return ({owner:'Majitel',acct:'Účetní'}[ui.role]||'Zaměstnanec')+' · '+(tab?tab[1]:'')}
-function notesForm(){
-  return `<h2>Poznámky k demu</h2>
-  <p class="hint">Napiš, co je blbě, co chybí nebo co by se hodilo. Uloží se k tomu, na které obrazovce jsi byl. Poznámky zůstanou i po obnovení demo dat.</p>
-  <textarea id="noteText" rows="3" placeholder="Např. U lednic by se hodila fotka teploměru…"></textarea>
-  <div class="hint" style="margin-top:4px">Obrazovka: <b>${esc(ctxLabel())}</b></div>
-  <div class="actions" style="margin-top:8px"><button class="btn primary" data-act="note-add">Uložit poznámku</button></div>
-  <h3 style="margin-top:8px">Uložené poznámky (${notes.length})</h3>
-  <div class="notes-list">${notes.length?notes.slice().reverse().map(n=>`<div class="note-item"><div><div class="ctx">${esc(n.when)} · ${esc(n.ctx)}</div>${esc(n.text)}</div><button class="link" data-act="note-del" data-id="${n.id}" title="Smazat">✕</button></div>`).join(''):'<p class="hint">Zatím nic.</p>'}</div>
-  ${notes.length?`<div class="actions"><button class="btn" data-act="notes-copy">Kopírovat vše</button><button class="btn" data-act="notes-dl">Stáhnout jako .txt</button></div>`:''}
-  <div class="danger-zone"><button class="btn danger" data-act="reset-demo">Obnovit demo data</button><span class="hint">Vrátí ukázkovou provozovnu do původního stavu. Poznámky zůstanou.</span></div>
-  <div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`;
-}
-const notesText=()=>notes.map(n=>`[${n.when}] ${n.ctx}\n${n.text}\n`).join('\n');
+const RV_ST={new:'Nová',doing:'Řeší se',check:'K ověření',done:'Hotovo',rej:'Zamítnuto'};
+const RV_OPEN=['new','doing','check'];
+/* stav obrazovky, který „Ukázat“ obnoví */
+const RV_UI=['role','me','tab','hTab','pplTab','shTab','shView','shMonth','todayMode','branch','date','empId','recFilter','showAll'];
+const rvOpenN=()=>rvS.items.filter(x=>RV_OPEN.includes(x.status)).length;
+const rv={hover:null,sel:null,snap:null,pop:null,panel:false,filter:'open',here:false,hi:null,edit:null,flash:null};
+const rvNarrow=()=>matchMedia('(max-width:640px)').matches;
+const rvWhen=iso=>{if(!iso)return '';const d=new Date(iso);return d.getDate()+'. '+(d.getMonth()+1)+'. '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const rvIsUi=t=>!!(t&&t.closest&&t.closest('#rv'));
+const rvPicking=()=>rvS.on&&rvS.mode==='pick';
+const rvVisible=el=>!!(el&&el.isConnected&&el.getClientRects().length);
+
+/* --- kde to je --- */
+function rvModalTitle(){const d=$('#modal .dialog');if(!d)return '';const h=d.querySelector('h2,h1');return h?h.textContent.replace(/\s+/g,' ').trim().slice(0,80):'(okno)'}
+function rvSub(){const t=ui.tab[ui.role];return t==='haccp'?ui.hTab||'tasks':t==='people'?ui.pplTab||'':t==='shifts'?ui.shTab||'':''}
+function rvScreen(){return [ui.role,ui.role==='walk'?'walk':ui.tab[ui.role],rvSub(),rvModalTitle()].join('|')}
+function rvLabel(){const sub=$('#main .subtabs button.on'),m=rvModalTitle(),st=ui.role==='staff'||ui.role==='walk';
+  return ctxLabel()+(sub?' › '+sub.textContent.trim():'')+(st&&ui.me?' · '+empName(ui.me):'')+
+    (ui.role==='owner'&&multiBr()?' · '+(curBr()==='all'?'všechny pobočky':brName()):'')+(ui.date!==REAL_TODAY?' · den '+fmtShort(ui.date):'')+(m?' · okno „'+m+'“':'')}
+function rvTextOf(el){if(!el)return '';const tg=el.tagName;
+  const v=el.getAttribute('aria-label')||((tg==='INPUT'||tg==='TEXTAREA')&&el.type!=='checkbox'&&el.type!=='radio'?(el.value||el.placeholder):'')||
+    (tg==='SELECT'?(el.selectedOptions[0]||{}).text:'')||el.innerText||el.title||el.getAttribute('alt')||'';
+  return String(v).replace(/\s+/g,' ').trim().slice(0,120)}
+function rvDesc(el){if(!el)return '';const tg=el.tagName;
+  const T={BUTTON:'tlačítko',A:'odkaz',INPUT:'pole',SELECT:'výběr',TEXTAREA:'textové pole',LABEL:'popisek',TD:'buňka tabulky',TH:'záhlaví tabulky',
+    H1:'nadpis',H2:'nadpis',H3:'nadpis',H4:'nadpis',IMG:'obrázek',LI:'položka',TABLE:'tabulka',TR:'řádek tabulky'};
+  let k=T[tg]||(el.classList.contains('card')?'karta':el.dataset.act?'tlačítko':'oblast');
+  if(tg==='INPUT'&&(el.type==='checkbox'||el.type==='radio'))k='zaškrtávátko';
+  const lab=/^(INPUT|SELECT|TEXTAREA)$/.test(tg)&&el.closest('label'), t=lab?rvTextOf(lab):rvTextOf(el);
+  return k+(t?' „'+t.slice(0,70)+(t.length>70?'…':'')+'“':'')}
+/** CSS cesta od nejbližšího prvku s id (#main, #modal, #tabs…) */
+function rvPath(el){const p=[];
+  while(el&&el.nodeType===1){if(el===document.body){p.unshift('body');break}
+    if(el.id){p.unshift('#'+CSS.escape(el.id));break}
+    const par=el.parentElement;let s=el.tagName.toLowerCase();
+    if(par){const sib=[...par.children].filter(x=>x.tagName===el.tagName);if(sib.length>1)s+=':nth-of-type('+(sib.indexOf(el)+1)+')'}
+    p.unshift(s);el=par}
+  return p.join('>')}
+/** Klepnutý prvek → rozumný celek (tlačítko, pole, buňka…), ne vnitřní <span> */
+function rvPick(t){if(t&&t.nodeType!==1)t=t.parentElement;if(!t||rvIsUi(t))return null;
+  const el=t.closest('button,a,input,select,textarea,label,[data-act],[data-change],th,td,li,h1,h2,h3,h4,img,.pill,.chip')||t;
+  return el===document.body||el===document.documentElement||el.id==='modal'||el.classList.contains('overlay')?null:el}
+function rvSnap(el){const r=el.getBoundingClientRect(),u={};
+  RV_UI.forEach(k=>{const v=ui[k];if(v==null||typeof v==='object'&&k!=='tab'||k==='date'&&v===REAL_TODAY)return;u[k]=k==='tab'?{...v}:v});if(ui.role==='owner')u.branch=curBr();
+  return {ctx:{screen:rvScreen(),label:rvLabel(),modal:rvModalTitle(),hash:location.hash,ui:u},
+    el:{desc:rvDesc(el),text:rvTextOf(el),path:rvPath(el),tag:el.tagName.toLowerCase(),act:el.dataset.act||'',id:el.dataset.id||'',
+      rect:{x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}},
+    view:{w:innerWidth,h:innerHeight,scrollY:Math.round(scrollY),dpr:devicePixelRatio,touch:matchMedia('(pointer:coarse)').matches}}}
+/** Najdi prvek připomínky na aktuální obrazovce: podle cesty a textu, jinak podle data-act a textu */
+function rvFind(it){if(!it.el||!it.el.path)return null;let el=null;try{el=document.querySelector(it.el.path)}catch(e){}
+  const t=(it.el.text||'').slice(0,40), ok=x=>x&&!rvIsUi(x)&&rvTextOf(x).slice(0,40)===t;
+  if(ok(el))return el;
+  if(!t)return el&&el.tagName.toLowerCase()===it.el.tag?el:null;
+  const sel=it.el.act?`[data-act="${CSS.escape(it.el.act)}"]${it.el.id?`[data-id="${CSS.escape(it.el.id)}"]`:''}`:it.el.tag;
+  try{return [...document.querySelectorAll(sel)].find(ok)||null}catch(e){return null}}
+
+/* --- vykreslení: zvýraznění, špendlíky, lišta, okénko, seznam --- */
+function rvRoot(){let r=$('#rv');if(!r){r=document.createElement('div');r.id='rv';document.body.appendChild(r);
+  r.innerHTML='<div class="rv-hl" id="rvHov"></div><div class="rv-hl sel" id="rvSel"></div><div id="rvPins"></div><div id="rvBarBox"></div><div id="rvPopBox"></div><div id="rvPanelBox"></div>'}return r}
+function rvBox(id,el){const b=$('#'+id);if(!b)return;if(!rvVisible(el)){b.style.display='none';return}
+  const r=el.getBoundingClientRect();Object.assign(b.style,{display:'block',boxSizing:'border-box',left:r.left-3+'px',top:r.top-3+'px',width:r.width+6+'px',height:r.height+6+'px'})}
+function rvPins(){const box=$('#rvPins');if(!box)return;if(!rvS.on){box.innerHTML='';return}
+  const sc=rvScreen(),seen={};let h='';
+  rvS.items.forEach(it=>{if(!it.ctx||it.ctx.screen!==sc)return;const el=rvFind(it);if(!rvVisible(el))return;
+    const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    const k=Math.round(r.right)+','+Math.round(r.top),off=seen[k]=(seen[k]||0)+1;
+    h+=`<button class="rv-pin st-${esc(it.status)}" data-rv="pin" data-id="${esc(it.id)}" style="left:${Math.min(innerWidth-34,Math.max(2,r.right-14+(off-1)*24))}px;top:${Math.max(2,r.top-12)}px" title="${esc('#'+it.n+' '+(RV_ST[it.status]||'')+' – '+(it.author||'?')+': '+it.text.slice(0,140))}">${esc(it.n)}</button>`});
+  box.innerHTML=h}
+function rvPlacePop(){const p=$('#rvPop');if(!p||!rv.pop||rv.pop.kind!=='new'||rvNarrow())return;
+  const w=p.offsetWidth,h=p.offsetHeight;let x=(innerWidth-w)/2,y=innerHeight*.22;
+  if(rvVisible(rv.sel)){const r=rv.sel.getBoundingClientRect();x=Math.min(Math.max(8,r.left),innerWidth-w-8);
+    y=r.bottom+10+h<innerHeight-70?r.bottom+10:r.top-h-10>8?r.top-h-10:Math.max(8,innerHeight-h-80)}
+  p.style.left=x+'px';p.style.top=y+'px'}
+let rvRaf=0;
+function rvDraw(){if(rvRaf||!$('#rv'))return;rvRaf=requestAnimationFrame(()=>{rvRaf=0;
+  rvBox('rvHov',rvPicking()&&rv.hover!==rv.sel?rv.hover:null);rvBox('rvSel',rv.sel||rv.flash);rvPins();rvPlacePop()})}
+function rvBar(){const b=$('#rvBarBox');if(!b)return;
+  if(!rvS.on||rv.panel||rv.pop&&rvNarrow()){b.innerHTML='';return}
+  const n=rvOpenN();
+  b.innerHTML=`<div class="rv-bar" role="toolbar" aria-label="Připomínkový režim"><span class="rv-t">📝 Připomínkový režim</span>
+    <button data-rv="mode" data-m="pick" class="${rvS.mode==='pick'?'on':''}" title="Klikni na prvek v aplikaci a napiš k němu připomínku">🎯 Připomínkovat</button>
+    <button data-rv="mode" data-m="browse" class="${rvS.mode==='browse'?'on':''}" title="Aplikace se ovládá normálně (při Připomínkovat stačí držet Alt)">👆 Procházet</button>
+    <button data-rv="list" title="Seznam připomínek, stavy, stažení JSON">📋<span class="rv-l"> Seznam</span>${n?`<span class="rv-n">${n}</span>`:''}</button>
+    <button data-rv="off" title="Vypnout připomínkový režim" aria-label="Vypnout připomínkový režim">✕</button></div>`}
+function rvPopHtml(){const p=rv.pop;if(!p)return '';
+  if(p.kind==='name')return `<div class="rv-pop center" id="rvPop" role="dialog" aria-label="Jméno"><b>📝 Připomínkový režim</b>
+    <p class="hint" style="margin:6px 0 8px">Klikni na cokoli v aplikaci a napiš k tomu připomínku. Jak se jmenuješ? Uloží se ke každé připomínce.</p>
+    <input id="rvName" type="text" value="${esc(rvS.name)}" placeholder="Např. Kuba" autocomplete="name">
+    <div class="rv-row"><button class="btn" data-rv="pop-x">Zrušit</button><button class="btn primary" data-rv="name-ok">${p.then==='panel'?'Uložit':'Začít připomínkovat'}</button></div></div>`;
+  return `<div class="rv-pop" id="rvPop" role="dialog" aria-label="Nová připomínka"><b>Nová připomínka</b><div class="rv-el" id="rvSelInfo">${rvSelInfoHtml()}</div>
+    <textarea id="rvText" rows="4" placeholder="Co je špatně, co chybí, co by se hodilo…"></textarea>
+    <div class="rv-row"><button class="btn sm" data-rv="up" title="Vybrat nadřazený (větší) prvek">⬆ Větší prvek</button><span class="grow"></span><button class="btn" data-rv="pop-x">Zrušit</button><button class="btn primary" data-rv="save">Uložit</button></div>
+    <div class="hint" style="margin-top:6px;font-size:12px">Jiný prvek vybereš klepnutím do aplikace – text zůstane.${rvNarrow()?'':' Ctrl+Enter uloží, Esc zavře.'}</div></div>`}
+function rvSelInfoHtml(){return rv.snap?esc(rv.snap.el.desc)+'<br>📍 '+esc(rv.snap.ctx.label):''}
+function rvRenderPop(){rvRoot();$('#rvPopBox').innerHTML=rvPopHtml();rvBar();rvDraw()}
+function rvClosePop(){rv.pop=null;rv.sel=null;rv.snap=null;rvRenderPop()}
+function rvItemHtml(it){const ed=rv.edit===it.id,last=(it.history||[]).slice(-1)[0],id=esc(it.id);
+  return `<div class="rv-it ${rv.hi===it.id?'hi':''}" data-id="${id}">
+    <div class="rv-row" style="justify-content:flex-start;margin:0"><b>#${esc(it.n)}</b><span><span class="rv-dot st-${esc(it.status)}"></span><select data-rv="st" data-id="${id}" aria-label="Stav připomínky #${esc(it.n)}">${Object.entries(RV_ST).map(([k,l])=>`<option value="${k}" ${it.status===k?'selected':''}>${l}</option>`).join('')}</select></span>
+      <span class="rv-meta grow">${esc(it.author||'?')} · ${esc(it.created?rvWhen(it.created):it.createdTxt||'')}</span></div>
+    <div class="rv-meta" style="margin-top:4px">📍 ${esc((it.ctx||{}).label||'')}</div>
+    ${it.el?`<div class="rv-el">${esc(it.el.desc)}</div>`:''}
+    ${ed?`<textarea data-rv-edit="${id}" rows="4">${esc(it.text)}</textarea><div class="rv-row"><button class="btn sm" data-rv="edit-x">Zrušit</button><button class="btn sm primary" data-rv="edit-ok" data-id="${id}">Uložit</button></div>`
+      :`<div class="rv-txt">${esc(it.text)}</div>`}
+    ${last?`<div class="rv-meta">${esc(RV_ST[last.to]||last.to)} · ${esc(last.by||'?')} ${esc(rvWhen(last.at))}</div>`:''}
+    ${ed?'':`<div class="rv-row" style="justify-content:flex-start"><button class="btn sm" data-rv="show" data-id="${id}" ${it.ctx&&it.ctx.ui?'':'disabled title="Stará poznámka – bez vazby na prvek"'}>👁 Ukázat</button><button class="btn sm" data-rv="edit" data-id="${id}">✎ Upravit</button><button class="btn sm ghost-bad" data-rv="del" data-id="${id}">Smazat</button></div>`}</div>`}
+function rvPanel(open){if(open!=null)rv.panel=open;rvRoot();const b=$('#rvPanelBox');
+  if(!rv.panel){b.innerHTML='';rvBar();return}
+  const sc=rvScreen(),cnt=k=>k==='all'?rvS.items.length:k==='open'?rvOpenN():rvS.items.filter(x=>x.status===k).length;
+  let L=rvS.items.slice().sort((a,b)=>(b.n||0)-(a.n||0));
+  if(rv.filter==='open')L=L.filter(x=>RV_OPEN.includes(x.status));else if(rv.filter!=='all')L=L.filter(x=>x.status===rv.filter);
+  if(rv.here)L=L.filter(x=>x.ctx&&x.ctx.screen===sc);
+  b.innerHTML=`<div class="rv-panel" role="dialog" aria-label="Seznam připomínek">
+    <div class="rv-ph"><h2>📋 Připomínky (${rvS.items.length})</h2><button class="btn sm" data-rv="x">Zavřít</button></div>
+    <div class="rv-pf">${[['open','Otevřené'],...Object.entries(RV_ST),['all','Vše']].map(([k,l])=>`<button class="chip ${rv.filter===k?'on':''}" data-rv="flt" data-f="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
+    <div class="rv-pf" style="font-size:13px"><span>Píšeš jako <b>${esc(rvS.name||'—')}</b></span><button class="link" data-rv="rename">změnit</button>
+      <label style="margin-left:auto"><input type="checkbox" data-rv="here" ${rv.here?'checked':''}> jen tahle obrazovka</label></div>
+    <div class="rv-list">${L.length?L.map(rvItemHtml).join(''):`<p class="hint">${rvS.items.length?'Nic neodpovídá filtru.':'Zatím žádné připomínky. Zapni 🎯 Připomínkovat a klikni na cokoli v aplikaci.'}</p>`}</div>
+    <div class="rv-foot"><button class="btn primary" data-rv="dl" ${rvS.items.length?'':'disabled'}>⬇ Stáhnout JSON</button><button class="btn" data-rv="imp">📂 Načíst JSON</button>
+      ${rvS.on&&rvS.mode==='pick'?'':'<button class="btn" data-rv="start">🎯 Připomínkovat</button>'}<span style="flex:1"></span>
+      <button class="btn sm ghost-bad" data-rv="clear" ${rvS.items.length?'':'disabled'}>Smazat vše</button>
+      <input type="file" id="rvFile" accept=".json,application/json" hidden></div></div>`;
+  rvBar();
+  if(rv.hi){const e=b.querySelector(`.rv-it[data-id="${CSS.escape(rv.hi)}"]`);if(e)e.scrollIntoView({block:'center'})}}
+
+/* --- akce --- */
+function rvApply(){rvRoot();document.body.classList.toggle('rv-on',!!rvS.on);document.body.classList.toggle('rv-pick',rvPicking());
+  if(!rvPicking())rv.hover=null;rvBar();rvDraw();renderTop()}
+function rvStart(){rvRoot();
+  if(!rvS.name){rv.pop={kind:'name',then:'start'};rvRenderPop();setTimeout(()=>{const i=$('#rvName');if(i)i.focus()},50);return}
+  rvS.on=true;rvS.mode='pick';rvSave();rvApply();if(rv.panel)rvPanel();
+  toast(rvNarrow()?'Klepni na cokoli a napiš k tomu připomínku':'Klikni na cokoli a napiš k tomu připomínku. Ovládat aplikaci: 👆 Procházet nebo Alt+klik.')}
+function rvStop(){rvS.on=false;rvSave();rv.pop=null;rv.sel=null;rv.snap=null;rvRenderPop();rvApply();toast('Připomínkový režim vypnutý')}
+function rvNameOk(){const v=(($('#rvName')||{}).value||'').trim();if(!v){toast('Napiš jméno');return}
+  rvS.name=v;rvSave();const th=rv.pop&&rv.pop.then;rv.pop=null;rvRenderPop();if(th==='panel')rvPanel();else rvStart()}
+function rvSelect(el){rv.sel=el;rv.snap=rvSnap(el);rv.hover=null;
+  if(rv.pop&&rv.pop.kind==='new'){const i=$('#rvSelInfo');if(i)i.innerHTML=rvSelInfoHtml()}
+  else{rv.pop={kind:'new'};rvRenderPop();if(!rvNarrow())setTimeout(()=>{const t=$('#rvText');if(t)t.focus({preventScroll:true})},30)}
+  rvBar();rvDraw()}
+function rvAdd(){const ta=$('#rvText'),t=(ta&&ta.value||'').trim();if(!t){toast('Napiš připomínku');if(ta)ta.focus();return}
+  if(!rv.snap){toast('Nejdřív klikni na prvek v aplikaci');return}
+  const now=new Date().toISOString(),s=rv.snap;
+  rvS.items.push({id:uid()+uid(),n:rvS.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,status:'new',text:t,author:rvS.name,created:now,updated:now,
+    ctx:s.ctx,el:s.el,view:s.view,history:[]});
+  rvSave();rvClosePop();rvApply();if(rv.panel)rvPanel();toast('Připomínka #'+rvS.items[rvS.items.length-1].n+' uložena')}
+function rvSetSt(id,st){const it=rvS.items.find(x=>x.id===id);if(!it||it.status===st||!RV_ST[st])return;const now=new Date().toISOString();
+  (it.history=it.history||[]).push({at:now,by:rvS.name||'',from:it.status,to:st});it.status=st;it.updated=now;
+  rvSave();rvPanel();rvDraw();renderTop()}
+function rvShow(id){const it=rvS.items.find(x=>x.id===id);if(!it||!it.ctx||!it.ctx.ui)return;
+  const u=it.ctx.ui;RV_UI.forEach(k=>{if(k in u)ui[k]=k==='tab'?{...ui.tab,...u.tab}:u[k]});if(!('date' in u))ui.date=REAL_TODAY;
+  if($('#modal .dialog')&&rvModalTitle()!==it.ctx.modal)closeModal(true);
+  saveUi();render();
+  if(!rvS.on){rvS.on=true;rvS.mode='browse';rvSave();rvApply()}
+  rv.hi=id;if(rvNarrow())rvPanel(false);else rvPanel();
+  setTimeout(()=>{const el=rvFind(it),s=$('#rvSel');
+    if(!rvVisible(el)){toast(it.ctx.modal?`Připomínka je v okně „${it.ctx.modal}“ – otevři ho, špendlík se ukáže tam.`:'Prvek už na obrazovce není – aplikace se mezitím změnila. Obrazovka a popis jsou u připomínky.');return}
+    el.scrollIntoView({block:'center',behavior:'smooth'});rv.flash=el;s.classList.add('flash');rvDraw();
+    clearTimeout(rvShow._t);rvShow._t=setTimeout(()=>{rv.flash=null;s.classList.remove('flash');rvDraw()},3200);
+    [200,450,800].forEach(t=>setTimeout(rvDraw,t))},60)}
+function rvExport(){const d=new Date();
+  const data={format:'haccp-demo-pripominky',version:1,exportedAt:d.toISOString(),exportedBy:rvS.name||'',app:location.href.split('#')[0],
+    userAgent:navigator.userAgent,count:rvS.items.length,statuses:RV_ST,items:rvS.items};
+  const slug=(rvS.name||'anonym').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'anonym';
+  const fn=`pripominky-${slug}-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),file=new File([blob],fn,{type:'application/json'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:fn}).catch(e=>{if(e.name!=='AbortError')dlBlob(blob,fn)});return}
+  dlBlob(blob,fn);toast('Staženo: '+fn+' – pošli ho dál (mail, WhatsApp…)')}
+function rvImport(f){const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result),arr=Array.isArray(d)?d:d&&d.items;if(!Array.isArray(arr))throw 0;
+    let add=0,upd=0;arr.forEach(x=>{if(!x||!x.id||typeof x.text!=='string')return;if(!RV_ST[x.status])x.status='new';
+      const i=rvS.items.findIndex(y=>y.id===x.id);
+      if(i<0){rvS.items.push(x);add++}else if((x.updated||'')>(rvS.items[i].updated||'')){rvS.items[i]=x;upd++}});
+    rvSave();rvPanel();rvApply();toast(`Načteno: ${add} nových, ${upd} aktualizovaných připomínek`)}
+    catch(e){toast('Tohle není soubor s připomínkami (JSON)')}};
+  rd.readAsText(f)}
+/** Staré lokální „Poznámky k demu“ → připomínky bez vazby na prvek (jen obrazovka) */
+function rvInit(){let old=[];try{old=JSON.parse(localStorage.getItem(NKEY)||'[]')}catch(e){}
+  if(old.length){old.forEach(o=>{if(rvS.items.some(x=>x.id===o.id))return;
+    rvS.items.push({id:o.id,n:rvS.items.reduce((m,x)=>Math.max(m,x.n||0),0)+1,status:'new',text:o.text||'',author:'',created:'',createdTxt:o.when||'',updated:'',ctx:{label:o.ctx||''},el:null,history:[]})});
+    rvSave();try{localStorage.removeItem(NKEY)}catch(e){}}
+  if(rvS.on)rvApply();else renderTop()}
+
+/* --- události: v režimu Připomínkovat klik do aplikace nic neudělá, jen vybere prvek --- */
+function rvBlock(e){if(!rvPicking()||rvIsUi(e.target)||e.altKey)return false;e.preventDefault();e.stopImmediatePropagation();return true}
+['mousedown','mouseup','pointerdown','pointerup','dblclick','auxclick','contextmenu','dragstart','submit'].forEach(t=>window.addEventListener(t,rvBlock,true));
+window.addEventListener('click',e=>{if(!rvBlock(e))return;const el=rvPick(e.target);if(el)rvSelect(el)},true);
+let rvTouch=null;
+window.addEventListener('touchstart',e=>{rvTouch=null;if(!rvPicking()||rvIsUi(e.target)||e.touches.length>1)return;const t=e.touches[0];rvTouch={x:t.clientX,y:t.clientY}},{capture:true,passive:true});
+window.addEventListener('touchend',e=>{if(!rvTouch||!rvPicking()||rvIsUi(e.target))return;const t=e.changedTouches[0],moved=Math.hypot(t.clientX-rvTouch.x,t.clientY-rvTouch.y)>10;rvTouch=null;
+  if(moved)return; /* posouvání stránky */
+  e.preventDefault();e.stopImmediatePropagation();const el=rvPick(document.elementFromPoint(t.clientX,t.clientY)||e.target);if(el)rvSelect(el)},{capture:true,passive:false});
+window.addEventListener('mousemove',e=>{if(!rvPicking())return;const el=e.altKey||rvIsUi(e.target)?null:rvPick(e.target);if(el!==rv.hover){rv.hover=el;rvDraw()}},{passive:true});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&(rv.pop||rv.panel||rvPicking())){e.preventDefault();e.stopImmediatePropagation();
+    if(rv.pop)rvClosePop();else if(rv.panel){rv.edit=null;rvPanel(false)}else rvStop();return}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='rvText'){e.preventDefault();rvAdd();return}
+  if(e.key==='Enter'&&e.target.id==='rvName'){e.preventDefault();rvNameOk();return}
+  if(rvIsUi(e.target))e.stopImmediatePropagation()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rv [data-rv]');if(!b||b.disabled)return;const id=b.dataset.id;
+  switch(b.dataset.rv){
+    case 'pin':rv.hi=id;rv.filter='all';rvPanel(true);break;
+    case 'mode':rvS.mode=b.dataset.m;rvSave();rvApply();break;
+    case 'list':rv.hi=null;rvPanel(true);break;
+    case 'off':rvStop();break;
+    case 'x':rv.hi=null;rv.edit=null;rvPanel(false);break;
+    case 'flt':rv.filter=b.dataset.f;rvPanel();break;
+    case 'rename':rv.pop={kind:'name',then:'panel'};rvRenderPop();setTimeout(()=>{const i=$('#rvName');if(i){i.focus();i.select()}},50);break;
+    case 'name-ok':rvNameOk();break;
+    case 'pop-x':rvClosePop();break;
+    case 'up':{const p=rv.sel&&rv.sel.parentElement;if(p&&p!==document.body&&p.id!=='modal'&&!p.classList.contains('overlay')){rvSelect(p)}else toast('Větší prvek už není');break}
+    case 'save':rvAdd();break;
+    case 'show':rvShow(id);break;
+    case 'edit':rv.edit=id;rvPanel();break;
+    case 'edit-x':rv.edit=null;rvPanel();break;
+    case 'edit-ok':{const it=rvS.items.find(x=>x.id===id),ta=$(`#rv [data-rv-edit="${CSS.escape(id)}"]`),t=ta?ta.value.trim():'';
+      if(!it)break;if(!t){toast('Text nesmí být prázdný');break}it.text=t;it.updated=new Date().toISOString();rv.edit=null;rvSave();rvPanel();break}
+    case 'del':if(confirm('Smazat připomínku?')){rvS.items=rvS.items.filter(x=>x.id!==id);rvSave();rvPanel();rvApply()}break;
+    case 'dl':rvExport();break;
+    case 'imp':$('#rvFile').click();break;
+    case 'start':if(rvNarrow())rvPanel(false);rvStart();break;
+    case 'clear':if(confirm(`Smazat všech ${rvS.items.length} připomínek? Nejdřív si je radši stáhni jako JSON.`)){rvS.items=[];rvSave();rvPanel();rvApply()}break;
+  }});
+document.addEventListener('change',e=>{const t=e.target;if(!rvIsUi(t))return;
+  if(t.dataset.rv==='st')rvSetSt(t.dataset.id,t.value);
+  else if(t.dataset.rv==='here'){rv.here=t.checked;rvPanel()}
+  else if(t.id==='rvFile'&&t.files&&t.files[0]){rvImport(t.files[0]);t.value=''}});
+/* špendlíky a zvýraznění drží u prvků i při posouvání a překreslení aplikace */
+const rvMo=new MutationObserver(()=>{if(rvS.on||rv.pop||rv.flash)rvDraw()});
+['#main','#modal','.topbar'].forEach(s=>{const n=document.querySelector(s);if(n)rvMo.observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','open','hidden']})});
+window.addEventListener('scroll',()=>{if(rvS.on||rv.pop||rv.flash)rvDraw()},{capture:true,passive:true});
+window.addEventListener('resize',()=>{if($('#rv'))rvDraw()});
 
 /* ================= Modální okno ================= */
 function openModal(html,wide){stopScan();$('#modal').innerHTML=`<div class="overlay" data-act="close-overlay"><div class="dialog ${wide?'wide':''}" role="dialog">${html}</div></div>`;return $('#modal .dialog')}
@@ -2388,14 +2652,9 @@ const A={
     closeModal();render();toast('Dokument uložen')},
   'tr-del':el=>{if(!confirm('Smazat dokument včetně potvrzení?'))return;const id=el.dataset.id;db.trainings=db.trainings.filter(t=>t.id!==id);db.acks=db.acks.filter(a=>a.trainingId!==id);save();render()},
   'rec-print':el=>{if(isIOS&&isStandalone()){toast('Aplikace na ploše iPhonu tisknout neumí – otevírám PDF, v nabídce zvol Tisk');A['rec-pdf'](el.nextElementSibling||el);return}window.print()},
-  'notes-open':()=>{openModal(notesForm(),true);setTimeout(()=>{const t=$('#noteText');if(t)t.focus()},50)},
-  'note-add':()=>{const t=$('#noteText').value.trim();if(!t){toast('Napiš poznámku');return}
-    const n=new Date();notes.push({id:uid(),when:n.getDate()+'. '+(n.getMonth()+1)+'. '+n.getFullYear()+' '+nowTime(),ctx:ctxLabel(),text:t});
-    saveNotes();renderTop();openModal(notesForm(),true);toast('Poznámka uložena')},
-  'note-del':el=>{notes=notes.filter(n=>n.id!==el.dataset.id);saveNotes();renderTop();openModal(notesForm(),true)},
-  'notes-copy':()=>copyText(notesText(),'Zkopírováno – můžeš vložit do zprávy'),
-  'notes-dl':()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([notesText()],{type:'text/plain;charset=utf-8'}));a.download='poznamky-haccp-demo.txt';a.click()},
-  'reset-demo':()=>{if(!confirm('Obnovit demo data? Všechny změny v úkolech, zařízeních a záznamech se smažou. Poznámky zůstanou.'))return;
+  'rv-start':()=>{if($('#modal .demo-menu'))closeModal(true);rvStart()},
+  'rv-list':()=>{rvPanel(true)},
+  'reset-demo':()=>{if(!confirm('Obnovit demo data? Všechny změny v úkolech, zařízeních a záznamech se smažou. Připomínky zůstanou.'))return;
     db=seed();save();ui.date=REAL_TODAY;closeModal();render();toast('Demo data obnovena')}
 };
 /* ================= Změny formulářových prvků ================= */
@@ -4104,7 +4363,7 @@ A.install=()=>{
     <p>Na iPhonu a iPadu se aplikace instaluje ručně v Safari:</p>
     <ol class="steps"><li>Dole klepni na <b>Sdílet</b> (čtvereček se šipkou nahoru).</li>
     <li>Vyber <b>Přidat na plochu</b>.</li><li>Potvrď <b>Přidat</b>. Ikona HACCP deník se objeví na ploše.</li></ol>
-    <p class="hint">Pozor: nainstalovaná aplikace má na iPhonu vlastní data, oddělená od Safari. Poznámky k demu si proto před instalací zkopíruj.</p>
+    <p class="hint">Pozor: nainstalovaná aplikace má na iPhonu vlastní data, oddělená od Safari. Připomínky k demu si proto před instalací stáhni (📋 Seznam → Stáhnout JSON).</p>
     <div class="actions"><button class="btn primary" data-act="close">Rozumím</button></div>`);
 };
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
@@ -4112,6 +4371,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 }
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 render();
+rvInit();
 updateInstallBtn();
 {const qs=new URLSearchParams(location.search), op=qs.get('open'), mu=qs.get('mute');
   if(op||mu){history.replaceState(null,'',location.pathname+location.hash);if(mu)muteFromNotif(mu.split(','));else openTarget(op)}}
