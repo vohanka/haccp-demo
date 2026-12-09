@@ -62,7 +62,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .verdict b{font-size:18px}
 .pparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .pp-h{display:flex;justify-content:space-between;margin-bottom:4px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:start;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start;margin-bottom:14px}
+.dsec{border-top:1px solid var(--line);padding:10px 0 4px;margin-top:6px}
+.dsec-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dsec-h span{flex:1;color:var(--muted);font-size:13px}
+.tile-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.prow:last-child{border-bottom:0}.prow .grow{flex:1;min-width:200px}
 .tiles>.card{margin:0}
 .tiles>details[open]{grid-column:1/-1}
 .tile>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
@@ -567,6 +571,7 @@ button.nm{cursor:pointer}button.nm:hover{border-color:var(--accent)}
 .nm.fire{background:var(--warn-weak);border-color:#f0c999;color:var(--warn)}
 .sh-add,.sh-x{border:1px dashed #b3bab2;background:#fff;border-radius:99px;width:28px;height:26px;cursor:pointer;font-size:13px;color:var(--muted);vertical-align:middle;margin:2px 3px 2px 0;padding:0}
 .sh-add:hover{border-color:var(--accent);color:var(--accent)}
+.sh-add.wide{width:auto;padding:0 10px;white-space:nowrap}
 table.rost th[scope=row],table.rostp th.pn{text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
 table.rost th[scope=row]{white-space:nowrap;font-weight:600;width:1%}
 table.rostp th.pn .small{font-weight:500;color:var(--muted);font-size:11px}
@@ -808,7 +813,9 @@ const onShift=(eid,d,data)=>{const x=data||db, g=empGroup(eid,data), S=x.sh;
 /** Je úkol přidělený přímo tomu člověku nebo jeho skupině? */
 const isMine=(t,eid,data)=>!!t.assignee&&(t.assignee===eid||(t.assignee.startsWith('g:')&&(empGroup(eid,data)||{}).id===t.assignee.slice(2)));
 /** Co zaměstnanec uvidí: svoje + skupinové; společné jen když má podle rozpisu směnu */
-const visibleTo=(o,eid)=>isMine(o.task,eid)||(!o.task.assignee&&onShift(eid,o.date));
+const visibleTo=(o,eid)=>isMine(o.task,eid)||(!o.task.assignee&&onShift(eid,o.date)&&deptOk(o.task,eid));
+/** Úkol s oddělením (Kuchyň, Restaurace…) vidí jen lidé z toho oddělení; kdo oddělení nemá (provozní, majitel), vidí všechno */
+function deptOk(t,eid){if(!t.dept)return true;const e=db.employees.find(x=>x.id===eid);return !e||!e.dept||e.dept===t.dept}
 function assigneeLabel(t){if(!t.assignee)return 'kdokoli ze směny';const g=grpOf(t);return g?g.name+' (celá parta)':empName(t.assignee)}
 function schedLabel(g,d){
   if(!g||g.sched==='any') return 'bez rozpisu – podle potřeby';
@@ -1155,12 +1162,29 @@ function occurrences(d,data){
   }
   return out;
 }
+/** Doplnění do už uložených dat (i u Kuby v prohlížeči): oddělení Kuchyň / Restaurace, servis u zařízení, dokumenty PO a GDPR.
+ *  Jen function deklarace – volá se při startu, kdy ještě nejsou definované konstanty níž. */
+function ensureExtras(x){let ch=false;const demo=!x.setup&&!(x.business&&x.business.since);
+  if(!x.depts){x.depts=[{id:'kuch',name:'Kuchyň'},{id:'rest',name:'Restaurace'}];ch=true;
+    if(demo){const N=(x.org||{}).nodes||[],anc=id=>{let n=N.find(z=>z.id===id),i=0;while(n&&i++<30){if(n.id==='p2')return 'kuch';if(n.id==='p5'||n.id==='p8')return 'rest';n=N.find(z=>z.id===n.parent)}return null};
+      x.employees.forEach(e=>{if(e.dept===undefined)e.dept=anc(e.posId)});
+      const TD={t3:'kuch',t6:'kuch',t8:'kuch',t9:'kuch',t2:'rest',t5:'rest',t7:'rest',kt1:'rest',kt2:'rest'};x.tasks.forEach(t=>{if(TD[t.id])t.dept=TD[t.id]});
+      const SD={sl1:'kuch',sl2:'rest',sl3:'rest',sl4:'rest'};((x.sh||{}).slots||[]).forEach(s=>{if(SD[s.id])s.dept=SD[s.id]})}}
+  if(!x.extras1){x.extras1=1;ch=true;
+    if(demo){const sv={d1:['Chladservis Morava s.r.o.','+420 545 000 111'],d2:['Chladservis Morava s.r.o.','+420 545 000 111'],d3:['Chladservis Morava s.r.o.','+420 545 000 111'],d9:['Chladservis Morava s.r.o.','+420 545 000 111'],d4:['Ice Tech – p. Dvořák','+420 777 000 222']};
+      x.devices.forEach(d=>{if(sv[d.id]&&!d.svc)d.svc={name:sv[d.id][0],tel:sv[d.id][1]}});
+      const T=x.trainings=x.trainings||[],A=x.acks=x.acks||[],day=n=>{const t=new Date(REAL_TODAY+'T12:00:00');t.setDate(t.getDate()-n);return t.toISOString().slice(0,10)};
+      if(!T.some(t=>t.id==='tr3'))T.push({id:'tr3',title:'Požární ochrana – poučení zaměstnanců',body:'Toto je vzorový text pro demo. Skutečné znění dodá odborně způsobilá osoba v požární ochraně.\n\nKde jsou hasicí přístroje a únikové cesty, jak ohlásit požár (150 / 112) a jak bezpečně zacházet s fritézou a plynem.'});
+      if(!T.some(t=>t.id==='tr4'))T.push({id:'tr4',title:'GDPR – ochrana osobních údajů',body:'Toto je vzorový text pro demo.\n\nJak zacházíme s osobními údaji zaměstnanců a hostů (rezervace, věrnostní program), co nesmí odejít mimo firmu a komu hlásit únik údajů.'});
+      for(const [tr,ids] of [['tr3',['e1','e2','e4','e5','e9','e10']],['tr4',['e1','e2','e5','e9']]])for(const id of ids)if(x.employees.some(e=>e.id===id)&&!A.some(a=>a.trainingId===tr&&a.employeeId===id))A.push({trainingId:tr,employeeId:id,date:day(30),time:'10:00'})}}
+  return ch}
 function loadDb(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===3){x.progress=x.progress||{};if(!x.stock){addStock(x);localStorage.setItem(KEY,JSON.stringify(x))}if(!x.hr){hrSeed(x,REAL_TODAY);localStorage.setItem(KEY,JSON.stringify(x))}if(!x.brSeed&&!x.setup){seedBranch2(x,REAL_TODAY);x.brSeed=1;localStorage.setItem(KEY,JSON.stringify(x))}if(!x.sh){if(x.setup||(x.business&&x.business.since))x.sh=emptySh();else seedShifts(x,REAL_TODAY);localStorage.setItem(KEY,JSON.stringify(x))}return x}}catch(e){}return null}
 let ui={role:'staff',me:null,tab:{staff:'today',owner:'dash'},showAll:false};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(UIKEY)||'{}'))}catch(e){}
 if(ui.role==='walk') ui.role='staff'; /* Průvodce běží jen jako krok přes celou obrazovku z Dnes */
 ui.date=REAL_TODAY; ui.recFrom=null; ui.recTo=null; ui.recFilter='haccp'; ui.recMissed=true; ui.stockOpen=new Set();
 let db=loadDb(); if(!db){db=seed();localStorage.setItem(KEY,JSON.stringify(db))}
+if(ensureExtras(db))localStorage.setItem(KEY,JSON.stringify(db));
 /* Připomínky k demu: {name, items, on, mode} – jen v tomto prohlížeči, ven se posílají jako JSON */
 let rvS={name:'',items:[],on:false,mode:'pick'}; try{Object.assign(rvS,JSON.parse(localStorage.getItem(RVKEY)||'{}'))}catch(e){}
 let _rm=null;
@@ -1259,7 +1283,7 @@ function freshDb(){const x=seed();
   Object.assign(x,{employees:[],devices:[],tasks:[],records:[],issues:[],progress:{},acks:[],groups:[],closed:[],missNotes:{}});
   x.stock.bags=[];x.stock.labels={next:1};x.hr.deleg=[];x.sh=emptySh();
   x.org.nodes=x.org.nodes.filter(n=>!['b2','p8','p9'].includes(n.id));
-  x.setup={step:0};x.business.since=ui.date;return x}
+  x.setup={step:0};x.business.since=ui.date;x.depts=[{id:'kuch',name:'Kuchyň'},{id:'rest',name:'Restaurace'}];x.extras1=1;return x}
 const SETUP_STEPS=['Provozovna','Zařízení','Úkoly','Dokumenty','Lidé'];
 function setupForm(){const st=(db.setup||{}).step||0, B=db.business;
   let h=`<h2>Nastavení provozovny – ${st+1}/5: ${SETUP_STEPS[st]}</h2><div class="setup-dots">${SETUP_STEPS.map((x,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
@@ -1297,6 +1321,7 @@ function viewSettings(){
     <div class="actions"><button class="btn sm" data-act="biz-edit">Upravit údaje</button><button class="btn sm" data-act="set-go" data-go="org">Struktura firmy</button></div></div>
   <div class="card"><h3>🏬 Pobočky (${branches().length})</h3>${branches().map(b=>`<div class="ready-row"><div class="grow"><b>${esc(b.name)}</b><div class="small">${esc(b.addr||(b.id===defBr()?db.business.addr||'':'')||'adresa nevyplněná')}</div></div><button class="btn sm" data-act="br-edit" data-id="${b.id}">Upravit</button></div>`).join('')}
     <div class="actions"><button class="btn sm" data-act="br-edit">+ Přidat pobočku</button></div><p class="hint">Každá pobočka má svoje zařízení, úkoly, záznamy, mrazák a skupiny. Lidi do pobočky zařadíš ve Struktuře firmy.</p></div>
+  <div class="card"><h3>🍳 Oddělení (${depts().length})</h3><div class="meta">${depts().map(d=>esc(d.name)).join(", ")||"zatím žádné"}</div><div class="actions"><button class="btn sm" data-act="dept-open">Upravit</button></div><p class="hint">Kuchyň, restaurace… Úkol pro oddělení vidí jen jeho lidé; na Přehledu jsou úkoly, lidé a neobsazené směny rozdělené podle oddělení.</p></div>
   <div class="card"><h3>📝 Šablony smluv</h3><div class="meta">DPP, HPP… údaje zaměstnance se doplní samy.</div>
     <div class="actions"><button class="btn sm" data-act="tpl-list">Otevřít šablony</button></div></div>
   <div class="card"><h3>📚 Číselníky mrazáku</h3><div class="meta">Suroviny, lhůty, ceny a ochucení.</div>
@@ -1673,29 +1698,29 @@ function branchTable(){
     return `<div class="ready-row"><div class="grow"><b>🏪 ${esc(b.name)}</b><div class="small">${bits.join(' · ')}</div></div><button class="btn sm" data-act="br-set" data-id="${b.id}">Otevřít</button></div>`})).join('')}</div>`}
 function fireItemsOne(){
   const lead=ui.role!=='owner', d=ui.date, occ=occurrences(d), rm=recMap(), out=[];
-  const add=(lvl,html,btn)=>out.push({lvl,html,btn:btn||''});
+  const add=(lvl,html,btn,k)=>out.push({lvl,html,btn:btn||'',k});
   for(const i of issuesB().filter(i=>!i.solution&&i.date<=d))
-    add('bad',`🔧 <b>${esc(i.deviceName||'Závada')}</b> – ${esc(i.description)} <span class="small">· otevřená ${issueAge(i)}</span>`,`<button class="btn sm primary" data-act="issue-solve" data-id="${i.id}">Vyřešit</button>`);
+    add('bad',`🔧 <b>${esc(i.deviceName||'Závada')}</b> – ${esc(i.description)} <span class="small">· otevřená ${issueAge(i)}</span>`,`<button class="btn sm primary" data-act="issue-solve" data-id="${i.id}">Vyřešit</button>`,'issue');
   for(const r of db.records.filter(r=>r.date===d&&r.kind==='temp'&&r.ok===false&&!r.recheckOk&&recIn(r)))
     add(recheckDue(r)||r.recheckValue!=null?'bad':'warn',`🌡️ <b>${esc(r.deviceName)}</b>${r.slot?' · '+esc(r.slot):''}: ${num(r.value)} °C mimo limit${r.recheckValue!=null?` – po přeměření pořád ${num(r.recheckValue)} °C`:recheckDue(r)?' – čeká na přeměření':''} <span class="small">· ${esc(r.corrective||'')} (${esc(empName(r.by))} ${r.time})</span>`,
-      recheckDue(r)?`<button class="btn sm" data-act="rec-recheck" data-key="${esc(r.key)}">Přeměřit</button>`:'');
+      recheckDue(r)?`<button class="btn sm" data-act="rec-recheck" data-key="${esc(r.key)}">Přeměřit</button>`:'','temp');
   const late=occ.filter(lateNow);
-  if(late.length) add('warn',`⏰ <b>Po termínu: ${late.length}</b> – ${esc(late.slice(0,3).map(o=>wzTitle(o)+(o.slot?' ('+o.slot.toLowerCase()+')':'')).join(', '))}${late.length>3?' a další':''}`,`<button class="btn sm" data-act="fire-late">Ukázat</button>`);
+  if(late.length) add('warn',`⏰ <b>Po termínu: ${late.length}</b> – ${esc(late.slice(0,3).map(o=>wzTitle(o)+(o.slot?' ('+o.slot.toLowerCase()+')':'')).join(', '))}${late.length>3?' a další':''}`,`<button class="btn sm" data-act="fire-late">Ukázat</button>`,'late');
   const ymiss=occurrences(addDays(d,-1)).filter(o=>!rm[o.key]&&!(db.missNotes||{})[o.key]);
-  if(ymiss.length) add('warn',`❌ <b>Včera nesplněno: ${ymiss.length}</b> – ${esc(ymiss.slice(0,3).map(o=>wzTitle(o)+(o.slot?' ('+o.slot.toLowerCase()+')':'')).join(', '))}${ymiss.length>3?' a další':''}`,`<button class="btn sm" data-act="fire-yesterday">Vysvětlit</button>`);
+  if(ymiss.length) add('warn',`❌ <b>Včera nesplněno: ${ymiss.length}</b> – ${esc(ymiss.slice(0,3).map(o=>wzTitle(o)+(o.slot?' ('+o.slot.toLowerCase()+')':'')).join(', '))}${ymiss.length>3?' a další':''}`,`<button class="btn sm" data-act="fire-yesterday">Vysvětlit</button>`,'yest');
   const team=lead?reportsOf(ui.me):db.employees.filter(empIn), act=team.filter(e=>hrSt(e)==='active');
   for(const e of team.filter(e=>hrSt(e)==='pending'))
-    add('warn',`🧑‍🍳 <b>${esc(e.name)}</b> vyplnil(a) registraci – čeká na schválení`,lead?`<button class="btn sm" data-act="team-open" data-id="${e.id}">Zkontrolovat</button>`:`<button class="btn sm" data-act="ppl-go">Zkontrolovat</button>`);
+    add('warn',`🧑‍🍳 <b>${esc(e.name)}</b> vyplnil(a) registraci – čeká na schválení`,lead?`<button class="btn sm" data-act="team-open" data-id="${e.id}">Zkontrolovat</button>`:`<button class="btn sm" data-act="ppl-go">Zkontrolovat</button>`,'pending');
   const sa=stockAlerts(), sp=[];
   if(sa.thaw.length) sp.push(`${vakuL(sa.thaw.length)} rozmrazených spotřebovat`);
   if(sa.old.length) sp.push(`${vakuL(sa.old.length)} v mrazáku přes limit`);
-  if(sp.length) add('warn',`❄️ <b>Mrazák:</b> ${esc(sp.join(' · '))}`,`<button class="btn sm" data-act="tab" data-tab="stock">Otevřít</button>`);
+  if(sp.length) add('warn',`❄️ <b>Mrazák:</b> ${esc(sp.join(' · '))}`,`<button class="btn sm" data-act="tab" data-tab="stock">Otevřít</button>`,'stock');
   {const br=lead?empBr(meEmp()):curBr();if(br&&br!=='all'){const G=freeGaps(br,2).filter(x=>!x.of);
-    if(G.length) add('info',`📅 <b>Neobsazená směna:</b> ${esc(G.map(x=>(x.d===d?'dnes':'zítra')+' '+x.l.name+(x.n>1?' ('+x.n+'×)':'')).join(', '))}`,`<button class="btn sm" data-act="tab" data-tab="shifts">Rozpis</button>`)}}
+    if(G.length) add('info',`📅 <b>Neobsazená směna:</b> ${esc(G.map(x=>(x.d===d?'dnes':'zítra')+' '+x.l.name+(x.n>1?' ('+x.n+'×)':'')).join(', '))}`,`<button class="btn sm" data-act="tab" data-tab="shifts">Rozpis</button>`,'shift')}}
   for(const a of hrAlerts(team.filter(e=>hrSt(e)==='active'||hrSt(e)==='pending')))
-    add(a.cls==='bad'?'bad':'info',`🩺 <b>${esc(a.e.name)}</b> – ${esc(a.txt)}`,lead?`<button class="btn sm" data-act="team-open" data-id="${a.e.id}">Detail</button>`:`<button class="btn sm" data-act="ppl-go">Detail</button>`);
+    add(a.cls==='bad'?'bad':'info',`🩺 <b>${esc(a.e.name)}</b> – ${esc(a.txt)}`,lead?`<button class="btn sm" data-act="team-open" data-id="${a.e.id}">Detail</button>`:`<button class="btn sm" data-act="ppl-go">Detail</button>`,'hr');
   for(const e of act){const miss=db.trainings.filter(t=>!db.acks.find(a=>a.trainingId===t.id&&a.employeeId===e.id));
-    if(miss.length) add('info',`📘 <b>${esc(e.name)}</b> nepotvrdil(a) ${miss.length===1?'dokument':'dokumenty'}: ${esc(miss.map(t=>t.title).join(', '))}`,lead?'':`<button class="btn sm" data-act="emp-go" data-id="${e.id}">Detail</button>`)}
+    if(miss.length) add('info',`📘 <b>${esc(e.name)}</b> nepotvrdil(a) ${miss.length===1?'dokument':'dokumenty'}: ${esc(miss.map(t=>t.title).join(', '))}`,lead?'':`<button class="btn sm" data-act="emp-go" data-id="${e.id}">Detail</button>`,'doc')}
   const rank={bad:0,warn:1,info:2}; return out.sort((a,b)=>rank[a.lvl]-rank[b.lvl]);
 }
 /** Průběh dne po částech (ráno / během dne / večer) */
@@ -1704,22 +1729,93 @@ function partProgress(occ){const rm=recMap();
     const dn=L.filter(o=>rm[o.key]).length, late=L.filter(lateNow).length, p=Math.round(dn/L.length*100);
     const note=late?`<span class="warn-text">${late} po termínu</span>`:dn===L.length?'✓ hotovo':sl==='Večer'&&isToday()&&nowTime()<EVE_FROM?'od '+EVE_FROM:isToday()?'do '+SLOT_DUE[sl]:'';
     return `<div><div class="pp-h"><b>${PART_L[sl]}</b><span>${dn}/${L.length}</span></div><div class="bar"><span style="width:${p}%"></span></div><div class="small" style="margin-top:4px">${note}</div></div>`}).join('')}
+/* ---- Oddělení (Kuchyň, Restaurace, další přidá majitel) ---- */
+const depts=()=>db.depts||(db.depts=[]);
+const deptName=id=>(depts().find(d=>d.id===id)||{}).name||'';
+const deptSel=(name,sel,none)=>`<select name="${name}"><option value="">${esc(none)}</option>${depts().map(d=>`<option value="${d.id}" ${d.id===sel?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`;
+/** Sekce podle oddělení: [id, název]; úkoly / lidé bez oddělení na konci */
+const deptSecs=noneLbl=>[...depts().map(d=>[d.id,d.name]),['',noneLbl]];
+function deptForm(){return `<h2>Oddělení</h2><p class="hint" style="margin-top:0">Kuchyň a restauraci většinou vede někdo jiný. Úkoly, lidi a vypsané směny pak zařadíš do oddělení – úkol oddělení vidí jen jeho lidé.</p>
+  <div id="deptList">${depts().map(d=>`<div class="two" style="align-items:end"><label class="f">Název<input type="text" data-dept="${d.id}" value="${esc(d.name)}"></label><label class="inline-check" style="margin-bottom:14px"><input type="checkbox" data-dept-del="${d.id}"> smazat</label></div>`).join('')}</div>
+  <label class="f">Nové oddělení <small>– nepovinné</small><input type="text" name="newDept" placeholder="Např. Bar, Cukrárna, Sklad"></label>
+  <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="dept-save">Uložit</button></div>`}
 /** Rozklikávací dlaždice na Přehledu; otevřená se roztáhne přes celou šířku a zůstane otevřená i po překreslení */
 function dashTile(id,title,v,sub,cls,body){
   return `<details class="card tile ${cls||''}" data-tile="${id}" ${(ui.tileOpen||{})[id]?'open':''}><summary><b>${title}</b><span class="tile-v">${v}</span><span class="tile-sub">${sub}</span></summary>${body}</details>`}
-function taskTile(id,title,what,occ){const rm=recMap(),allBr=curBr()==='all'&&multiBr();
-  const st=o=>stat(o)==='pending'&&lateNow(o)?'missed':stat(o), miss=occ.filter(o=>!rm[o.key]).sort((a,b)=>(st(a)==='missed'?0:1)-(st(b)==='missed'?0:1));
-  const done=occ.length-miss.length, late=miss.filter(o=>st(o)==='missed').length, p=occ.length?Math.round(done/occ.length*100):100;
-  const sub=!occ.length?`${isToday()?'dnes':'v tento den'} žádné ${what}`:`${late?`<span class="warn-text">${late} po termínu</span>`:miss.length?`chybí ${miss.length}`:'✓ vše splněno'} · ${what}<div class="bar"><span style="width:${p}%"></span></div>`;
-  const brTag=o=>{const b=allBr&&branches().find(x=>x.id===brOf(o.task));return b?`<span class="tag">${esc(b.name)}</span> `:''};
-  const body=!occ.length?'<div class="empty">Na tento den tu nic naplánované není.</div>'
-    :`<div class="pparts">${partProgress(occ)}</div><h4 style="margin:14px 0 4px">${miss.length?`Chybí (${miss.length})`:'Všechno splněno ✓'}</h4>`+
-    miss.map(o=>{const s=st(o),l=occLabel(o);return `<div class="fire-row ${s==='missed'?'warn':'info'}"><div class="grow">${brTag(o)}<b>${esc(o.task.name)}</b>${l!=='—'?` <span class="small">· ${esc(l)}</span>`:''} <span class="small">· ${esc(assigneeLabel(o.task))}</span></div>${s==='missed'&&o.date===REAL_TODAY?'<span class="pill bad">Po termínu</span>':pill(s)}</div>`}).join('');
-  return dashTile(id,title,occ.length?`${done}/${occ.length}`:'–',sub,late?'warn':'',body)}
-function fireTile(F){const bad=F.filter(x=>x.lvl==='bad').length;
-  return dashTile('fire','⚠️ K vyřešení',F.length||'✓',F.length?`${bad?`<span class="warn-text">${bad} naléhavé</span> · `:''}závady, odchylky, lidé, mrazák`:'všechno v pořádku',bad?'bad':F.length?'warn':'',
-    F.length?F.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')
-      :'<div class="small">Žádné otevřené závady, odchylky, úkoly po termínu ani lidi k vyřízení.</div>')}
+const tileFoot=h=>`<div class="tile-foot">${h}</div>`;
+const allBrV=()=>curBr()==='all'&&multiBr();
+const brTagOf=x=>{const b=allBrV()&&branches().find(y=>y.id===brOf(x));return b?`<span class="tag">${esc(b.name)}</span> `:''};
+/** 1, 2 – HACCP / Denní checklist: nahoře splněno z kolika po odděleních, po rozkliknutí každé oddělení zvlášť s tím, co chybí, a + Přidat úkol */
+function taskTile(id,title,what,occ,cat,extra,edit){const rm=recMap();
+  const st=o=>stat(o)==='pending'&&lateNow(o)?'missed':stat(o);
+  const done=occ.filter(o=>rm[o.key]).length, late=occ.filter(o=>!rm[o.key]&&st(o)==='missed').length, p=occ.length?Math.round(done/occ.length*100):100;
+  const secs=deptSecs('Celá provozovna').map(([k,n])=>({k,n,L:occ.filter(o=>(o.task.dept||'')===k)})).filter(x=>x.L.length);
+  const cnt=x=>`${x.L.filter(o=>rm[o.key]).length}/${x.L.length}`;
+  const sub=!occ.length?`${isToday()?'dnes':'v tento den'} žádné ${what}`
+    :`${late?`<span class="warn-text">${late} po termínu</span> · `:done===occ.length?'✓ vše splněno · ':''}${secs.map(x=>esc(x.n)+' '+cnt(x)).join(' · ')}<div class="bar"><span style="width:${p}%"></span></div>`;
+  const row=o=>{const s=st(o),l=occLabel(o);return `<div class="fire-row ${s==='missed'?'warn':'info'}"><div class="grow">${brTagOf(o.task)}<b>${esc(o.task.name)}</b>${l!=='—'?` <span class="small">· ${esc(l)}</span>`:''} <span class="small">· ${esc(assigneeLabel(o.task))}</span></div>${s==='missed'&&o.date===REAL_TODAY?'<span class="pill bad">Po termínu</span>':pill(s)}</div>`};
+  const body=(extra||'')+(secs.length?secs.map(x=>{const miss=x.L.filter(o=>!rm[o.key]).sort((a,b)=>(st(a)==='missed'?0:1)-(st(b)==='missed'?0:1)),lt=miss.filter(o=>st(o)==='missed').length;
+      return `<div class="dsec"><div class="dsec-h"><b>${esc(x.n)}</b><span>splněno ${cnt(x)}${lt?` · <span class="warn-text">${lt} po termínu</span>`:''}</span>${edit?`<button class="btn sm" data-act="task-new" data-cat="${cat}" data-dept="${x.k}">+ Přidat úkol</button>`:''}</div>
+        ${miss.length?`<div class="small" style="margin:2px 0 2px">Chybí:</div>`+miss.map(row).join(''):'<div class="small" style="padding:4px 0">Všechno splněno ✓</div>'}</div>`}).join('')
+      :'<div class="empty" style="padding:12px">Na tento den tu nic naplánované není.</div>')
+    +(edit?tileFoot(`<button class="btn sm primary" data-act="task-new" data-cat="${cat}">+ Přidat úkol</button><button class="link" data-act="dept-open">Oddělení…</button><button class="link" data-act="h-tasks">Všechny úkoly</button>`):'');
+  return dashTile(id,title,occ.length?`${done}/${occ.length}`:'–',sub,late||extra?'warn':'',body)}
+/** 3 – Závady: jen otevřené závady; u zařízení kontakt na servis, ať každý hned ví, komu volat */
+function issueTile(edit){const L=issuesB().filter(i=>!i.solution&&i.date<=ui.date).sort((a,b)=>a.date.localeCompare(b.date));
+  const nosvc=L.filter(i=>{const dv=devById(i.deviceId);return dv&&!(dv.svc&&dv.svc.tel)}).length;
+  const body=L.map(i=>{const dv=devById(i.deviceId),sv=dv&&dv.svc,tel=sv&&(sv.tel||'').replace(/\s/g,'');
+    return `<div class="fire-row bad"><div class="grow">${brTagOf(dv||i)}<b>${esc(i.deviceName||'Závada')}</b> – ${esc(i.description)} <span class="small">· nahlásil(a) ${esc(empName(i.by))} · otevřená ${issueAge(i)}</span>
+      <div class="small" style="margin-top:4px">${sv&&(sv.name||sv.tel)?`🛠 Servis: <b>${esc(sv.name||'')}</b> ${tel?`<a class="btn sm" href="tel:${esc(tel)}" data-act="noop">📞 ${esc(sv.tel)}</a>`:''}`:dv?`🛠 Kontakt na servis chybí${edit?` – <button class="link" data-act="dev-edit" data-id="${dv.id}" style="padding:0">doplnit</button>`:''}`:''}</div></div>
+      <button class="btn sm primary" data-act="issue-solve" data-id="${i.id}">Vyřešit</button></div>`}).join('')||'<div class="small">Žádná otevřená závada. 👍</div>';
+  return dashTile('issue','🔧 Závady',L.length||'✓',L.length?`${L.length===1?'otevřená závada':L.length<5?'otevřené závady':'otevřených závad'}${nosvc?` · <span class="warn-text">u ${nosvc} chybí kontakt na servis</span>`:''}`:'žádná otevřená závada',L.length?'bad':'',
+    body+tileFoot(`<button class="btn sm" data-act="issue-new">🔧 Nahlásit závadu</button>${edit?'<button class="link" data-act="h-dev">Zařízení a servis</button>':''}`))}
+/** 4 – Dokumenty: kolik podpisů chybí (HACCP, BOZP, požární ochrana, GDPR…), u koho, a nahrát nový / aktualizovaný dokument */
+function docsTile(team){const T=db.trainings, P=team.filter(e=>hrSt(e)==='active'), has=(t,e)=>db.acks.some(a=>a.trainingId===t.id&&a.employeeId===e.id);
+  const miss=P.map(e=>({e,m:T.filter(t=>!has(t,e))})).filter(x=>x.m.length), n=miss.reduce((s,x)=>s+x.m.length,0);
+  const body=(T.length?`<div class="small" style="margin-bottom:6px">${T.map(t=>`${esc(t.title)} <b>${P.filter(e=>has(t,e)).length}/${P.length}</b>`).join(' · ')}</div>`:'<div class="small">Zatím žádné dokumenty.</div>')
+    +miss.map(({e,m})=>`<div class="fire-row warn"><div class="grow">${brTagOf({branchId:empBr(e)})}<b>${esc(e.name)}</b> <span class="small">· ${esc(posName(e)||'')}</span><div class="tags" style="margin-top:4px">${m.map(t=>`<span class="tag bad">✗ ${esc(t.title)}</span>`).join('')}</div></div><button class="btn sm" data-act="emp-go" data-id="${e.id}">Detail</button></div>`).join('')
+    +tileFoot('<button class="btn sm primary" data-act="tr-new">+ Nahrát dokument</button><button class="link" data-act="h-docs">Všechny dokumenty</button>');
+  return dashTile('docs','📄 Dokumenty',n||'✓',n?`${n} ${n===1?'podpis chybí':n<5?'podpisy chybí':'podpisů chybí'} · ${miss.length} ${miss.length===1?'člověk':miss.length<5?'lidé':'lidí'}`:'všichni mají podepsáno',n?'warn':'',body)}
+/** Neobsazená místa ve směnách od dneška do konce měsíce, podle oddělení (stálá směna: oddělení toho, kdo chybí) */
+function monthGaps(br,ym){const c={},L=lanesOf(br);
+  for(const d of monthDays(ym)){if(d<ui.date||closedOn(d))continue;const R=rosterDay(d,br);
+    for(const l of L){const on=R.on.filter(x=>x.lane===l.id);
+      if(l.slot){const k=slotNeed(l.slot,d)-on.length;if(k>0)c[l.slot.dept||'']=(c[l.slot.dept||'']||0)+k}
+      else{let cov=on.filter(x=>x.kind==='ex').length;for(const x of R.off.filter(x=>x.lane==='g')){if(cov>0){cov--;continue}const dp=(empById(x.eid)||{}).dept||'';c[dp]=(c[dp]||0)+1}}}}
+  return c}
+const gapsTxt=c=>deptSecs('ostatní').filter(([k])=>c[k]).map(([k,n])=>`${esc(n)} ${c[k]}`).join(' · ');
+/** 5 – Směny: kolik míst je v měsíci neobsazených (Kuchyň / Restaurace), po rozkliknutí celý rozpis – přidat / odebrat člověka i směnu na konkrétní den */
+function shiftTile(lead){const ym=shYm(), br=lead?shBr():curBr()==='all'?null:curBr(), sum=c=>Object.values(c).reduce((a,b)=>a+b,0);
+  const per=br?null:branches().map(b=>({b,c:monthGaps(b.id,ym)})), c=br?monthGaps(br,ym):per.reduce((t,x)=>{for(const k in x.c)t[k]=(t[k]||0)+x.c[k];return t},{}), n=sum(c), past=ym<ymOf(ui.date);
+  const nav=`<div class="mnav" style="margin-bottom:10px"><button class="icon" data-act="sh-month" data-n="-1" aria-label="Předchozí měsíc">‹</button><b>${ymLabel(ym)}</b><button class="icon" data-act="sh-month" data-n="1" aria-label="Další měsíc">›</button></div>`;
+  const body=nav+(past?'<div class="small">Minulý měsíc – neobsazená místa se počítají jen od dneška dál.</div>':`<div class="small" style="margin-bottom:8px">${n?`Neobsazeno${ym===ymOf(ui.date)?' do konce měsíce':''}: <b>${gapsTxt(c)}</b>`:'Všechno obsazené ✓'}</div>`)
+    +(br?rostTable(br,ym):per.map(({b,c})=>`<div class="ready-row"><div class="grow"><b>🏪 ${esc(b.name)}</b><div class="small">${sum(c)?'neobsazeno: '+gapsTxt(c):'všechno obsazené'}</div></div><button class="btn sm" data-act="br-set" data-id="${b.id}">Otevřít rozpis</button></div>`).join(''))
+    +tileFoot('<button class="link" data-act="tab" data-tab="shifts">Směny – hodiny, nastavení, historie</button>');
+  return dashTile('shifts','📅 Směny',past?'–':n||'✓',past?ymLabel(ym):n?`neobsazeno · ${ymLabel(ym)} · ${gapsTxt(c)}`:`${ymLabel(ym)} · vše obsazené`,n?'warn':'',body)}
+/** Jak lidé plní úkoly v měsíci: jejich přidělené + společné úkoly svého oddělení ve dny, kdy měli směnu (dnešní ještě nesplatné se nepočítají) */
+function teamPerf(P,ym){const rm=recMap(),M={};P.forEach(e=>M[e.id]={n:0,ok:0,rec:0});
+  for(const d of monthDays(ym)){if(d>ui.date)break;const occ=occurrences(d);
+    for(const e of P){const br=empBr(e)||defBr(),sh=onShift(e.id,d),m=M[e.id];
+      for(const o of occ){if(brOf(o.task)!==br)continue;if(!(isMine(o.task,e.id)||(!o.task.assignee&&sh&&deptOk(o.task,e.id))))continue;
+        if(d===ui.date&&!rm[o.key]&&!lateNow(o))continue;m.n++;if(rm[o.key])m.ok++}}}
+  for(const r of db.records)if(M[r.by]&&r.date.slice(0,7)===ym&&r.date<=ui.date)M[r.by].rec++;
+  return M}
+/** 6 – Lidé: rozdělení podle oddělení, plnění úkolů za měsíc (dá se přepnout), úvazek a mzda, upravit profil, přidat / odebrat */
+function peopleTile(team,edit){const ym=ui.pplYm||ymOf(ui.date), P=team.filter(e=>hrSt(e)==='active'), pend=team.filter(e=>hrSt(e)==='pending'), M=teamPerf(P,ym);
+  const tot=Object.values(M).reduce((s,m)=>({n:s.n+m.n,ok:s.ok+m.ok}),{n:0,ok:0}), avg=tot.n?Math.round(tot.ok/tot.n*100):null;
+  const F=fireItems().filter(x=>x.k==='pending'||x.k==='hr');
+  const wage=e=>{const w=hrOf(e).wage;return w?fmtKc(w.v)+(w.per==='h'?'/h':'/měs.'):''};
+  const row=e=>{const m=M[e.id],p=m.n?Math.round(m.ok/m.n*100):null,g=empGroup(e.id);
+    return `<div class="prow"><div class="grow">${brTagOf({branchId:empBr(e)})}<b>${esc(e.name)}</b> <span class="small">· ${esc([posName(e),g&&g.name,ctrS(hrOf(e).contract),wage(e)].filter(Boolean).join(' · '))}</span></div>
+      <span class="pill ${p==null?'muted':pctCls(p)}" title="${m.ok} z ${m.n} úkolů ve směně">${p==null?'bez úkolů':p+' %'}</span><span class="small" style="min-width:86px">${m.ok}/${m.n} úkolů · ${m.rec} zázn.</span>
+      ${edit?`<button class="btn sm" data-act="emp-edit" data-id="${e.id}">Upravit</button>`:''}<button class="btn sm" data-act="${edit?'emp-go':'team-open'}" data-id="${e.id}">Detail</button>${edit?`<button class="sh-x" data-act="hr-archive" data-id="${e.id}" title="Ukončit spolupráci" aria-label="Ukončit spolupráci">✕</button>`:''}</div>`};
+  const cur=ym===ymOf(ui.date);
+  const body=(F.length?F.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')+'<div style="height:8px"></div>':'')
+    +`<div class="mnav" style="margin-bottom:6px"><button class="icon" data-act="ppl-month" data-n="-1" aria-label="Předchozí měsíc">‹</button><b>${ymLabel(ym)}</b><button class="icon" data-act="ppl-month" data-n="1" aria-label="Další měsíc" ${cur?'disabled':''}>›</button></div>
+    <div class="small" style="margin-bottom:4px">Plnění = splněné úkoly, které člověk viděl ve směně (přidělené jemu, jeho partě nebo jeho oddělení)${cur?', do dneška':''}.</div>`
+    +deptSecs('Bez oddělení').map(([k,n])=>{const L=P.filter(e=>(e.dept||'')===k).sort((a,b)=>a.name.localeCompare(b.name,'cs'));return L.length?`<div class="dsec"><div class="dsec-h"><b>${esc(n)}</b><span>${L.length} ${L.length===1?'člověk':L.length<5?'lidé':'lidí'}</span></div>${L.map(row).join('')}</div>`:''}).join('')
+    +(edit?tileFoot('<button class="btn sm primary" data-act="emp-invite">✉ Pozvat odkazem</button><button class="btn sm" data-act="emp-new">+ Přidat ručně</button><button class="link" data-act="dept-open">Oddělení…</button><button class="link" data-act="ppl-go">Evidence a doklady</button>'):'');
+  return dashTile('people','👥 Lidé',P.length,`${P.length===1?'aktivní':'aktivních'}${pend.length?` · <span class="warn-text">${pend.length} čeká na schválení</span>`:''}${avg!=null?` · plnění úkolů ${avg} %`:''}`,pend.length||F.some(x=>x.lvl==='bad')?'warn':'',body)}
 function viewDash(){
   const lead=ui.role!=='owner', d=ui.date, occ=occurrences(d), rm=recMap(), F=fireItems(), done=occ.filter(o=>rm[o.key]).length;
   const shift=groupsB().filter(g=>groupWorks(g,d)).map(g=>g.name);
@@ -1737,7 +1833,8 @@ function viewDash(){
     <div class="sub">${fmtD(d)}${shift.length?' · ve směně: '+esc(shift.join(', ')):''}</div></div>
     <div class="head-actions"><button class="btn" data-act="tab" data-tab="records">📄 Záznamy pro kontrolu</button><button class="btn" data-act="report-open">📧 Report</button></div></div>`;
   /* Dlaždice místo dlouhých karet (připomínka Kuby: na telefonu zabíraly moc místa) – nahoře jen čísla, detail po rozkliknutí */
-  h+=`<div class="tiles">${taskTile('haccp','✅ HACCP checklist','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'))}${taskTile('ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'))}${fireTile(F)}</div>`;
+  const team=lead?reportsOf(ui.me):db.employees.filter(empIn), hx=F.filter(x=>x.k==='temp'||x.k==='yest');
+  h+=`<div class="tiles">${taskTile('haccp','✅ HACCP checklist','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'),'haccp',hx.length?hx.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')+'<div style="height:6px"></div>':'',!lead)}${taskTile('ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'),'ops','',!lead)}${issueTile(!lead)}${lead?'':docsTile(team)}${shiftTile(lead)}${peopleTile(team,!lead)}</div>`;
   if(!lead&&curBr()==='all'&&multiBr()) h+=branchTable();
   if(!lead){h=setupCard()+h;h+=readinessCard();h+=monthCard()}
   h+=`<details class="card"><summary><b>Posledních 7 dní</b></summary><div class="week">${bars}</div><p class="hint">Klepnutím na den ho otevřeš.</p></details>`;
@@ -1794,7 +1891,7 @@ function taskCard(t){{
     const devs=t.deviceIds.map(devById).filter(Boolean), nx=t.active!==false&&nextRun(t,ui.date);
     const kindL=t.kind==='temp'?'🌡 Kontrola teploty':t.steps&&t.steps.length?`☑ Checklist (${bodu(t.steps.length)})`:'☑ Úkol k odškrtnutí';
     return `<div class="card list-item ${t.active===false?'inactive':''}"><div class="li-main"><h3>${esc(t.name)}</h3>
-      <div class="meta"><span class="pill ${taskCat(t)==='haccp'?'ok':'muted'}">${CAT_L[taskCat(t)]}</span> ${kindL} · <b>${freqLabel(t)}</b>${t.freq!=='monthly'?' · '+(t.slots===2?'2× denně (ráno, večer)':'1× denně'):''} · ${esc(assigneeLabel(t))}${grpOf(t)&&grpOf(t).sched!=='any'?' · <span class="hint">jen ve dny, kdy má směnu</span>':''}</div>
+      <div class="meta"><span class="pill ${taskCat(t)==='haccp'?'ok':'muted'}">${CAT_L[taskCat(t)]}</span> ${kindL} · <b>${freqLabel(t)}</b>${t.freq!=='monthly'?' · '+(t.slots===2?'2× denně (ráno, večer)':'1× denně'):''} · ${esc(assigneeLabel(t))}${t.dept?' · <b>'+esc(deptName(t.dept))+'</b>':''}${grpOf(t)&&grpOf(t).sched!=='any'?' · <span class="hint">jen ve dny, kdy má směnu</span>':''}</div>
       ${nx&&nx!==ui.date&&(t.freq==='monthly'||t.days.length<7||grpOf(t))?`<div class="meta">Příště: ${fmtD(nx)} <button class="link" data-act="goto-day" data-d="${nx}">ukázat ten den</button></div>`:''}
       ${devs.length?`<div class="tags">${devs.map(dv=>`<span class="tag">${esc(dv.name)}</span>`).join('')}</div>`:''}</div>
       <div class="li-actions"><label class="toggle"><input type="checkbox" data-change="task-active" data-id="${t.id}" ${t.active!==false?'checked':''}> aktivní</label>
@@ -1824,6 +1921,7 @@ function taskForm(t){
   <label class="f">Kdo to dělá<select name="assignee"><option value="">Kdokoli, kdo má ten den směnu</option>
     ${groupsB().length?`<optgroup label="Skupina (celá parta)">${groupsB().map(g=>`<option value="g:${g.id}" ${'g:'+g.id===t.assignee?'selected':''}>${esc(g.name)}</option>`).join('')}</optgroup>`:''}
     <optgroup label="Konkrétní člověk">${db.employees.filter(e=>hrSt(e)==='active'||e.id===t.assignee).map(e=>`<option value="${e.id}" ${e.id===t.assignee?'selected':''}>${esc(e.name)}${hrSt(e)!=='active'?' (neaktivní)':''}</option>`).join('')}</optgroup></select></label></div>
+  <label class="f">Oddělení – komu se úkol ukáže ${deptSel('dept',t.dept,'Celá provozovna (všem ve směně)')}</label>
   <p class="hint" style="margin:-4px 0 12px">Úkol pro skupinu uvidí jen její členové a objeví se jen ve dny, kdy má skupina podle rozpisu směnu. Rozpis nastavíš v záložce Zaměstnanci.</p>
   <label class="f notemp-field">Body checklistu <small>– každý bod na nový řádek, zaměstnanec je bude odškrtávat</small><textarea name="steps" rows="6" placeholder="Umýt okna a parapety&#10;Vytřít podlahu&#10;Vynést koš">${esc((t.steps||[]).join('\n'))}</textarea></label>
   <label class="f">Poznámka pro zaměstnance <small>– nepovinné, zobrazí se pod „Jak na to“</small><textarea name="instructions" rows="2">${esc(t.instructions)}</textarea></label>
@@ -1846,7 +1944,7 @@ function viewDevices(){
     if(nb.length) used.push('Mrazák: '+vakuL(nb.length));
     const st=dv.type==='fridge'||dv.type==='freezer';
     return `<div class="card list-item"><div class="li-main"><h3>${st?`<button class="sdev-name" data-act="stk-dev-open" data-id="${dv.id}" title="Otevřít obsah">${esc(dv.name)}</button><button class="ed-btn" data-act="dev-rename" data-id="${dv.id}" title="Přejmenovat" aria-label="Přejmenovat">✎</button>`:`<span class="edit-name" data-act="dev-rename" data-id="${dv.id}" title="Přejmenovat">${esc(dv.name)}</span>`}</h3>
-      <div class="meta">${esc((DEVICE_TYPES[dv.type]||DEVICE_TYPES.other).label)} · ${isTempDev(dv)?'limit '+limitLabel(dv)+' · předvoleno '+num(presetOf(dv).toFixed(1))+' °C':'bez měření teploty'}</div>
+      <div class="meta">${esc((DEVICE_TYPES[dv.type]||DEVICE_TYPES.other).label)} · ${isTempDev(dv)?'limit '+limitLabel(dv)+' · předvoleno '+num(presetOf(dv).toFixed(1))+' °C':'bez měření teploty'}${dv.svc?' · 🛠 servis: '+esc([dv.svc.name,dv.svc.tel].filter(Boolean).join(', ')):''}</div>
       ${used.length?`<div class="tags">${used.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:'<div class="meta">Zatím není v žádném úkolu.</div>'}</div>
       <div class="li-actions"><button class="btn sm" data-act="dev-edit" data-id="${dv.id}">Upravit</button><button class="btn sm ghost-bad" data-act="dev-del" data-id="${dv.id}">Smazat</button></div></div>`;
   }).join('');
@@ -1861,6 +1959,9 @@ function devForm(dv){
   <label class="f">Maximální teplota (°C)<input type="number" step="0.5" name="max" value="${dv.max??''}"></label></div>
   <label class="f">Předvolená teplota pro zápis (°C) <small>– zaměstnanec ji jen doladí tlačítky − a +</small><input type="number" step="0.5" name="preset" value="${temp&&isTempDev(dv)?presetOf(dv):''}"></label>
   ${dv.id?'':'<label class="opt"><input type="checkbox" name="intemp" checked> Zařadit do kontroly teplot (ráno a večer)</label>'}</div>
+  <div class="two"><label class="f">Servis – firma nebo technik <small>– nepovinné</small><input type="text" name="svc" value="${esc((dv.svc||{}).name||'')}" placeholder="Např. Chladservis Morava"></label>
+  <label class="f">Telefon na servis<input type="tel" name="svcTel" value="${esc((dv.svc||{}).tel||'')}" placeholder="+420 …"></label></div>
+  <p class="hint" style="margin-top:-4px">Při závadě se kontakt ukáže na Přehledu – každý hned ví, komu zavolat.</p>
   <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="dev-save" data-id="${dv.id||''}">Uložit</button></div>`;
 }
 
@@ -2602,7 +2703,7 @@ const A={
   'ob-exit':()=>{sessionStorage.removeItem(OBKEY);history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0)},
   'biz-rename':()=>{const c=curBr();if(c==='all')return;A['br-edit']({dataset:{id:c}})},
   'report-open':()=>openModal(reportHtml(ui.date),true),
-  'task-new':()=>openModal(taskForm(),true),
+  'task-new':el=>{const ds=(el&&el.dataset)||{};openModal(taskForm(ds.cat||ds.dept?{name:'',kind:'check',deviceIds:[],freq:'weekly',days:ALL_DAYS.slice(),slots:1,assignee:null,instructions:'',steps:[],cat:ds.cat||'haccp',dept:ds.dept||null}:null),true)},
   'task-edit':el=>{const t=db.tasks.find(x=>x.id===el.dataset.id);const d=openModal(taskForm(t),true);d.classList.toggle('kind-temp',t.kind==='temp');d.classList.toggle('freq-monthly',t.freq==='monthly')},
   'days-all':()=>dlg().querySelectorAll('[name="day"]').forEach(c=>c.checked=true),
   'task-save':el=>{
@@ -2613,7 +2714,7 @@ const A={
     if(freq==='weekly'&&!days.length){toast('Vyber aspoň jeden den');return}
     if(kind==='temp'&&!devs.length){toast('U kontroly teploty vyber aspoň jedno zařízení s limitem');return}
     const data={name,kind,deviceIds:devs,freq,days:freq==='weekly'?days:[],nth:Number(val('nth')),mdow:Number(val('mdow')),
-      slots:freq==='weekly'?Number(val('slots')):1,assignee:val('assignee')||null,instructions:val('instructions'),steps,cat:kind==='temp'?'haccp':checked('cat')[0]||'haccp'};
+      slots:freq==='weekly'?Number(val('slots')):1,assignee:val('assignee')||null,instructions:val('instructions'),steps,cat:kind==='temp'?'haccp':checked('cat')[0]||'haccp',dept:val('dept')||null};
     const id=el.dataset.id;
     if(id) Object.assign(db.tasks.find(x=>x.id===id),data); else db.tasks.push(Object.assign({id:uid(),active:true,branchId:newBr()},data));
     save();closeModal();render();toast('Úkol uložen');
@@ -2636,9 +2737,9 @@ const A={
     if(DEVICE_TYPES[type].temp){min=parseFloat(val('min').replace(',','.'));max=parseFloat(val('max').replace(',','.'));
       if(isNaN(min)||isNaN(max)||min>=max){toast('Zadej platný teplotní limit (minimum menší než maximum)');return}
       preset=parseFloat(val('preset').replace(',','.')); if(isNaN(preset)) preset=round1((min+max)/2);}
-    const id=el.dataset.id;
+    const id=el.dataset.id, svc=val('svc')||val('svcTel')?{name:val('svc'),tel:val('svcTel')}:null;
     let msg='Zařízení uloženo';
-    if(id) Object.assign(devById(id),{name,type,min,max,preset}); else {const nid=uid();db.devices.push({id:nid,name,type,min,max,preset,branchId:newBr()});
+    if(id) Object.assign(devById(id),{name,type,min,max,preset,svc}); else {const nid=uid();db.devices.push({id:nid,name,type,min,max,preset,svc,branchId:newBr()});
       if(DEVICE_TYPES[type].temp&&checked('intemp').length){let t=tasksB().find(x=>x.kind==='temp'&&x.active!==false);
         if(!t){const tp=TEMPLATES[0];t={id:uid(),branchId:newBr(),name:tp.name,kind:'temp',deviceIds:[],freq:'weekly',days:tp.days.slice(),nth:1,mdow:1,slots:2,assignee:null,instructions:tp.instructions,steps:[],active:true};db.tasks.push(t)}
         t.deviceIds.push(nid);msg='Uloženo a zařazeno do úkolu „'+t.name+'“'}}
@@ -3815,6 +3916,8 @@ const hL=h=>num(Math.round(h*10)/10)+' h';
 const isWe=d=>dow(d)>=6;
 const grpTime=g=>({from:(g&&g.from)||'10:00',to:(g&&g.to)||'22:00'});
 const slotRuns=(s,d)=>(s.days||ALL_DAYS).includes(dow(d));
+/** Kolik lidí potřebuje vypsaná směna v konkrétní den – majitel / vedoucí může na den směnu přidat, ubrat místo nebo ji zrušit (0) */
+const slotNeed=(s,d)=>{const o=(SH().dayNeed||{})[s.id+'|'+d];return o!=null?o:slotRuns(s,d)?(s.need||1):0};
 const shortName=id=>{const p=plainName(empName(id)).split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]};
 const shortG=g=>g?g.name.replace(/^Skupina\s+/i,'').slice(0,12):'';
 const ymOf=d=>d.slice(0,7);
@@ -3907,17 +4010,18 @@ function rostTable(br,ym){
     let tds='';
     for(const l of L){
       const on=R.on.filter(x=>x.lane===l.id), off=R.off.filter(x=>x.lane===l.id), lab=esc(l.name+(l.time?' '+l.time:''));
-      if(l.slot?!slotRuns(l.slot,d):!on.length&&!off.length){tds+=`<td data-l="${lab}" class="na"><span class="small">—</span></td>`;continue}
+      if(l.slot?!slotNeed(l.slot,d)&&!on.length:!on.length&&!off.length){tds+=`<td data-l="${lab}" class="na">${fut&&mgr&&l.slot&&!closedOn(d)?`<button class="sh-add wide" data-act="sh-need" data-d="${d}" data-l="${l.id}" data-n="1" title="Přidat tuhle směnu na ${fmtShort(d)}" aria-label="Přidat směnu">＋ směna</button>`:'<span class="small">—</span>'}</td>`;continue}
       let c='';
       if(l.id==='g'){const gs=[...new Set(on.filter(x=>x.gid).map(x=>x.gid))];c+=gs.map(id=>`<span class="gtag">${esc(shortG(db.groups.find(g=>g.id===id)))}</span>`).join('')}
       c+=on.map(chip).join('')+off.map(x=>shCanEdit(x.eid)?`<button class="nm off" data-act="sh-restore" data-id="${x.ex.id}" title="Vrátit do směny">${esc(shortName(x.eid))} <small>${esc(x.ex.reason||'')}</small></button>`:`<span class="nm off">${esc(shortName(x.eid))} <small>${esc(x.ex.reason||'')}</small></span>`).join('');
-      const free=l.slot?Math.max(0,l.need-on.length):Math.max(0,off.length-on.filter(x=>x.kind==='ex').length);
+      const need=l.slot?slotNeed(l.slot,d):0, free=l.slot?Math.max(0,need-on.length):Math.max(0,off.length-on.filter(x=>x.kind==='ex').length);
       const of=offs.find(o=>o.date===d&&(o.slotId||'g')===l.id);
       if(of) c+=`<span class="nm fire" title="Volná směna s příplatkem">🔥 ${of.bonus?'+'+of.bonus+' %':'volno'}</span>`+(me&&!mine&&!un&&fut?`<button class="btn sm primary" data-act="sh-take" data-id="${of.id}">Beru</button>`:mgr?`<button class="sh-x" data-act="sh-offer-del" data-id="${of.id}" title="Zrušit nabídku" aria-label="Zrušit nabídku">✕</button>`:'');
       if(free-(of?1:0)>0) c+=`<span class="nm free">${free-(of?1:0)>1?(free-(of?1:0))+'× ':''}volno</span>`;
       if(fut&&sign&&l.slot&&free&&!un&&!on.some(x=>x.eid===me)&&!of) c+=`<button class="btn sm" data-act="sh-sign" data-d="${d}" data-l="${l.id}">＋ Zapsat</button>`;
       if(fut&&mgr){c+=`<button class="sh-add" data-act="sh-add" data-d="${d}" data-l="${l.id}" title="Přidat člověka do směny" aria-label="Přidat do směny">＋</button>`;
-        if(free&&!of) c+=`<button class="sh-add" data-act="sh-offer" data-d="${d}" data-l="${l.id}" title="Vyhlásit volnou směnu s příplatkem" aria-label="Vyhlásit volnou směnu">🔥</button>`}
+        if(free&&!of) c+=`<button class="sh-add" data-act="sh-offer" data-d="${d}" data-l="${l.id}" title="Vyhlásit volnou směnu s příplatkem" aria-label="Vyhlásit volnou směnu">🔥</button>`;
+        if(l.slot) c+=`<button class="sh-add" data-act="sh-need" data-d="${d}" data-l="${l.id}" data-n="1" title="Přidat místo – ten den je potřeba o člověka víc" aria-label="Přidat místo">⊕</button><button class="sh-add" data-act="sh-need" data-d="${d}" data-l="${l.id}" data-n="-1" title="${need>1?'Ubrat místo':'Zrušit směnu'} ${fmtShort(d)}" aria-label="Ubrat místo">⊖</button>`+(need!==((l.slot.days||ALL_DAYS).includes(dow(d))?l.slot.need||1:0)?`<span class="small" title="Změněno jen pro tento den"> (${need} ${need===1?'místo':need<5?'místa':'míst'})</span>`:'')}
       tds+=`<td data-l="${lab}">${c||'<span class="small">—</span>'}</td>`;
     }
     const meTd=sign?`<td data-l="Nemůžu" class="unav">${fut&&!mine?`<button class="unav-b${un?' on':''}" data-act="sh-unav" data-d="${d}" aria-pressed="${un}">${un?'✕ nemůžu':'můžu'}</button>`:mine?'<span class="small">jdu</span>':''}</td>`:'';
@@ -3960,14 +4064,14 @@ function viewShiftsOwner(){
 }
 function freeGaps(br,n){const out=[], L=lanesOf(br), offs=openOffers(br);
   for(let i=0;i<n;i++){const d=addDays(ui.date,i);if(closedOn(d))continue;const R=rosterDay(d,br);
-    for(const l of L){const on=R.on.filter(x=>x.lane===l.id),k=l.slot?(slotRuns(l.slot,d)?l.need-on.length:0):R.off.filter(x=>x.lane==='g').length-on.filter(x=>x.kind==='ex').length;
+    for(const l of L){const on=R.on.filter(x=>x.lane===l.id),k=l.slot?slotNeed(l.slot,d)-on.length:R.off.filter(x=>x.lane==='g').length-on.filter(x=>x.kind==='ex').length;
       if(k>0)out.push({d,l,n:k,of:offs.some(o=>o.date===d&&(o.slotId||'g')===l.id)})}}
   return out}
 /** Hodiny za měsíc z rozpisu: směny, hodiny, víkendy, příplatky, nemoc / OČR / pozdní zrušení, odhad odměny u hodinových úvazků */
 function monthStats(ym,br){const M={}, rt=SH().cfg.rate, get=id=>M[id]||(M[id]={n:0,h:0,we:0,bh:0,pay:0,abs:{},plan:0});
   for(const d of monthDays(ym)){const R=rosterDay(d,br);
     for(const x of R.on){const s=get(x.eid),hh=hrsOf(x.from,x.to);s.n++;s.h+=hh;if(isWe(d))s.we+=hh;if(x.bonus)s.bh+=hh;if(d>ui.date)s.plan+=hh;
-      s.pay+=hh*((rt.same||!isWe(d))?rt.wd:rt.we)*(1+(x.bonus||0)/100)}
+      const w=(hrOf(empById(x.eid)||{}).wage)||null;s.pay+=hh*(w&&w.per==='h'?w.v:(rt.same||!isWe(d))?rt.wd:rt.we)*(1+(x.bonus||0)/100)}
     for(const x of R.off){const s=get(x.eid),r=x.ex.reason||'Jiné';s.abs[r]=(s.abs[r]||0)+1}}
   return M}
 const hoursPeople=(M,br)=>db.employees.filter(e=>M[e.id]||(hrSt(e)==='active'&&(!br||empBr(e)===br))).sort((a,b)=>a.name.localeCompare(b.name,'cs'));
@@ -3976,7 +4080,7 @@ function hoursBlock(br){
   const Z={n:0,h:0,we:0,bh:0,pay:0,abs:{},plan:0}, absT=s=>Object.entries(s.abs).map(([k,v])=>`${esc(k)} ${v}×`).join(', ')||'—';
   const tot={n:0,h:0,pay:0};
   const rows=P.map(e=>{const s=M[e.id]||Z,hr=hourly(e);tot.n+=s.n;tot.h+=s.h;if(hr)tot.pay+=s.pay;
-    return `<tr><td><b>${esc(e.name)}</b>${!br&&multiBr()?`<div class="small">${esc(branchName(e))}</div>`:''}</td><td>${esc(ctrS(hrOf(e).contract))}</td><td>${s.n||'—'}</td><td>${s.h?hL(s.h):'—'}${cur&&s.plan?`<div class="small">z toho plán ${hL(s.plan)}</div>`:''}</td><td>${s.we?hL(s.we):'—'}</td><td>${s.bh?hL(s.bh):'—'}</td><td>${absT(s)}</td><td>${hr?(s.n?fmtKc(s.pay):'—'):'<span class="small">měsíční mzda</span>'}</td></tr>`}).join('');
+    return `<tr><td><b>${esc(e.name)}</b>${!br&&multiBr()?`<div class="small">${esc(branchName(e))}</div>`:''}</td><td>${esc(ctrS(hrOf(e).contract))}</td><td>${s.n||'—'}</td><td>${s.h?hL(s.h):'—'}${cur&&s.plan?`<div class="small">z toho plán ${hL(s.plan)}</div>`:''}</td><td>${s.we?hL(s.we):'—'}</td><td>${s.bh?hL(s.bh):'—'}</td><td>${absT(s)}</td><td>${hr?(s.n?fmtKc(s.pay):'—'):(hrOf(e).wage||{}).per==='m'?fmtKc(hrOf(e).wage.v)+' <span class="small">/ měsíc</span>':'<span class="small">měsíční mzda</span>'}</td></tr>`}).join('');
   return `<div class="card"><div class="sh-head"><div class="mnav"><button class="icon" data-act="sh-month" data-n="-1" aria-label="Předchozí měsíc">‹</button><b>${ymLabel(ym)}</b><button class="icon" data-act="sh-month" data-n="1" aria-label="Další měsíc">›</button></div><button class="btn sm" data-act="sh-csv">⬇ Export do Excelu</button></div>
   <div class="table-wrap"><table><thead><tr><th>Zaměstnanec</th><th>Úvazek</th><th>Směn</th><th>Hodin</th><th>Z toho víkend</th><th>S příplatkem</th><th>Nemoc, OČR, zrušení</th><th>Odměna (odhad)</th></tr></thead>
   <tbody>${rows||'<tr><td colspan="8" class="small">Nikdo.</td></tr>'}</tbody><tfoot><tr><th>Celkem</th><th></th><th>${tot.n}</th><th>${hL(tot.h)}</th><th colspan="3"></th><th>${fmtKc(tot.pay)}</th></tr></tfoot></table></div>
@@ -3999,11 +4103,11 @@ function slotForm(s){s=s||{name:'',from:'17:00',to:'23:00',need:1,days:ALL_DAYS.
   return `<h2>${s.id?'Upravit směnu':'Nová směna pro zápis'}</h2>
   <label class="f">Název<input type="text" name="name" value="${esc(s.name)}" placeholder="Např. Ranní, Večer – bar, Výpomoc v kuchyni"></label>
   <div class="two"><label class="f">Od<input type="time" name="from" value="${esc(s.from)}"></label><label class="f">Do<input type="time" name="to" value="${esc(s.to)}"></label></div>
-  <label class="f">Kolik lidí<input type="number" name="need" min="1" max="20" inputmode="numeric" value="${s.need||1}"></label>
+  <div class="two"><label class="f">Kolik lidí<input type="number" name="need" min="1" max="20" inputmode="numeric" value="${s.need||1}"></label><label class="f">Oddělení${deptSel('dept',s.dept,'— bez oddělení —')}</label></div>
   <div class="field"><span class="lbl">Ve které dny</span><div class="days">${DAYS.map((n,i)=>`<label class="day"><input type="checkbox" name="sday" value="${i+1}" ${(s.days||[]).includes(i+1)?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
   <div class="actions">${s.id?`<button class="btn ghost-bad" data-act="slot-del" data-id="${s.id}" style="margin-right:auto">Smazat</button>`:''}<button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="slot-save" data-id="${s.id||''}">Uložit</button></div>`}
 const LOG_A={signup:'se zapsal(a) do směny',cancel:'zrušil(a) zápis',assign:'přidán(a) do směny',remove:'odebrán(a) ze směny',offer:'🔥 vyhlášena volná směna',take:'🔥 vzal(a) volnou směnu',
-  unavail:'si označil(a), že nemůže',avail:'zase může',offerdel:'nabídka volné směny zrušena',restore:'vrácen(a) do směny'};
+  unavail:'si označil(a), že nemůže',needup:'směna navýšena / přidána na den',needdown:'směna ponížena / zrušena na den',avail:'zase může',offerdel:'nabídka volné směny zrušena',restore:'vrácen(a) do směny'};
 function shLogView(br){br=br==='all'?null:br;const S=SH(), L=S.log.filter(x=>!br||!x.branchId||x.branchId===br).slice().reverse().slice(0,100), from=addDays(ui.date,-30), late={};
   for(const x of S.ex) if(!x.on&&x.reason==='Pozdní zrušení'&&x.date>=from&&x.date<=ui.date&&(!br||(x.branchId||defBr())===br)) late[x.eid]=(late[x.eid]||0)+1;
   return (Object.keys(late).length?`<div class="card alert"><b>Pozdní zrušení za 30 dní:</b> ${Object.entries(late).map(([id,n])=>esc(empName(id))+' '+n+'×').join(', ')}</div>`:'')+
@@ -4054,10 +4158,14 @@ function obGroupField(e){const G=db.groups.filter(g=>brOf(g)===empBr(e)); if(!G.
 Object.assign(A,{
   'sh-tab':el=>{ui.shTab=el.dataset.t;render()},
   'sh-month':el=>{ui.shMonth=ymAdd(shYm(),Number(el.dataset.n));render()},
+  'sh-need':el=>{const S=SH(),d=el.dataset.d,sl=slotById(el.dataset.l);if(!sl)return;const cur=slotNeed(sl,d),nv=Math.max(0,Math.min(20,cur+Number(el.dataset.n))),busy=rosterDay(d,brOf(sl)).on.filter(x=>x.lane===sl.id).length;
+    if(nv<busy){toast(`Ve směně je ${lidiL(busy)} – nejdřív někoho odeber (klepni na jméno)`);return}
+    const def=slotRuns(sl,d)?(sl.need||1):0,k=sl.id+'|'+d;S.dayNeed=S.dayNeed||{};if(nv===def)delete S.dayNeed[k];else S.dayNeed[k]=nv;
+    shLog(nv>cur?'needup':'needdown',{date:d,what:sl.name,need:nv,branchId:brOf(sl)});save();render();toast(nv?`${sl.name} ${fmtShort(d)}: ${lidiL(nv)}`:`${sl.name} ${fmtShort(d)} zrušena`)},
   'sh-view':el=>{ui.shView=el.dataset.v;render()},
   'sh-past':()=>{ui.shPast=!ui.shPast;render()},
   'sh-sign':el=>{const S=SH(),d=el.dataset.d,sl=slotById(el.dataset.l),me=ui.me;if(!sl||!me)return;
-    if(rosterDay(d,brOf(sl)).on.filter(x=>x.lane===sl.id).length>=(sl.need||1)){toast('Pozdě – směna je už plná');render();return}
+    if(rosterDay(d,brOf(sl)).on.filter(x=>x.lane===sl.id).length>=slotNeed(sl,d)){toast('Pozdě – směna je už plná');render();return}
     const s={id:uid(),slotId:sl.id,date:d,eid:me,at:ui.date,t:nowTime()};S.signups.push(s);S.unavail=S.unavail.filter(u=>!(u.eid===me&&u.date===d));
     shLog('signup',{eid:me,date:d,what:sl.name,branchId:brOf(sl)});save();render();toast(`Zapsáno: ${fmtD(d)} ${sl.name}. Zrušit můžeš do ${fmtShort(cancelUntil(s))}`)},
   'sh-cancel':el=>{const S=SH(),s=S.signups.find(x=>x.id===el.dataset.id);if(!s)return;
@@ -4068,7 +4176,7 @@ Object.assign(A,{
     if(i>=0){S.unavail.splice(i,1);shLog('avail',{eid:me,date:d,branchId:br})}else{S.unavail.push({eid:me,date:d});shLog('unavail',{eid:me,date:d,branchId:br})}save();render()},
   'sh-take':el=>{const S=SH(),o=S.offers.find(x=>x.id===el.dataset.id),me=ui.me;
     if(!o||o.takenBy||o.off){toast('Pozdě – směnu už někdo vzal');render();return}
-    if(o.slotId&&rosterDay(o.date,o.branchId).on.filter(x=>x.lane===o.slotId).length>=((slotById(o.slotId)||{}).need||1)){toast('Pozdě – směna je už obsazená');render();return}
+    if(o.slotId&&slotById(o.slotId)&&rosterDay(o.date,o.branchId).on.filter(x=>x.lane===o.slotId).length>=slotNeed(slotById(o.slotId),o.date)){toast('Pozdě – směna je už obsazená');render();return}
     o.takenBy=me;o.takenAt={d:ui.date,t:nowTime()};
     if(o.slotId) S.signups.push({id:uid(),slotId:o.slotId,date:o.date,eid:me,at:ui.date,t:nowTime(),bonus:o.bonus,offer:o.id});
     else S.ex.push({id:uid(),eid:me,date:o.date,on:true,branchId:o.branchId,name:o.name,from:o.from,to:o.to,bonus:o.bonus,by:me,d:ui.date,t:nowTime()});
@@ -4120,7 +4228,7 @@ Object.assign(A,{
   'slot-edit':el=>openModal(slotForm(el.dataset.id&&slotById(el.dataset.id))),
   'slot-save':el=>{const name=val('name'),days=checked('sday').map(Number),need=Math.max(1,Math.min(20,parseInt(val('need'))||1)),from=val('from')||'17:00',to=val('to')||'23:00';
     if(!name){fieldErr(dlg().querySelector('[name="name"]'),'Napiš název směny');return}if(!days.length){toast('Vyber aspoň jeden den');return}
-    const s=slotById(el.dataset.id);if(s)Object.assign(s,{name,from,to,need,days});else SH().slots.push({id:uid(),branchId:newBr(),name,from,to,need,days});save();closeModal();render();toast('Směna uložena')},
+    const dept=val('dept')||null,s=slotById(el.dataset.id);if(s)Object.assign(s,{name,from,to,need,days,dept});else SH().slots.push({id:uid(),branchId:newBr(),name,from,to,need,days,dept});save();closeModal();render();toast('Směna uložena')},
   'slot-del':el=>{const S=SH(),s=slotById(el.dataset.id),fut=S.signups.filter(x=>x.slotId===s.id&&x.date>=ui.date);
     if(!confirm(`Smazat směnu „${s.name}“?${fut.length?` Zapsaných je ${lidiL(fut.length)} – jejich budoucí zápisy se zruší.`:''}`))return;
     S.signups=S.signups.filter(x=>!fut.includes(x));s.off=true;save();closeModal();render();toast('Směna smazána – minulé směny zůstávají v hodinách')},
@@ -4163,6 +4271,15 @@ const dragEnd=()=>{if(!_drag)return;const {it,list,moved}=_drag;_drag=null;it.cl
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-drag]'))e.preventDefault()},true);
 /* sbalené / rozbalené lednice a mrazáky si pamatujeme (jen když se nehledá) */
+Object.assign(A,{
+  'dept-open':()=>openModal(deptForm()),
+  'dept-save':()=>{const D=dlg(),del=[...D.querySelectorAll('[data-dept-del]:checked')].map(i=>i.dataset.deptDel);
+    if(del.length&&!confirm(`Smazat ${del.map(deptName).join(', ')}? Úkoly, lidé a směny z ${del.length>1?'nich':'něj'} zůstanou bez oddělení.`))return;
+    D.querySelectorAll('[data-dept]').forEach(i=>{const d=depts().find(x=>x.id===i.dataset.dept),v=i.value.trim();if(d&&v)d.name=v});
+    db.depts=depts().filter(d=>!del.includes(d.id));[...db.employees,...db.tasks,...SH().slots].forEach(x=>{if(del.includes(x.dept))x.dept=null});
+    const nv=val('newDept');if(nv)db.depts.push({id:uid(),name:nv});save();closeModal();render();toast('Oddělení uložena')},
+  'ppl-month':el=>{const cur=ymOf(ui.date),n=ymAdd(ui.pplYm||cur,Number(el.dataset.n));ui.pplYm=n>cur?cur:n;render()},
+});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.tile)(ui.tileOpen=ui.tileOpen||{})[d.dataset.tile]=d.open},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('sdev')||(ui.stockQ||'').trim()||(ui.stockF&&ui.stockF!=='all'))return;
   if(d.open)ui.stockOpen.add(d.dataset.dev);else ui.stockOpen.delete(d.dataset.dev)},true);
@@ -4258,9 +4375,10 @@ Object.assign(A,{
   'deleg-del':el=>{const x=db.hr.deleg.find(d=>d.id===el.dataset.id);db.hr.deleg=db.hr.deleg.filter(d=>d!==x);save();openModal(delegForm(x.from));render()},
   'emp-new':()=>openModal(empForm()),
   'emp-save':el=>{const name=val('name');if(!name){toast('Vyplň jméno');return}
-    const id=el.dataset.id, groupId=val('group')||null, posId=val('pos')||null, contract=val('contract'), pc=checked('perm'), perms={};PERMS.forEach(([k])=>{if(pc.includes(k))perms[k]=true});
-    if(id){const e=empById(id);Object.assign(e,{name,groupId,perms,posId});hrOf(e).contract=contract}
-    else db.employees.push({id:uid(),name,groupId,perms,posId,hr:{status:'active',contract,start:ui.date,q:{},paper:{}}});
+    const id=el.dataset.id, groupId=val('group')||null, posId=val('pos')||null, contract=val('contract'), dept=val('dept')||null, pc=checked('perm'), perms={};PERMS.forEach(([k])=>{if(pc.includes(k))perms[k]=true});
+    const wv=parseNum(val('wage')), wage=wv!=null&&wv>0?{v:wv,per:val('wper')||'h'}:null;
+    if(id){const e=empById(id);Object.assign(e,{name,groupId,perms,posId,dept});Object.assign(hrOf(e),{contract,wage})}
+    else db.employees.push({id:uid(),name,groupId,perms,posId,dept,hr:{status:'active',contract,wage,start:ui.date,q:{},paper:{}}});
     save();closeModal();render()}
 });
 Object.assign(C,{
@@ -4276,6 +4394,8 @@ function empForm(e){e=e||{name:'',groupId:null};const r=e.hr||{};return `<h2>${e
   <label class="f">Jméno<input type="text" name="name" value="${esc(e.name)}" placeholder="Např. Karel Svoboda"></label>
   <div class="two"><label class="f">Úvazek<select name="contract">${CONTRACTS.map(([k,l])=>`<option value="${k}" ${r.contract===k?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="f">Pozice<select name="pos"><option value="">— nezařazen(a) —</option>${posOpts(e.posId)}</select></label></div>
+  <div class="two"><label class="f">Oddělení${deptSel('dept',e.dept,'— bez oddělení (vidí všechny úkoly) —')}</label>
+  <label class="f">Mzda <small>– nepovinné</small><span style="display:flex;gap:6px"><input type="text" inputmode="decimal" name="wage" value="${(r.wage||{}).v??''}" placeholder="${r.contract&&r.contract!=='HPP'?'např. 160':'např. 38000'}" style="flex:1"><select name="wper" style="width:auto"><option value="h" ${(r.wage||{}).per==='h'||(!r.wage&&r.contract&&r.contract!=='HPP')?'selected':''}>Kč/h</option><option value="m" ${(r.wage||{}).per==='m'||(!r.wage&&(!r.contract||r.contract==='HPP'))?'selected':''}>Kč/měsíc</option></select></span></label></div>
   <label class="f">Skupina (směny)<select name="group"><option value="">— bez skupiny (vidí vše každý den) —</option>${db.groups.map(g=>`<option value="${g.id}" ${g.id===e.groupId?'selected':''}>${esc(g.name)} – ${esc(schedLabel(g,ui.date))}</option>`).join('')}</select></label>
   <div class="field"><span class="lbl">Oprávnění</span><div class="radios">${PERMS.map(([k,l])=>`<label><input type="checkbox" name="perm" value="${k}" ${e.perms&&e.perms[k]?'checked':''}> ${l}</label>`).join('')}</div>
     <div class="hint" style="margin-top:4px">Obsah mrazáku vidí všichni. Kdo může zadávat vaky, dostává i upozornění na mrazák (každý 1. den v měsíci).</div></div>
