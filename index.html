@@ -62,6 +62,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .verdict b{font-size:18px}
 .pparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .pp-h{display:flex;justify-content:space-between;margin-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:start;margin-bottom:14px}
+.tiles>.card{margin:0}
+.tiles>details[open]{grid-column:1/-1}
+.tile>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.tile-v{margin-left:auto;font-size:24px;font-weight:800}
+.tile-sub{width:100%;font-size:13px;color:var(--muted)}
+.tile-sub .bar{margin-top:6px}
+.tile.warn{border-left:4px solid var(--warn)}
+.tile.bad{border-left:4px solid var(--bad)}
 details.card>summary{cursor:pointer;list-style:none}
 details.card>summary::before{content:"▸ ";color:var(--muted)}
 details.card[open]>summary::before{content:"▾ "}
@@ -1638,12 +1647,11 @@ function monthCard(){
   const R=db.records.filter(r=>r.date>=from&&r.date<=d&&recIn(r)), dev=R.filter(r=>r.ok===false).length;
   const iss=issuesB().filter(i=>i.date>=from&&i.date<=d), sol=iss.filter(i=>i.solution).length;
   const onb=db.employees.filter(e=>{const h=e.hr||{};return h.submitted&&h.submitted.d>=from}).length;
-  const M=stockMoney();
   const k=(v,l)=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   return `<details class="card"><summary><b>Posledních 30 dní v číslech</b></summary><div class="kpis">
     ${k(R.length,'záznamů v deníku')}${k((occN?Math.round(dn/occN*100):100)+' %','úkolů splněno včas')}
     ${k(dev,'odchylek teploty – všechny s nápravným opatřením')}${k(sol+' / '+iss.length,'závad vyřešeno')}
-    ${k(onb,'nástupů přes odkaz bez papírování')}${M.prices?k(fmtKc(M.trash30),'vyhozeno z mrazáku'):''}</div>
+    ${k(onb,'nástupů přes odkaz bez papírování')}</div>
     <p class="hint">Záznamy pro kontrolu máš kdykoli jako PDF během pár sekund.</p></details>`;
 }
 const fmtKc=v=>Math.round(v).toLocaleString('cs-CZ')+' Kč';
@@ -1696,6 +1704,22 @@ function partProgress(occ){const rm=recMap();
     const dn=L.filter(o=>rm[o.key]).length, late=L.filter(lateNow).length, p=Math.round(dn/L.length*100);
     const note=late?`<span class="warn-text">${late} po termínu</span>`:dn===L.length?'✓ hotovo':sl==='Večer'&&isToday()&&nowTime()<EVE_FROM?'od '+EVE_FROM:isToday()?'do '+SLOT_DUE[sl]:'';
     return `<div><div class="pp-h"><b>${PART_L[sl]}</b><span>${dn}/${L.length}</span></div><div class="bar"><span style="width:${p}%"></span></div><div class="small" style="margin-top:4px">${note}</div></div>`}).join('')}
+/** Rozklikávací dlaždice na Přehledu; otevřená se roztáhne přes celou šířku a zůstane otevřená i po překreslení */
+function dashTile(id,title,v,sub,cls,body){
+  return `<details class="card tile ${cls||''}" data-tile="${id}" ${(ui.tileOpen||{})[id]?'open':''}><summary><b>${title}</b><span class="tile-v">${v}</span><span class="tile-sub">${sub}</span></summary>${body}</details>`}
+function taskTile(id,title,what,occ){const rm=recMap(),allBr=curBr()==='all'&&multiBr();
+  const st=o=>stat(o)==='pending'&&lateNow(o)?'missed':stat(o), miss=occ.filter(o=>!rm[o.key]).sort((a,b)=>(st(a)==='missed'?0:1)-(st(b)==='missed'?0:1));
+  const done=occ.length-miss.length, late=miss.filter(o=>st(o)==='missed').length, p=occ.length?Math.round(done/occ.length*100):100;
+  const sub=!occ.length?`${isToday()?'dnes':'v tento den'} žádné ${what}`:`${late?`<span class="warn-text">${late} po termínu</span>`:miss.length?`chybí ${miss.length}`:'✓ vše splněno'} · ${what}<div class="bar"><span style="width:${p}%"></span></div>`;
+  const brTag=o=>{const b=allBr&&branches().find(x=>x.id===brOf(o.task));return b?`<span class="tag">${esc(b.name)}</span> `:''};
+  const body=!occ.length?'<div class="empty">Na tento den tu nic naplánované není.</div>'
+    :`<div class="pparts">${partProgress(occ)}</div><h4 style="margin:14px 0 4px">${miss.length?`Chybí (${miss.length})`:'Všechno splněno ✓'}</h4>`+
+    miss.map(o=>{const s=st(o),l=occLabel(o);return `<div class="fire-row ${s==='missed'?'warn':'info'}"><div class="grow">${brTag(o)}<b>${esc(o.task.name)}</b>${l!=='—'?` <span class="small">· ${esc(l)}</span>`:''} <span class="small">· ${esc(assigneeLabel(o.task))}</span></div>${s==='missed'&&o.date===REAL_TODAY?'<span class="pill bad">Po termínu</span>':pill(s)}</div>`}).join('');
+  return dashTile(id,title,occ.length?`${done}/${occ.length}`:'–',sub,late?'warn':'',body)}
+function fireTile(F){const bad=F.filter(x=>x.lvl==='bad').length;
+  return dashTile('fire','⚠️ K vyřešení',F.length||'✓',F.length?`${bad?`<span class="warn-text">${bad} naléhavé</span> · `:''}závady, odchylky, lidé, mrazák`:'všechno v pořádku',bad?'bad':F.length?'warn':'',
+    F.length?F.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')
+      :'<div class="small">Žádné otevřené závady, odchylky, úkoly po termínu ani lidi k vyřízení.</div>')}
 function viewDash(){
   const lead=ui.role!=='owner', d=ui.date, occ=occurrences(d), rm=recMap(), F=fireItems(), done=occ.filter(o=>rm[o.key]).length;
   const shift=groupsB().filter(g=>groupWorks(g,d)).map(g=>g.name);
@@ -1712,11 +1736,10 @@ function viewDash(){
   let h=`<div class="page-head"><div><h1 ${lead||curBr()==='all'?'':'class="edit-name" data-act="biz-rename" title="Přejmenovat pobočku"'}>${esc(curBr()==='all'?'Všechny pobočky':brName())}</h1>
     <div class="sub">${fmtD(d)}${shift.length?' · ve směně: '+esc(shift.join(', ')):''}</div></div>
     <div class="head-actions"><button class="btn" data-act="tab" data-tab="records">📄 Záznamy pro kontrolu</button><button class="btn" data-act="report-open">📧 Report</button></div></div>`;
-  h+=F.length?`<div class="card"><div class="task-head"><h3>Co je potřeba vyřešit (${F.length})</h3></div>${F.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')}</div>`
-    :`<div class="card verdict"><div class="vd-ico">✅</div><div><b>Všechno v pořádku</b><div class="small">Žádné otevřené závady, odchylky, úkoly po termínu ani lidi k vyřízení.</div></div></div>`;
-  h+=`<div class="card"><div class="task-head"><h3>Úkoly ${isToday()?'dnes':'v tento den'}</h3><span class="count">${done}/${occ.length}</span></div>${occ.length?`<div class="pparts">${partProgress(occ)}</div>`:'<div class="empty">Na tento den nejsou naplánované žádné úkoly.</div>'}</div>`;
+  /* Dlaždice místo dlouhých karet (připomínka Kuby: na telefonu zabíraly moc místa) – nahoře jen čísla, detail po rozkliknutí */
+  h+=`<div class="tiles">${taskTile('haccp','✅ HACCP checklist','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'))}${taskTile('ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'))}${fireTile(F)}</div>`;
   if(!lead&&curBr()==='all'&&multiBr()) h+=branchTable();
-  if(!lead){h=setupCard()+h;h+=readinessCard();if(stockMoney().prices&&can('prices'))h+=`<div class="card"><h3 style="margin-bottom:6px">❄️ Mrazák v korunách</h3>${moneyLine()}</div>`;h+=monthCard()}
+  if(!lead){h=setupCard()+h;h+=readinessCard();h+=monthCard()}
   h+=`<details class="card"><summary><b>Posledních 7 dní</b></summary><div class="week">${bars}</div><p class="hint">Klepnutím na den ho otevřeš.</p></details>`;
   if(occ.length) h+=`<details class="card" id="dayTbl" ${ui.dashOpen?'open':''}><summary><b>Všechny úkoly dne (${occ.length})</b> <span class="small">– problémy nahoře</span></summary><div class="table-wrap"><table><thead><tr><th>Úkol</th><th>Zařízení · směna</th><th>Komu</th><th>Stav</th><th>Výsledek</th><th>Kdo · kdy</th></tr></thead><tbody>
     ${rows.map(({o,s})=>{const r=rm[o.key];return `<tr><td>${esc(o.task.name)}</td><td>${esc(occLabel(o))}</td><td>${o.task.assignee?esc(assigneeLabel(o.task)):'<span class="small">kdokoli</span>'}</td><td>${s==='missed'&&o.date===REAL_TODAY?'<span class="pill bad">Po termínu</span>':pill(s)}</td>
@@ -4140,6 +4163,7 @@ const dragEnd=()=>{if(!_drag)return;const {it,list,moved}=_drag;_drag=null;it.cl
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-drag]'))e.preventDefault()},true);
 /* sbalené / rozbalené lednice a mrazáky si pamatujeme (jen když se nehledá) */
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.tile)(ui.tileOpen=ui.tileOpen||{})[d.dataset.tile]=d.open},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('sdev')||(ui.stockQ||'').trim()||(ui.stockF&&ui.stockF!=='all'))return;
   if(d.open)ui.stockOpen.add(d.dataset.dev);else ui.stockOpen.delete(d.dataset.dev)},true);
 
