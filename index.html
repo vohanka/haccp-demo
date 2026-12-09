@@ -91,8 +91,6 @@ details.card[open]>summary{margin-bottom:10px}
 .kpi{background:#f7f8f6;border-radius:10px;padding:10px 12px}
 .kpi .v{font-size:20px;font-weight:800}
 .kpi .l{font-size:13px;color:var(--muted)}
-.money{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
-.money b{font-size:16px}
 .welcome{text-align:center}
 .welcome .wc-opts{display:grid;gap:12px;margin-top:16px}
 .welcome .wc-opt{border:1px solid #b3bab2;background:#fff;border-radius:14px;padding:16px;text-align:left;cursor:pointer;font:inherit}
@@ -1012,15 +1010,15 @@ function seedShifts(x,today){
 const STOCK_PERMS={e1:{stock:true,catalog:true},e2:{stock:true},e5:{stock:true,catalog:true,prices:true}};
 function seedStock(today){
   const items=[
-    {id:'s1',name:'Krkovice',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2,price:189},
-    {id:'s2',name:'Kachní prsa',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2,price:420},
-    {id:'s3',name:'Hovězí líčka',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2,price:380},
-    {id:'s4',name:'Vepřový bůček',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2,price:169},
-    {id:'s5',name:'Kuřecí stehna',unit:'kg',fridgeDays:3,freezerMonths:3,thawDays:1,price:129},
-    {id:'s6',name:'Jehněčí kolínka',unit:'ks',fridgeDays:5,freezerMonths:4,thawDays:2,price:165},
-    {id:'s7',name:'Losos – filet',unit:'kg',fridgeDays:2,freezerMonths:2,thawDays:1,price:520},
-    {id:'s8',name:'Hovězí vývar',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2,price:60},
-    {id:'s9',name:'Telecí kýta',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2,price:450}];
+    {id:'s1',name:'Krkovice',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2},
+    {id:'s2',name:'Kachní prsa',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2},
+    {id:'s3',name:'Hovězí líčka',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2},
+    {id:'s4',name:'Vepřový bůček',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2},
+    {id:'s5',name:'Kuřecí stehna',unit:'kg',fridgeDays:3,freezerMonths:3,thawDays:1},
+    {id:'s6',name:'Jehněčí kolínka',unit:'ks',fridgeDays:5,freezerMonths:4,thawDays:2},
+    {id:'s7',name:'Losos – filet',unit:'kg',fridgeDays:2,freezerMonths:2,thawDays:1},
+    {id:'s8',name:'Hovězí vývar',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2},
+    {id:'s9',name:'Telecí kýta',unit:'kg',fridgeDays:4,freezerMonths:3,thawDays:2}];
   const flavors=['BBQ marináda','Česnek a tymián','Sůl a pepř','Asijská marináda','Rozmarýn','Medová glazura','Bez ochucení'].map((n,i)=>({id:'f'+(i+1),name:n}));
   const bags=[]; let n=1;
   // várka: cnt vaků; states = stav každého vaku [stav, zařízení, od kdy]
@@ -1177,6 +1175,7 @@ function ensureExtras(x){let ch=false;const demo=!x.setup&&!(x.business&&x.busin
       if(!T.some(t=>t.id==='tr3'))T.push({id:'tr3',title:'Požární ochrana – poučení zaměstnanců',body:'Toto je vzorový text pro demo. Skutečné znění dodá odborně způsobilá osoba v požární ochraně.\n\nKde jsou hasicí přístroje a únikové cesty, jak ohlásit požár (150 / 112) a jak bezpečně zacházet s fritézou a plynem.'});
       if(!T.some(t=>t.id==='tr4'))T.push({id:'tr4',title:'GDPR – ochrana osobních údajů',body:'Toto je vzorový text pro demo.\n\nJak zacházíme s osobními údaji zaměstnanců a hostů (rezervace, věrnostní program), co nesmí odejít mimo firmu a komu hlásit únik údajů.'});
       for(const [tr,ids] of [['tr3',['e1','e2','e4','e5','e9','e10']],['tr4',['e1','e2','e5','e9']]])for(const id of ids)if(x.employees.some(e=>e.id===id)&&!A.some(a=>a.trainingId===tr&&a.employeeId===id))A.push({trainingId:tr,employeeId:id,date:day(30),time:'10:00'})}}
+  if(!x.noPrices){x.noPrices=1;ch=true;((x.stock||{}).items||[]).forEach(i=>{delete i.price})}
   return ch}
 function loadDb(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===3){x.progress=x.progress||{};if(!x.stock){addStock(x);localStorage.setItem(KEY,JSON.stringify(x))}if(!x.hr){hrSeed(x,REAL_TODAY);localStorage.setItem(KEY,JSON.stringify(x))}if(!x.brSeed&&!x.setup){seedBranch2(x,REAL_TODAY);x.brSeed=1;localStorage.setItem(KEY,JSON.stringify(x))}if(!x.sh){if(x.setup||(x.business&&x.business.since))x.sh=emptySh();else seedShifts(x,REAL_TODAY);localStorage.setItem(KEY,JSON.stringify(x))}return x}}catch(e){}return null}
 let ui={role:'staff',me:null,tab:{staff:'today',owner:'dash'},showAll:false};
@@ -1324,7 +1323,7 @@ function viewSettings(){
   <div class="card"><h3>🍳 Oddělení (${depts().length})</h3><div class="meta">${depts().map(d=>esc(d.name)).join(", ")||"zatím žádné"}</div><div class="actions"><button class="btn sm" data-act="dept-open">Upravit</button></div><p class="hint">Kuchyň, restaurace… Úkol pro oddělení vidí jen jeho lidé; na Přehledu jsou úkoly, lidé a neobsazené směny rozdělené podle oddělení.</p></div>
   <div class="card"><h3>📝 Šablony smluv</h3><div class="meta">DPP, HPP… údaje zaměstnance se doplní samy.</div>
     <div class="actions"><button class="btn sm" data-act="tpl-list">Otevřít šablony</button></div></div>
-  <div class="card"><h3>📚 Číselníky mrazáku</h3><div class="meta">Suroviny, lhůty, ceny a ochucení.</div>
+  <div class="card"><h3>📚 Číselníky mrazáku</h3><div class="meta">Suroviny, lhůty, kg nebo ks a ochucení.</div>
     <div class="actions"><button class="btn sm" data-act="stk-cat">Otevřít číselníky</button></div></div>
   <div class="card"><h3>🩺 Zdravotní průkazy</h3><div class="meta">${healthOn()?'Hlídá se: zaměstnanec ho zadá při registraci, platnost se hlídá a je v balíčku pro kontrolu.':'Nehlídají se – v registraci, upozorněních ani v balíčku pro kontrolu nejsou.'}</div>
     <div class="actions"><button class="btn sm" data-act="health-toggle">${healthOn()?'Přestat hlídat':'Zapnout hlídání'}</button></div></div>
@@ -1680,12 +1679,6 @@ function monthCard(){
     <p class="hint">Záznamy pro kontrolu máš kdykoli jako PDF během pár sekund.</p></details>`;
 }
 const fmtKc=v=>Math.round(v).toLocaleString('cs-CZ')+' Kč';
-/** Peníze v mrazáku: hodnota zásob, vyhozeno za 30 dní, vaky přes limit */
-function stockMoney(){const from=addDays(ui.date,-29), val=L=>L.reduce((s,b)=>s+(bagValue(b)||0),0), al=stockAlerts();
-  const liveB=bagsB().filter(live), trash=bagsB().filter(b=>b.state==='trash'&&(b.stateDate||'')>=from);
-  return {prices:db.stock.items.some(i=>i.price!=null),stock:val(liveB),trash30:val(trash),trashN:trash.length,late:val([...al.old,...al.thaw]),lateN:al.old.length+al.thaw.length}}
-function moneyLine(){const M=stockMoney();if(!M.prices)return '';
-  return `<div class="money"><span>Zásoby <b>${fmtKc(M.stock)}</b></span><span>Vyhozeno za 30 dní <b class="${M.trash30?'warn-text':''}">${fmtKc(M.trash30)}</b>${M.trashN?` (${vakuL(M.trashN)})`:''}</span>${M.lateN?`<span>Čeká na řešení <b class="warn-text">${fmtKc(M.late)}</b> (${vakuL(M.lateN)})</span>`:''}</div>`}
 /** Co hoří: seřazený seznam věcí k vyřešení, každá s jedním tlačítkem. Majitel vidí celou firmu, vedoucí svůj tým. */
 /** U „všech poboček“ poskládané z jednotlivých poboček – s názvem pobočky a tlačítkem, které ji rovnou otevře */
 function fireItems(){
@@ -2847,7 +2840,7 @@ Object.assign(A,{'rec-pdf':actRecPdf,'pdf-share':actPdfShare,'pdf-dl':actPdfDl})
 const ST_LBL={fridge:'v lednici',freezer:'v mrazáku',thaw:'rozmrazuje se',used:'spotřebováno',trash:'vyhozeno'};
 const ACT_LBL={fridge:'Zavakuováno, uloženo do lednice',freeze:'Do mrazáku',thaw:'Vyndáno – rozmrazuje se',used:'Spotřebováno',trash:'Vyhozeno',
   mute:'🔕 Vím o tom – upozornění ztlumeno',unmute:'🔔 Upozornění znovu zapnuto'};
-const PERMS=[['stock','Mrazák: zadávat, přesouvat a vyndávat vaky'],['catalog','Upravovat číselníky (suroviny, ochucení)'],['prices','Vidět ceny a dělat inventuru']];
+const PERMS=[['stock','Mrazák: zadávat, přesouvat a vyndávat vaky'],['catalog','Upravovat číselníky (suroviny, ochucení)'],['prices','Dělat inventuru (PDF se stavy zásob)']];
 const TRASH_WHY=['Prošlé – leželo moc dlouho','Spálené mrazem','Porušený obal','Nevoní / vypadá divně'];
 function addMonths(d,n){const x=parseD(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return ds(x)}
 const dDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
@@ -2864,7 +2857,7 @@ const codeOf=n=>'M-'+String(n).padStart(4,'0');
 /** Číslo ze štítku: „61“, „m61“ i „M-0061“ → M-0061. Cizí QR kódy (např. z koupené role) zůstanou, jak jsou. */
 const normCode=s=>{s=String(s||'').trim();const m=s.match(/^m?-?\s*(\d{1,6})$/i);return m?codeOf(Number(m[1])):s};
 const sItem=id=>db.stock.items.find(x=>x.id===id);
-const bagItem=b=>sItem(b.itemId)||{name:b.itemName||'Neznámá surovina',unit:b.unit,fridgeDays:5,freezerMonths:3,thawDays:2,price:null};
+const bagItem=b=>sItem(b.itemId)||{name:b.itemName||'Neznámá surovina',unit:b.unit,fridgeDays:5,freezerMonths:3,thawDays:2};
 const bagName=b=>bagItem(b).name;
 const svL=sv=>sv?'sous vide'+(sv.t||sv.h?' '+[sv.t?num(sv.t)+' °C':'',sv.h?num(sv.h)+' h':''].filter(Boolean).join(' / '):''):'';
 const bagTitle=b=>[bagName(b),b.flavor,b.sv?'sous vide':''].filter(Boolean).join(' · ');
@@ -2911,8 +2904,7 @@ function stockNudge(owner){
 function viewStock(){
   const al=stockAlerts(), canS=can('stock');
   let h=`<div class="page-head"><div><h1>Mrazák a lednice</h1><div class="sub">Zavakuované suroviny – co kde je, od kdy a kolik. Vak načteš QR kódem ze štítku.</div></div>
-    <div class="head-actions">${canS?'<button class="btn" data-act="stk-batch">+ Nová várka</button>':''}<button class="btn primary" data-act="stk-scan">📷 Načíst QR</button></div></div>`+
-    (can('prices')&&stockMoney().prices?`<div class="card" style="padding:10px 14px">${moneyLine()}</div>`:'');
+    <div class="head-actions">${canS?'<button class="btn" data-act="stk-batch">+ Nová várka</button>':''}<button class="btn primary" data-act="stk-scan">📷 Načíst QR</button></div></div>`;
   const tools=[canS?'<button class="btn sm" data-act="stk-labels">🏷 Štítky s QR (PDF)</button>':'',
     can('prices')?'<button class="btn sm" data-act="stk-inv">📋 Inventura (PDF)</button>':'',
     can('catalog')?'<button class="btn sm" data-act="stk-cat">📚 Číselníky</button>':''].filter(Boolean);
@@ -3074,7 +3066,7 @@ const stkBatchNext=el=>{
   if(!it&&!can('catalog')){toast(`„${name}“ není v číselníku – vyber ze seznamu. Nové suroviny přidává majitel.`);return}
   if(flavor&&!fl&&!can('catalog')){toast(`Ochucení „${flavor}“ není v číselníku – vyber ze seznamu, nebo nech prázdné.`);return}
   const added=[];
-  if(!it){it={id:uid(),name,unit,fridgeDays:5,freezerMonths:3,thawDays:2,price:null};db.stock.items.push(it);added.push(name)}
+  if(!it){it={id:uid(),name,unit,fridgeDays:5,freezerMonths:3,thawDays:2};db.stock.items.push(it);added.push(name)}
   if(flavor&&!fl){fl={id:uid(),name:flavor};db.stock.flavors.push(fl);added.push(flavor)}
   if(added.length){save();toast('Přidáno do číselníku: '+added.join(', '))}
   const sv=checked('sv').length?{t:parseNum(val('svt')),h:parseNum(val('svh'))}:null;
@@ -3226,14 +3218,11 @@ function invForm(){
   return `<h2>📋 Inventura</h2><p class="hint" style="margin-top:-6px">Seznam obsahu lednic a mrazáků k datu ${fmtDMY(ui.date)}. Při inventuře se kontroluje jen namátkou podle čísel štítků – nic se nemusí vyndávat a převažovat.</p>
   <div class="field"><span class="lbl">Které lednice a mrazáky</span><div class="checks">${devs.map(d=>`<label class="ck"><input type="checkbox" name="idev" value="${d.id}" checked> ${esc(d.name)}</label>`).join('')}</div></div>
   <div class="field"><span class="lbl">Co v PDF má být</span><div class="radios">
-    <label><input type="checkbox" name="iopt" value="price" checked> Ceny a hodnota zásob v Kč</label>
     <label><input type="checkbox" name="iopt" value="bags" checked> Jednotlivé vaky s čísly štítků a políčkem na odškrtnutí</label></div></div>
-  <p class="hint">Ceny se berou z číselníku surovin (Kč za kg nebo za kus).</p>
+  <p class="hint">V PDF jsou jen stavy – kolik vaků a kolik kg nebo porcí (ks) od každé suroviny.</p>
   <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="stk-inv-pdf">📄 Vytvořit PDF</button></div>`;
 }
-function bagValue(b){const it=bagItem(b);return it.price!=null&&(it.unit||'kg')===b.unit?it.price*b.qty:null}
-const kc=v=>v==null?'—':Math.round(v).toLocaleString('cs-CZ').replace(/\s/g,' ')+' Kč';
-function buildInventory(fonts,devIds,price,withBags){
+function buildInventory(fonts,devIds,withBags){
   const doc=pdfNew(fonts,'portrait'), W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
   const st={font:'DejaVu',fontSize:8.5,cellPadding:1.6,overflow:'linebreak',lineColor:[227,230,225],lineWidth:0.1};
   const hs={font:'DejaVu',fontStyle:'bold',fillColor:[29,111,71],textColor:255};
@@ -3242,20 +3231,17 @@ function buildInventory(fonts,devIds,price,withBags){
   doc.setFont('DejaVu','bold');doc.setFontSize(16);doc.text('Inventura – '+brName(),14,16);
   doc.setFont('DejaVu','normal');doc.setFontSize(9);doc.setTextColor(105,113,108);
   doc.text(`Stav k ${fmtD(ui.date)} · vytvořeno ${fmtD(REAL_TODAY)} ${nowTime()} · zavakuované suroviny v lednicích a mrazácích`,14,22);
-  let y=32, grand=0, grandOk=true;
+  let y=32; const all=[];
   for(const id of devIds){
-    const d=devById(id), L=db.stock.bags.filter(b=>live(b)&&b.deviceId===id); if(!d) continue;
+    const d=devById(id), L=db.stock.bags.filter(b=>live(b)&&b.deviceId===id); if(!d) continue; all.push(...L);
     head(`${d.name} – ${L.length?vakuL(L.length)+', '+sumL(L):'prázdné'}`,y);
     const G=groupBags(L);
-    const body=G.map(g=>{const vals=g.map(bagValue),ok=vals.every(v=>v!=null),sum=vals.reduce((s,v)=>s+(v||0),0),it=bagItem(g[0]);
-      if(ok)grand+=sum;else grandOk=false;
-      const lt=g.find(bagLate);
-      return [bagName(g[0]),g[0].flavor||'',g[0].sv?'ano':'',String(g.length),sumL(g),fmtShort(g[0].vacDate)+(lt?' – '+lateLbl(lt):''),
-        ...(price?[it.price!=null?kc(it.price)+'/'+(it.unit||'kg'):'—',ok?kc(sum):'—']:[])]});
+    const body=G.map(g=>{const lt=g.find(bagLate);
+      return [bagName(g[0]),g[0].flavor||'',g[0].sv?'ano':'',String(g.length),sumL(g),fmtShort(g[0].vacDate)+(lt?' – '+lateLbl(lt):'')]});
     doc.autoTable({startY:y+3,styles:st,headStyles:hs,margin:{left:14,right:14},
-      head:[['Surovina','Ochucení','Sous vide','Vaků','Množství','Nejstarší',...(price?['Cena','Hodnota']:[])]],
-      body:body.length?body:[['Prázdné','','','','','',...(price?['','']:[])]],
-      columnStyles:{2:{cellWidth:16},3:{cellWidth:12,halign:'right'},4:{halign:'right'},...(price?{6:{halign:'right'},7:{halign:'right'}}:{})}});
+      head:[['Surovina','Ochucení','Sous vide','Vaků','Množství (kg / ks)','Nejstarší']],
+      body:body.length?body:[['Prázdné','','','','','']],
+      columnStyles:{2:{cellWidth:16},3:{cellWidth:12,halign:'right'},4:{halign:'right'}}});
     y=next(9);
     if(withBags&&L.length){
       const rows=G.flat();
@@ -3267,7 +3253,7 @@ function buildInventory(fonts,devIds,price,withBags){
       y=next(10);
     }
   }
-  if(price){head(`Hodnota zásob celkem: ${kc(grand)}${grandOk?'':' (bez položek bez ceny)'}`,y);y+=8}
+  if(devIds.length>1&&all.length){head(`Celkem: ${vakuL(all.length)}, ${sumL(all)}`,y);y+=8}
   doc.setFont('DejaVu','normal');doc.setFontSize(9);doc.setTextColor(27,33,30);
   if(y>H-30){doc.addPage();y=20}
   doc.text('Inventuru provedl(a): ...........................................   Datum a podpis: ...........................................',14,y+8);
@@ -3280,17 +3266,17 @@ const stkInvPdf=async el=>{
   const devIds=checked('idev'), opt=checked('iopt'), lbl=el.textContent;
   if(!devIds.length){toast('Vyber aspoň jednu lednici nebo mrazák');return}
   try{el.disabled=true;el.textContent='Připravuji PDF…';
-    const out=buildInventory(await pdfPrep(),devIds,opt.includes('price')&&can('prices'),opt.includes('bags')); closeModal(); deliverPdf(out);
+    const out=buildInventory(await pdfPrep(),devIds,opt.includes('bags')); closeModal(); deliverPdf(out);
   }catch(e){el.disabled=false;el.textContent=lbl;toast('PDF se nepodařilo vytvořit – zkontroluj připojení k internetu')}
 };
 
-/* ---- Číselníky: suroviny (lhůty, cena) a ochucení ---- */
+/* ---- Číselníky: suroviny (lhůty) a ochucení ---- */
 function catRows(){
-  const q=(ui.catQ||'').trim().toLowerCase(), P=can('prices');
+  const q=(ui.catQ||'').trim().toLowerCase();
   const L=db.stock.items.filter(i=>!q||i.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'cs'));
   return L.map(i=>{const n=db.stock.bags.filter(b=>live(b)&&b.itemId===i.id).length;
     return `<button class="bagrow cat-row" data-act="stk-item-edit" data-id="${i.id}"><span class="grow"><b>${esc(i.name)}</b>${n?` <span class="hint">· ${vakuL(n)} na skladě</span>`:''}
-      <span class="small">lednice → mrazák po ${dniL(i.fridgeDays)} · mrazák max. ${mesL(i.freezerMonths)} · rozmrazené ${dniL(i.thawDays)}${P?' · '+(i.price!=null?kc(i.price)+' / '+(i.unit||'kg'):'bez ceny'):''}</span></span><span class="chev">›</span></button>`}).join('')
+      <span class="small">lednice → mrazák po ${dniL(i.fridgeDays)} · mrazák max. ${mesL(i.freezerMonths)} · rozmrazené ${dniL(i.thawDays)} · počítá se v ${i.unit==='ks'?'ks / porcích':'kg'}</span></span><span class="chev">›</span></button>`}).join('')
     ||`<div class="hint" style="padding:10px 0">Nic neodpovídá filtru.</div>`;
 }
 function catForm(){
@@ -3305,15 +3291,14 @@ function catForm(){
   <div class="actions"><button class="btn" data-act="close">Zavřít</button></div>`;
 }
 function itemForm(it){
-  const O=ui.role==='owner', P=can('prices');
-  it=it||{name:'',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2,price:null};
+  const O=ui.role==='owner';
+  it=it||{name:'',unit:'kg',fridgeDays:5,freezerMonths:3,thawDays:2};
   return `<h2>${it.id?'Upravit surovinu':'Nová surovina'}</h2>
   <label class="f">Název<input type="text" name="name" value="${esc(it.name)}" placeholder="Např. Krkovice"></label>
   <div class="two"><label class="f">Z lednice do mrazáku po (dnech)<input type="text" inputmode="numeric" name="fd" value="${it.fridgeDays}"></label>
     <label class="f">V mrazáku nejdéle (měsíců)${O?'':' <small>– mění majitel</small>'}<input type="text" inputmode="numeric" name="fm" value="${it.freezerMonths}" ${O?'':'disabled'}></label></div>
   <div class="two"><label class="f">Rozmrazené spotřebovat do (dnů)<input type="text" inputmode="numeric" name="td" value="${it.thawDays}"></label>
     <div class="field"><span class="lbl">Počítá se v</span><div class="radios row-radios"><label><input type="radio" name="unit" value="kg" ${it.unit!=='ks'?'checked':''}> kg</label><label><input type="radio" name="unit" value="ks" ${it.unit==='ks'?'checked':''}> ks / porce</label></div></div></div>
-  ${P?`<label class="f">Cena (Kč za kg nebo kus) <small>– nepovinné, pro inventuru</small><input type="text" inputmode="decimal" name="price" value="${it.price??''}"></label>`:''}
   <div class="actions">${it.id?`<button class="btn ghost-bad" data-act="stk-item-del" data-id="${it.id}" style="margin-right:auto">Smazat</button>`:''}<button class="btn" data-act="stk-cat">Zpět</button><button class="btn primary" data-act="stk-item-save" data-id="${it.id||''}">Uložit</button></div>`;
 }
 const stkItemSave=el=>{
@@ -3323,8 +3308,7 @@ const stkItemSave=el=>{
   const int=(n,def)=>{const v=parseNum(val(n));return v!=null&&v>=0?Math.round(v):def};
   const data={name,unit:checked('unit')[0]||'kg',fridgeDays:int('fd',5),thawDays:int('td',2)};
   if(ui.role==='owner') data.freezerMonths=Math.max(1,int('fm',3));
-  if(can('prices')){const p=parseNum(val('price'));data.price=p!=null&&p>=0?p:null}
-  if(ex) Object.assign(ex,data); else db.stock.items.push(Object.assign({id:uid(),freezerMonths:3,price:null},data));
+  if(ex) Object.assign(ex,data); else db.stock.items.push(Object.assign({id:uid(),freezerMonths:3},data));
   save(); render(); openModal(catForm(),true); toast('Uloženo');
 };
 
@@ -3359,7 +3343,7 @@ Object.assign(A,{
   'stk-bag':el=>{const b=db.stock.bags.find(x=>x.id===el.dataset.id), pop=el.closest('.devpop');if(!b)return;openBag(b,false);
     if(pop){const d=devById(pop.dataset.dev);dlg().insertAdjacentHTML('afterbegin',`<button class="link" data-act="stk-dev-open" data-id="${d.id}" style="padding-left:0;margin-bottom:6px">‹ Zpět na ${esc(d.name)}</button>`)}},
   'pop-open':el=>{const on=!!el.dataset.on;document.querySelectorAll('#modal .sgrp').forEach(x=>x.open=on);ui.devPopOpen=on},
-  'pop-pdf':el=>pdfRun(el,f=>buildInventory(f,[el.dataset.id],can('prices'),true)),
+  'pop-pdf':el=>pdfRun(el,f=>buildInventory(f,[el.dataset.id],true)),
   'stk-dev-open':(el,e)=>{if(e)e.preventDefault();ui.devQ='';ui.devPopOpen=false;openModal(devPopHtml(el.dataset.id),true)},
   'stk-do':stkDo,
   'undo-last':()=>{const f=undoFn;hideUndo();if(f)f()},
