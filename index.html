@@ -74,6 +74,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tile-sub{width:100%;font-size:13px;color:var(--muted)}
 .tile-sub .bar{margin-top:6px}
 .tile.warn{border-left:4px solid var(--warn)}
+.tlink{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tlink::before{content:"→";color:var(--accent);font-weight:800}
+.tlink:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tile>summary::before{color:var(--accent);font-weight:800}
+.tiles-legend{font-size:12px;color:var(--muted);margin:-6px 0 12px;display:flex;gap:14px;flex-wrap:wrap}.tiles-legend b{color:var(--accent)}
 .tile.bad{border-left:4px solid var(--bad)}
 details.card>summary{cursor:pointer;list-style:none}
 details.card>summary::before{content:"▸ ";color:var(--muted)}
@@ -1757,6 +1762,8 @@ function deptForm(){return `<h2>Oddělení</h2><p class="hint" style="margin-top
 function dashTile(id,title,v,sub,cls,body){
   return `<details class="card tile ${cls||''}" data-tile="${id}" ${(ui.tileOpen||{})[id]?'open':''}><summary><b>${title}</b><span class="tile-v">${v}</span><span class="tile-sub">${sub}</span></summary>${body}</details>`}
 const tileFoot=h=>`<div class="tile-foot">${h}</div>`;
+/** Dlaždice-odkaz: klik otevře stránku s detaily (→). Rozbalovací dlaždice mají ▸. */
+const linkTile=(title,v,sub,cls,attrs)=>`<button class="card tile tlink ${cls||''}" ${attrs} title="Otevřít"><b>${title}</b><span class="tile-v">${v}</span><span class="tile-sub">${sub}</span></button>`;
 const allBrV=()=>curBr()==='all'&&multiBr();
 const brTagOf=x=>{const b=allBrV()&&branches().find(y=>y.id===brOf(x));return b?`<span class="tag">${esc(b.name)}</span> `:''};
 /** 1, 2 – HACCP / Denní checklist: nahoře splněno z kolika po odděleních, po rozkliknutí každé oddělení zvlášť s tím, co chybí, a + Přidat úkol */
@@ -1786,10 +1793,7 @@ function issueTile(edit){const L=issuesB().filter(i=>!i.solution&&i.date<=ui.dat
 /** 4 – Dokumenty: kolik podpisů chybí (HACCP, BOZP, požární ochrana, GDPR…), u koho, a nahrát nový / aktualizovaný dokument */
 function docsTile(team){const T=db.trainings, P=team.filter(e=>hrSt(e)==='active'), has=(t,e)=>db.acks.some(a=>a.trainingId===t.id&&a.employeeId===e.id);
   const miss=P.map(e=>({e,m:T.filter(t=>!has(t,e))})).filter(x=>x.m.length), n=miss.reduce((s,x)=>s+x.m.length,0);
-  const body=(T.length?`<div class="small" style="margin-bottom:6px">${T.map(t=>`${esc(t.title)} <b>${P.filter(e=>has(t,e)).length}/${P.length}</b>`).join(' · ')}</div>`:'<div class="small">Zatím žádné dokumenty.</div>')
-    +miss.map(({e,m})=>`<div class="fire-row warn"><div class="grow">${brTagOf({branchId:empBr(e)})}<b>${esc(e.name)}</b> <span class="small">· ${esc(posName(e)||'')}</span><div class="tags" style="margin-top:4px">${m.map(t=>`<span class="tag bad">✗ ${esc(t.title)}</span>`).join('')}</div></div><button class="btn sm" data-act="emp-go" data-id="${e.id}">Detail</button></div>`).join('')
-    +tileFoot('<button class="btn sm primary" data-act="tr-new">+ Nahrát dokument</button><button class="link" data-act="h-docs">Všechny dokumenty</button>');
-  return dashTile('docs','📄 Dokumenty',n||'✓',n?`${n} ${n===1?'podpis chybí':n<5?'podpisy chybí':'podpisů chybí'} · ${miss.length} ${miss.length===1?'člověk':miss.length<5?'lidé':'lidí'}`:'všichni mají podepsáno',n?'warn':'',body)}
+  return linkTile('📄 Dokumenty',n||'✓',n?`${n} ${n===1?'podpis chybí':n<5?'podpisy chybí':'podpisů chybí'} · ${miss.length} ${miss.length===1?'člověk':miss.length<5?'lidé':'lidí'}`:'všichni mají podepsáno',n?'warn':'','data-act="h-docs"')}
 /** Neobsazená místa ve směnách od dneška do konce měsíce, podle oddělení (stálá směna: oddělení toho, kdo chybí) */
 function monthGaps(br,ym){const c={},L=lanesOf(br);
   for(const d of monthDays(ym)){if(d<ui.date||closedOn(d))continue;const R=rosterDay(d,br);
@@ -1800,12 +1804,8 @@ function monthGaps(br,ym){const c={},L=lanesOf(br);
 const gapsTxt=c=>deptSecs('ostatní').filter(([k])=>c[k]).map(([k,n])=>`${esc(n)} ${c[k]}`).join(' · ');
 /** 5 – Směny: kolik míst je v měsíci neobsazených (Kuchyň / Restaurace), po rozkliknutí celý rozpis – přidat / odebrat člověka i směnu na konkrétní den */
 function shiftTile(lead){const ym=shYm(), br=lead?shBr():curBr()==='all'?null:curBr(), sum=c=>Object.values(c).reduce((a,b)=>a+b,0);
-  const per=br?null:branches().map(b=>({b,c:monthGaps(b.id,ym)})), c=br?monthGaps(br,ym):per.reduce((t,x)=>{for(const k in x.c)t[k]=(t[k]||0)+x.c[k];return t},{}), n=sum(c), past=ym<ymOf(ui.date);
-  const nav=`<div class="mnav" style="margin-bottom:10px"><button class="icon" data-act="sh-month" data-n="-1" aria-label="Předchozí měsíc">‹</button><b>${ymLabel(ym)}</b><button class="icon" data-act="sh-month" data-n="1" aria-label="Další měsíc">›</button></div>`;
-  const body=nav+(past?'<div class="small">Minulý měsíc – neobsazená místa se počítají jen od dneška dál.</div>':`<div class="small" style="margin-bottom:8px">${n?`Neobsazeno${ym===ymOf(ui.date)?' do konce měsíce':''}: <b>${gapsTxt(c)}</b>`:'Všechno obsazené ✓'}</div>`)
-    +(br?rostTable(br,ym):per.map(({b,c})=>`<div class="ready-row"><div class="grow"><b>🏪 ${esc(b.name)}</b><div class="small">${sum(c)?'neobsazeno: '+gapsTxt(c):'všechno obsazené'}</div></div><button class="btn sm" data-act="br-set" data-id="${b.id}">Otevřít rozpis</button></div>`).join(''))
-    +tileFoot('<button class="link" data-act="tab" data-tab="shifts">Směny – hodiny, nastavení, historie</button>');
-  return dashTile('shifts','📅 Směny',past?'–':n||'✓',past?ymLabel(ym):n?`neobsazeno · ${ymLabel(ym)} · ${gapsTxt(c)}`:`${ymLabel(ym)} · vše obsazené`,n?'warn':'',body)}
+  const c=br?monthGaps(br,ym):branches().map(b=>monthGaps(b.id,ym)).reduce((t,x)=>{for(const k in x)t[k]=(t[k]||0)+x[k];return t},{}), n=sum(c), past=ym<ymOf(ui.date);
+  return linkTile('📅 Směny',past?'–':n||'✓',past?ymLabel(ym):n?`neobsazeno · ${ymLabel(ym)} · ${gapsTxt(c)}`:`${ymLabel(ym)} · vše obsazené`,n?'warn':'','data-act="go-shifts"')}
 /** Jak lidé plní úkoly v měsíci: jejich přidělené + společné úkoly svého oddělení ve dny, kdy měli směnu (dnešní ještě nesplatné se nepočítají) */
 function teamPerf(P,ym){const rm=recMap(),M={};P.forEach(e=>M[e.id]={n:0,ok:0,rec:0});
   for(const d of monthDays(ym)){if(d>ui.date)break;const occ=occurrences(d);
@@ -1815,38 +1815,22 @@ function teamPerf(P,ym){const rm=recMap(),M={};P.forEach(e=>M[e.id]={n:0,ok:0,re
   for(const r of db.records)if(M[r.by]&&r.date.slice(0,7)===ym&&r.date<=ui.date)M[r.by].rec++;
   return M}
 /** 6 – Lidé: rozdělení podle oddělení, plnění úkolů za měsíc (dá se přepnout), úvazek a mzda, upravit profil, přidat / odebrat */
-function peopleTile(team,edit){const ym=ui.pplYm||ymOf(ui.date), P=team.filter(e=>hrSt(e)==='active'), pend=team.filter(e=>hrSt(e)==='pending'), M=teamPerf(P,ym);
-  const tot=Object.values(M).reduce((s,m)=>({n:s.n+m.n,ok:s.ok+m.ok}),{n:0,ok:0}), avg=tot.n?Math.round(tot.ok/tot.n*100):null;
-  const F=fireItems().filter(x=>x.k==='pending'||x.k==='hr');
-  const wage=e=>{const w=hrOf(e).wage;return w?fmtKc(w.v)+(w.per==='h'?'/h':'/měs.'):''};
-  const row=e=>{const m=M[e.id],p=m.n?Math.round(m.ok/m.n*100):null,g=empGroup(e.id);
-    return `<div class="prow"><div class="grow">${brTagOf({branchId:empBr(e)})}<b>${esc(e.name)}</b> <span class="small">· ${esc([posName(e),g&&g.name,ctrS(hrOf(e).contract),wage(e)].filter(Boolean).join(' · '))}</span></div>
-      <span class="pill ${p==null?'muted':pctCls(p)}" title="${m.ok} z ${m.n} úkolů ve směně">${p==null?'bez úkolů':p+' %'}</span><span class="small" style="min-width:86px">${m.ok}/${m.n} úkolů · ${m.rec} zázn.</span>
-      ${edit?`<button class="btn sm" data-act="emp-edit" data-id="${e.id}">Upravit</button>`:''}<button class="btn sm" data-act="${edit?'emp-go':'team-open'}" data-id="${e.id}">Detail</button>${edit?`<button class="sh-x" data-act="hr-archive" data-id="${e.id}" title="Ukončit spolupráci" aria-label="Ukončit spolupráci">✕</button>`:''}</div>`};
-  const cur=ym===ymOf(ui.date);
-  const body=(F.length?F.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')+'<div style="height:8px"></div>':'')
-    +`<div class="mnav" style="margin-bottom:6px"><button class="icon" data-act="ppl-month" data-n="-1" aria-label="Předchozí měsíc">‹</button><b>${ymLabel(ym)}</b><button class="icon" data-act="ppl-month" data-n="1" aria-label="Další měsíc" ${cur?'disabled':''}>›</button></div>
-    <div class="small" style="margin-bottom:4px">Plnění = splněné úkoly, které člověk viděl ve směně (přidělené jemu, jeho partě nebo jeho oddělení)${cur?', do dneška':''}.</div>`
-    +deptSecs('Bez oddělení').map(([k,n])=>{const L=P.filter(e=>(e.dept||'')===k).sort((a,b)=>a.name.localeCompare(b.name,'cs'));return L.length?`<div class="dsec"><div class="dsec-h"><b>${esc(n)}</b><span>${L.length} ${L.length===1?'člověk':L.length<5?'lidé':'lidí'}</span></div>${L.map(row).join('')}</div>`:''}).join('')
-    +(edit?tileFoot('<button class="btn sm primary" data-act="emp-invite">✉ Pozvat odkazem</button><button class="btn sm" data-act="emp-new">+ Přidat ručně</button><button class="link" data-act="dept-open">Oddělení…</button><button class="link" data-act="ppl-go">Evidence a doklady</button>'):'');
-  return dashTile('people','👥 Lidé',P.length,`${P.length===1?'aktivní':'aktivních'}${pend.length?` · <span class="warn-text">${pend.length} čeká na schválení</span>`:''}${avg!=null?` · plnění úkolů ${avg} %`:''}`,pend.length||F.some(x=>x.lvl==='bad')?'warn':'',body)}
+function peopleTile(team,edit){const ym=ymOf(ui.date), P=team.filter(e=>hrSt(e)==='active'), pend=team.filter(e=>hrSt(e)==='pending'), M=teamPerf(P,ym);
+  const tot=Object.values(M).reduce((s,m)=>({n:s.n+m.n,ok:s.ok+m.ok}),{n:0,ok:0}), avg=tot.n?Math.round(tot.ok/tot.n*100):null, F=fireItems().filter(x=>x.k==='hr');
+  return linkTile('👥 Lidé',P.length,`${P.length===1?'aktivní':'aktivních'}${pend.length?` · <span class="warn-text">${pend.length} čeká na schválení</span>`:''}${F.length?` · <span class="warn-text">${F.length}× doklady</span>`:''}${avg!=null?` · plnění úkolů ${avg} %`:''}`,pend.length||F.length?'warn':'',`data-act="tab" data-tab="${edit?'people':'team'}"`)}
 /** Přehled pro zaměstnance (ne vedoucí): moje úkoly, moje směny, co mám podepsat, závady, mrazák */
 function viewDashStaff(){const e=meEmp();if(!e)return `<div class="card empty">Vyber nahoře, kdo jsi.</div>`;
   const d=ui.date, me=e.id, br=empBr(e)||defBr(), occ=occurrences(d).filter(o=>visibleTo(o,me)), on=onShift(me,d), go=`<button class="btn sm primary" data-act="tab" data-tab="today">Otevřít Dnes</button>`;
   const ym=ymOf(d), mine=[];for(const x of monthDays(ym))if(x>=d)rosterDay(x,br).on.filter(y=>y.eid===me).forEach(y=>mine.push(y));
   const nx=mine[0], offs=offersFor(me);
-  const shBody=(offs.length?offs.map(o=>`<div class="fire-row warn"><div class="grow">🔥 <b>${fmtD(o.date)} · ${esc(o.name)} ${tmL(o.from,o.to)}</b>${o.bonus?` <span class="small">· příplatek +${o.bonus} %</span>`:''}</div><button class="btn sm primary" data-act="sh-take" data-id="${o.id}">Beru</button></div>`).join(''):'')
-    +(mine.length?mine.slice(0,8).map(x=>myShiftRow(x,br)).join(''):'<div class="small">Do konce měsíce nemáš žádnou směnu.</div>')+tileFoot('<button class="btn sm" data-act="tab" data-tab="shifts">Rozpis směn</button>');
   const T=db.trainings.filter(t=>!db.acks.some(a=>a.trainingId===t.id&&a.employeeId===me));
   const al=stockAlerts(), an=al.old.length+al.thaw.length;
   return `<div class="page-head"><div><h1>Ahoj, ${esc(plainName(e.name).split(/\s+/)[0])}</h1><div class="sub">${fmtD(d)} · ${on?'<b style="color:var(--accent)">máš směnu</b>':'máš volno'}${e.dept?' · '+esc(deptName(e.dept)):''}</div></div></div>
-  <div class="tiles">${taskTile('s-haccp','✅ Moje HACCP úkoly','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'),'haccp','',false,go)}${taskTile('s-ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'),'ops','',false,go)}
-  ${dashTile('s-shifts','📅 Moje směny',mine.length,`${mine.length===1?'směna':mine.length>=2&&mine.length<=4?'směny':'směn'} do konce měsíce${nx?` · příští ${nx.date===d?'dnes':DAYS[dow(nx.date)-1]+' '+fmtShort(nx.date)} ${tmL(nx.from,nx.to)}`:''}${offs.length?` · <span class="warn-text">🔥 ${offs.length} volná s příplatkem</span>`:''}`,offs.length?'warn':'',shBody)}
-  ${dashTile('s-docs','📄 Dokumenty',T.length||'✓',T.length?`${T.length===1?'dokument čeká':T.length<5?'dokumenty čekají':'dokumentů čeká'} na přečtení a potvrzení`:'vše přečteno a potvrzeno',T.length?'warn':'',
-    (T.length?T.map(t=>`<div class="fire-row warn"><div class="grow"><b>${esc(t.title)}</b></div></div>`).join(''):'<div class="small">Nic nečeká. 👍</div>')+tileFoot(`<button class="btn sm ${T.length?'primary':''}" data-act="tab" data-tab="training">${T.length?'Přečíst a potvrdit':'Školení'}</button>`))}
+  <div class="tiles-legend"><span><b>▸</b> rozbalí detail tady</span><span><b>→</b> otevře stránku</span></div><div class="tiles">${taskTile('s-haccp','✅ Moje HACCP úkoly','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'),'haccp','',false,go)}${taskTile('s-ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'),'ops','',false,go)}
+  ${linkTile('📅 Moje směny',mine.length,`${mine.length===1?'směna':mine.length>=2&&mine.length<=4?'směny':'směn'} do konce měsíce${nx?` · příští ${nx.date===d?'dnes':DAYS[dow(nx.date)-1]+' '+fmtShort(nx.date)} ${tmL(nx.from,nx.to)}`:''}${offs.length?` · <span class="warn-text">🔥 ${offs.length} volná s příplatkem</span>`:''}`,offs.length?'warn':'','data-act="tab" data-tab="shifts"')}
+  ${linkTile('📄 Dokumenty',T.length||'✓',T.length?`${T.length===1?'dokument čeká':T.length<5?'dokumenty čekají':'dokumentů čeká'} na přečtení a potvrzení`:'vše přečteno a potvrzeno',T.length?'warn':'','data-act="tab" data-tab="training"')}
   ${issueTile(false)}
-  ${dashTile('s-stock','❄️ Mrazák',an||'✓',an?[al.thaw.length?`${vakuL(al.thaw.length)} rozmrazených spotřebovat`:'',al.old.length?`${vakuL(al.old.length)} přes limit`:''].filter(Boolean).join(' · '):'nic nehoří',an?'warn':'',
-    `<div class="small">${an?'Vaky, které je potřeba spotřebovat nebo vyřešit, najdeš v Mrazáku nahoře.':'Všechno v limitu.'}</div>`+tileFoot('<button class="btn sm" data-act="tab" data-tab="stock">Otevřít Mrazák</button>'))}</div>`}
+  ${linkTile('❄️ Mrazák',an||'✓',an?[al.thaw.length?`${vakuL(al.thaw.length)} rozmrazených spotřebovat`:'',al.old.length?`${vakuL(al.old.length)} přes limit`:''].filter(Boolean).join(' · '):'nic nehoří',an?'warn':'','data-act="tab" data-tab="stock"')}</div>`}
 function viewDash(){
   const lead=ui.role!=='owner', d=ui.date, occ=occurrences(d), rm=recMap(), F=fireItems(), done=occ.filter(o=>rm[o.key]).length;
   const shift=groupsB().filter(g=>groupWorks(g,d)).map(g=>g.name);
@@ -1865,7 +1849,7 @@ function viewDash(){
     <div class="head-actions"><button class="btn" data-act="tab" data-tab="records">📄 Záznamy pro kontrolu</button><button class="btn" data-act="report-open">📧 Report</button></div></div>`;
   /* Dlaždice místo dlouhých karet (připomínka Kuby: na telefonu zabíraly moc místa) – nahoře jen čísla, detail po rozkliknutí */
   const team=lead?reportsOf(ui.me):db.employees.filter(empIn), hx=F.filter(x=>x.k==='temp'||x.k==='yest');
-  h+=`<div class="tiles">${taskTile('haccp','✅ HACCP checklist','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'),'haccp',hx.length?hx.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')+'<div style="height:6px"></div>':'',!lead)}${taskTile('ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'),'ops','',!lead)}${issueTile(!lead)}${lead?'':docsTile(team)}${shiftTile(lead)}${peopleTile(team,!lead)}</div>`;
+  h+=`<div class="tiles-legend"><span><b>▸</b> rozbalí detail tady</span><span><b>→</b> otevře stránku</span></div><div class="tiles">${taskTile('haccp','✅ HACCP checklist','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'),'haccp',hx.length?hx.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')+'<div style="height:6px"></div>':'',!lead)}${taskTile('ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'),'ops','',!lead)}${issueTile(!lead)}${lead?'':docsTile(team)}${shiftTile(lead)}${peopleTile(team,!lead)}</div>`;
   if(!lead&&curBr()==='all'&&multiBr()) h+=branchTable();
   if(!lead){h=setupCard()+h;h+=readinessCard();h+=monthCard()}
   h+=`<details class="card"><summary><b>Posledních 7 dní</b></summary><div class="week">${bars}</div><p class="hint">Klepnutím na den ho otevřeš.</p></details>`;
@@ -4332,6 +4316,7 @@ Object.assign(A,{
     D.querySelectorAll('[data-dept]').forEach(i=>{const d=depts().find(x=>x.id===i.dataset.dept),v=i.value.trim();if(d&&v)d.name=v});
     db.depts=depts().filter(d=>!del.includes(d.id));[...db.employees,...db.tasks,...SH().slots].forEach(x=>{if(del.includes(x.dept))x.dept=null});
     const nv=val('newDept');if(nv)db.depts.push({id:uid(),name:nv});save();closeModal();render();toast('Oddělení uložena')},
+  'go-shifts':()=>{ui.shTab='roster';A.tab({dataset:{tab:'shifts'}})},
   'ppl-month':el=>{const cur=ymOf(ui.date),n=ymAdd(ui.pplYm||cur,Number(el.dataset.n));ui.pplYm=n>cur?cur:n;render()},
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.tile)(ui.tileOpen=ui.tileOpen||{})[d.dataset.tile]=d.open},true);
