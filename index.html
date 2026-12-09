@@ -2302,7 +2302,8 @@ function rvInit(){let old=[];try{old=JSON.parse(localStorage.getItem(NKEY)||'[]'
   if(rvS.on)rvApply();else renderTop()}
 
 /* --- události: v režimu Připomínkovat klik do aplikace nic neudělá, jen vybere prvek --- */
-function rvBlock(e){if(!rvPicking()||rvIsUi(e.target)||e.altKey)return false;e.preventDefault();e.stopImmediatePropagation();return true}
+/* !isTrusted: kliky vyvolané kódem (a.click() při stažení JSON/PDF) nejsou výběr prvku – nesmí se zablokovat */
+function rvBlock(e){if(!rvPicking()||!e.isTrusted||rvIsUi(e.target)||e.altKey)return false;e.preventDefault();e.stopImmediatePropagation();return true}
 ['mousedown','mouseup','pointerdown','pointerup','dblclick','auxclick','contextmenu','dragstart','submit'].forEach(t=>window.addEventListener(t,rvBlock,true));
 window.addEventListener('click',e=>{if(!rvBlock(e))return;const el=rvPick(e.target);if(el)rvSelect(el)},true);
 let rvTouch=null;
