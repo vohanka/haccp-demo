@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "agenttickets": {
+      "type": "http",
+      "url": "${AGENTTICKETS_URL}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${AGENTTICKETS_TOKEN}"
+      }
+    }
+  }
+}
