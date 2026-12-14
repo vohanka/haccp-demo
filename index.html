@@ -600,7 +600,7 @@ table.rostp .pc{min-width:36px;height:40px}
 table.rostp td.on{color:#26332b}
 table.rostp td.att{cursor:pointer}table.rostp td.att:hover{outline:2px solid var(--accent);outline-offset:-2px}
 table.rostp .tm{font-size:10.5px;font-weight:700;line-height:1.1;display:block;white-space:normal}
-table.rostp tr.slotrow th.pn{color:#8a4b00}table.rostp td.fr{background:#fff;color:#b25b00;font-weight:800;box-shadow:inset 0 0 0 2px #ffc98a}table.rostp td.ok{color:var(--accent)}
+table.rostp tr.slotrow th.pn{color:#8a4b00}table.rostp td.fr{background:#fff;color:#b25b00;font-weight:800;box-shadow:inset 0 0 0 2px #ffc98a}table.rostp td.ok{color:var(--accent)}table.rostp .sn{display:block;font-size:9.5px;font-weight:700;line-height:1.1;max-width:54px;overflow-wrap:anywhere;color:#26332b}table.rostp td.fr .sn{font-weight:600;margin-top:2px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid rgba(0,0,0,.08)}
 .am{display:inline-block;min-width:18px;font-weight:800;font-size:14px}.am-full{color:#0fbf5f;font-size:18px;line-height:1}.am-hours{color:#1d4f8f}.am-off{color:#56605a}.am-sick{color:#d0302f}.am-vac{color:#7a4fc0}
 body.wide main{max-width:1500px}
@@ -3937,6 +3937,7 @@ const attOf=(eid,d)=>(SH().att||{})[eid+'|'+d]||null;
 const planH=(eid,d)=>{const e=empById(eid),R=rosterDay(d,empBr(e)||defBr()).on.filter(x=>x.eid===eid);if(R.length)return R.reduce((s,x)=>s+hrsOf(x.from,x.to),0);const g=empGroup(eid);if(g&&(g.sched==='ls'||g.sched==='days')){const t=grpTime(g);return hrsOf(t.from,t.to)}return 8};
 /** Kolik lidí potřebuje vypsaná směna v konkrétní den – majitel / vedoucí může na den směnu přidat, ubrat místo nebo ji zrušit (0) */
 const slotNeed=(s,d)=>{const o=(SH().dayNeed||{})[s.id+'|'+d];return o!=null?o:slotRuns(s,d)?(s.need||1):0};
+const surName=id=>{const p=plainName(empName(id)).split(/\s+/);return p[p.length-1]};
 const shortName=id=>{const p=plainName(empName(id)).split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]};
 const shortG=g=>g?g.name.replace(/^Skupina\s+/i,'').slice(0,12):'';
 const ymOf=d=>d.slice(0,7);
@@ -4073,7 +4074,8 @@ function rostPeople(br,ym){
     for(const x of R[i].on)if(x.eid===e.id){s.n++;s.h+=hrsOf(x.from,x.to)}return s},{n:0,h:0});
   const slots=L.filter(l=>l.slot), G=[...new Set(P.map(e=>(empGroup(e.id)||{}).id).filter(Boolean))].map(id=>db.groups.find(g=>g.id===id)).filter(g=>g&&(g.sched==='ls'||g.sched==='days'));
   const free=(l,i)=>{const d=days[i],n=slotNeed(l.slot,d);if(!n)return `<td class="pc${isWe(d)?' we':''}"></td>`;const k=n-R[i].on.filter(x=>x.lane===l.id).length;
-    return k>0?`<td class="pc fr${isWe(d)?' we':''}" title="${esc(fmtShort(d)+' '+l.name+' '+l.time+': volno '+k)}">${k}×</td>`:`<td class="pc ok${isWe(d)?' we':''}" title="obsazeno">✓</td>`};
+    const who=R[i].on.filter(x=>x.lane===l.id).map(x=>x.eid), sn=who.map(surName).join(', ');
+    return k>0?`<td class="pc fr${isWe(d)?' we':''}" title="${esc(fmtShort(d)+' '+l.name+' '+l.time+': volno '+k+(who.length?' · '+who.map(empName).join(', '):''))}">${k}×${who.length?`<span class="sn">${esc(sn)}</span>`:''}</td>`:`<td class="pc ok${isWe(d)?' we':''}" title="${esc(fmtShort(d)+' '+l.name+' '+l.time+': obsazeno – '+who.map(empName).join(', '))}"><span class="sn">${esc(sn)||'✓'}</span></td>`};
   return `<div class="table-wrap"><table class="rostp"><thead><tr><th class="pn">Kdo</th>${days.map(d=>`<th class="pc${isWe(d)?' we':''}${d===ui.date?' today':''}"><span>${DAYS[dow(d)-1]}</span>${parseD(d).getDate()}</th>`).join('')}<th>Směn</th><th>Hodin</th></tr></thead>
   <tbody>${P.map(e=>{const t=tot(e),g=empGroup(e.id);return `<tr class="${e.id===me?'mine':''}"><th class="pn" scope="row">${esc(shortName(e.id))}<div class="small">${g?`<i class="sw" style="background:${g.sched==='ls'||g.sched==='days'?grpCol(g.id):SLOT_COL}"></i>`:''}${esc((g||{}).name||'')}</div></th>${days.map((d,i)=>cell(e,i)).join('')}<td><b>${t.n}</b></td><td>${hL(t.h)}</td></tr>`}).join('')||`<tr><td colspan="${days.length+3}" class="small">Nikdo.</td></tr>`}
   ${slots.map(l=>`<tr class="slotrow"><th class="pn" scope="row">${esc(l.name)}<div class="small">${l.time} · volná místa</div></th>${days.map((d,i)=>free(l,i)).join('')}<td></td><td></td></tr>`).join('')}</tbody></table></div>
