@@ -729,6 +729,32 @@ table.ppl-t .pp-name{min-width:210px}
   .stp input{width:22px;height:22px}
   .stepper button{min-width:44px}
 }
+
+/* ---- Mobil: hamburger menu, dole jen 5 hlavních záložek ---- */
+.menu-btn{display:none;position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;width:42px;height:40px;font-size:22px;line-height:1;cursor:pointer;flex:none;align-items:center;justify-content:center;color:var(--ink)}
+.mb-n{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 6px}
+#drawer .dr-ov{position:fixed;inset:0;background:rgba(20,30,25,.45);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+#drawer .dr-p{position:fixed;top:0;right:0;bottom:0;width:min(86vw,340px);background:#fff;z-index:81;transform:translateX(100%);transition:transform .22s ease-out;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom));box-shadow:-6px 0 24px rgba(0,0,0,.18)}
+#drawer.open .dr-ov{opacity:1;pointer-events:auto}#drawer.open .dr-p{transform:none}
+.dr-h{display:flex;align-items:center;gap:8px;padding:4px 14px 10px;border-bottom:1px solid var(--line)}
+.dr-h .who-b{flex:1;min-width:0;text-align:left;border:1px solid var(--line);background:var(--accent-weak);border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-h .who-b small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.dr-x{border:0;background:none;font-size:22px;padding:8px;cursor:pointer;color:var(--muted)}
+.dr-l{overflow-y:auto;flex:1;padding:6px 8px}
+.dr-l button,.dr-l a{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 10px;border-radius:10px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;text-decoration:none}
+.dr-l button.on{background:var(--accent-weak);color:var(--accent)}
+.dr-l .di{width:26px;text-align:center;font-size:20px}
+.dr-l .db{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}
+.dr-l hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.dr-l .dr-s{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:6px 10px 2px}
+@media (max-width:640px){
+  .menu-btn{display:flex}
+  .brand .bell-btn,.brand .install-btn,.brand .v2b{display:none}
+  .brand{gap:6px;font-size:15px}
+  .demo-chip{max-width:none;flex:1 1 auto;min-width:0;padding:6px 10px;font-size:13px}
+  .tabs button.np{display:none}
+  body.drawer-open{overflow:hidden}
+}
 @media print{
   .topbar,.tabs,.fab,.no-print,#modal,.toast,.demo-foot{display:none!important}
   .print-only{display:block!important}
@@ -755,12 +781,14 @@ table.ppl-t .pp-name{min-width:210px}
     <div class="who" id="whoBox"></div>
     <div class="spacer"></div>
     <div class="datenav" id="dateNav"></div>
+    <button class="menu-btn" id="menuBtn" data-act="menu-open" aria-label="Menu"><span aria-hidden="true">☰</span><span class="mb-n hidden" id="menuN"></span></button>
   </div>
   <nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
 </header>
 <main id="main"></main>
 <button class="fab" data-act="rv-start" id="fab" title="Připomínkový režim – klikni na cokoli v aplikaci a napiš k tomu připomínku"></button>
 <div id="modal"></div>
+<div id="drawer"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1283,10 +1311,29 @@ function renderTop(){
   $('#demoChip').innerHTML=`👤 ${esc(ui.role==='owner'?'Majitel':ui.role==='acct'?'Účetní':empName(ui.me))}${sim?' <em>· '+fmtShort(ui.date)+'</em>':''} ▾`;
   $('#fab').innerHTML=`📝 <span class="fab-l">Připomínky</span>${rvOpenN()?`<span class="n">${rvOpenN()}</span>`:''}`;
 }
+/** Na mobilu je dole jen 5 hlavních záložek, ostatní jsou v menu ☰ */
+const PRIM={owner:['dash','haccp','shifts','people','cash'],staff:['dash','today','shifts','stock','training'],acct:null};
+const isPrim=k=>{const P=PRIM[ui.role];return !P||P.includes(k)};
+function menuHtml(){
+  const cur=ui.tab[ui.role], T=tabsFor(ui.role).filter(t=>!t[4]), rv=rvOpenN();
+  const who=ui.role==='owner'?'Majitel':ui.role==='acct'?'Účetní':empName(ui.me);
+  return `<div class="dr-ov" data-act="menu-close"></div><nav class="dr-p" aria-label="Menu">
+    <div class="dr-h"><button class="who-b" data-act="menu-do" data-a="demo-open">👤 ${esc(who)} ▾<small>Ukázka – přepnout roli, člověka a den</small></button><button class="dr-x" data-act="menu-close" aria-label="Zavřít">✕</button></div>
+    <div class="dr-l">${T.map(([k,l,ic])=>{const n=tabBadge(k);return `<button data-act="menu-go" data-tab="${k}" class="${k===cur?'on':''}"><span class="di">${ic||''}</span>${esc(l)}${n?`<span class="db">${n>99?'99+':n}</span>`:''}</button>`}).join('')}
+    <hr><div class="dr-s">Demo</div>
+    <button data-act="menu-do" data-a="notif-open"><span class="di">🔔</span>Vyzkoušet notifikace</button>
+    <button data-act="menu-do" data-a="rv-start"><span class="di">📝</span>Napsat připomínku</button>
+    <button data-act="menu-do" data-a="rv-list"><span class="di">📋</span>Seznam připomínek${rv?`<span class="db">${rv}</span>`:''}</button>
+    ${$('#installBtn')&&!$('#installBtn').classList.contains('hidden')?'<button data-act="menu-do" data-a="install"><span class="di">⬇</span>Nainstalovat do telefonu</button>':''}
+    <button data-act="menu-do" data-a="v2-info"><span class="di">ⓘ</span>Co je nového ve V2</button><a href="../"><span class="di">↩</span>Původní verze (V1)</a>
+    </div></nav>`}
+function openMenu(){let d=$('#drawer');d.innerHTML=menuHtml();void d.offsetWidth;d.classList.add('open');document.body.classList.add('drawer-open')}
+function closeMenu(){const d=$('#drawer');if(!d||!d.classList.contains('open'))return;d.classList.remove('open');document.body.classList.remove('drawer-open')}
 function renderTabs(){
   const cur=ui.tab[ui.role];
+  {const n=tabsFor(ui.role).filter(t=>!t[4]&&!isPrim(t[0])).reduce((s,t)=>s+(tabBadge(t[0])||0),0),b=$('#menuN');if(b){b.textContent=n>99?'99+':n;b.classList.toggle('hidden',!n)}}
   $('#tabs').innerHTML=tabsFor(ui.role).filter(t=>!t[4]).map(([k,l,ic,sh])=>{const n=tabBadge(k), on=k===cur||(k==='dash'&&cur==='records'&&ui.role==='staff');
-    return `<button data-act="tab" data-tab="${k}" class="${on?'on':''}"><span class="t-ic" aria-hidden="true">${ic||''}</span><span class="t-l">${l}</span><span class="t-s">${sh||l}</span>${n?`<span class="t-b" aria-label="${n} k vyřízení">${n>99?'99+':n}</span>`:''}</button>`}).join('');
+    return `<button data-act="tab" data-tab="${k}" class="${on?'on':''}${isPrim(k)?'':' np'}"><span class="t-ic" aria-hidden="true">${ic||''}</span><span class="t-l">${l}</span><span class="t-s">${sh||l}</span>${n?`<span class="t-b" aria-label="${n} k vyřízení">${n>99?'99+':n}</span>`:''}</button>`}).join('');
 }
 /** Odznak na záložce: kolik tam čeká */
 function tabBadge(k){try{
@@ -4577,6 +4624,12 @@ Object.assign(A,{
     save();render();
     showUndo('✓ '+(a==='freeze'?`${vakuL(B.length)} → ${devName(dev)}`:a==='thaw'?`${B[0].code} se rozmrazuje – ${devName(dev)}`:`${B[0].code} spotřebováno`),
       ()=>{for(const x of snap){const i=db.stock.bags.findIndex(y=>y.id===x.id);if(i>=0)db.stock.bags[i]=x}save();render();toast('↩ Vráceno')})},
+});
+Object.assign(A,{
+  'menu-open':()=>openMenu(),
+  'menu-close':()=>closeMenu(),
+  'menu-go':el=>{closeMenu();A.tab(el)},
+  'menu-do':el=>{closeMenu();const f=A[el.dataset.a];if(f)f(el)},
 });
 Object.assign(A,{
   'cash-new':el=>openModal(cashForm(el.dataset.dir==='out'?'out':'in')),
