@@ -1912,6 +1912,9 @@ function fireCard(F){
   if(!F.length) return `<div class="card fire-card ok"><b>✅ Nic nehoří</b> <span class="small">– žádná závada, odchylka ani úkol po termínu.</span></div>`;
   const top=F.slice(0,5), rest=F.slice(5);
   return `<div class="card fire-card"><h3>${n?`🔥 Co je potřeba vyřešit (${n})`:'✅ Nic nehoří <span class="small">· pro informaci</span>'}</h3>${top.map(row).join('')}${rest.length?`<details class="more"><summary>+ ${rest.length} ${rest.length===1?'další':rest.length<5?'další':'dalších'}</summary>${rest.map(row).join('')}</details>`:''}</div>`}
+/** Okno Mrazák na Přehledu: co je potřeba spotřebovat nebo vyndat */
+function stockTile(){if(!db.stock||!db.stock.bags.length)return '';const a=stockAlerts(), n=a.thaw.length+a.old.length;
+  return linkTile('❄️ Mrazák',n||'✓',n?[a.thaw.length?vakuL(a.thaw.length)+' rozmrazených spotřebovat':'',a.old.length?vakuL(a.old.length)+' přes limit':''].filter(Boolean).join(' · '):'nic není potřeba spotřebovat',n?'warn':'','data-act="tab" data-tab="stock"')}
 function viewDash(){
   const lead=ui.role!=='owner', d=ui.date, occ=occurrences(d), rm=recMap(), F=fireItems(), done=occ.filter(o=>rm[o.key]).length;
   const shift=groupsB().filter(g=>groupWorks(g,d)).map(g=>g.name);
@@ -1930,8 +1933,7 @@ function viewDash(){
     <div class="head-actions"><button class="btn" data-act="tab" data-tab="records">📄 Záznamy pro kontrolu</button><button class="btn" data-act="report-open">📧 Report</button></div></div>`;
   /* Dlaždice místo dlouhých karet (připomínka Kuby: na telefonu zabíraly moc místa) – nahoře jen čísla, detail po rozkliknutí */
   const team=lead?reportsOf(ui.me):db.employees.filter(empIn), hx=F.filter(x=>x.k==='temp'||x.k==='yest');
-  h+=fireCard(F);
-  h+=`<div class="tiles-legend"><span><b>▸</b> rozbalí detail tady</span><span><b>→</b> otevře stránku</span></div><div class="tiles">${taskTile('haccp','✅ HACCP checklist','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'),'haccp',hx.length?hx.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')+'<div style="height:6px"></div>':'',!lead)}${taskTile('ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'),'ops','',!lead)}${issueTile(!lead)}${lead?'':docsTile(team)}${shiftTile(lead)}${peopleTile(team,!lead)}</div>`;
+  h+=`<div class="tiles-legend"><span><b>▸</b> rozbalí detail tady</span><span><b>→</b> otevře stránku</span></div><div class="tiles">${taskTile('haccp','✅ HACCP checklist','HACCP úkoly',occ.filter(o=>taskCat(o.task)==='haccp'),'haccp',hx.length?hx.map(x=>`<div class="fire-row ${x.lvl}"><div class="grow">${x.html}</div>${x.btn}</div>`).join('')+'<div style="height:6px"></div>':'',!lead)}${taskTile('ops','📋 Denní checklist','provozní úkoly',occ.filter(o=>taskCat(o.task)!=='haccp'),'ops','',!lead)}${issueTile(!lead)}${lead?'':docsTile(team)}${shiftTile(lead)}${!lead||can('stock')?stockTile():''}${peopleTile(team,!lead)}</div>`;
   if(!lead&&curBr()==='all'&&multiBr()) h+=branchTable();
   if(!lead){h=setupCard()+h;h+=readinessCard();h+=monthCard()}
   h+=`<details class="card"><summary><b>Posledních 7 dní</b></summary><div class="week">${bars}</div><p class="hint">Klepnutím na den ho otevřeš.</p></details>`;
@@ -1947,15 +1949,22 @@ const RPARTS=[['sum','Souhrn – splněno a připravenost'],['fire','Co je potř
 const RP_DEF={shifts:false,cash:false,stock:false};
 const rpOn=k=>{const p=db.business.reportParts||{};return k in p?!!p[k]:RP_DEF[k]!==false};
 function reportHtml(d){
+  const multi=curBr()==='all'&&multiBr(), quiet=db.business.reportMode==='quiet', own=ui.role==='owner';
+  return `<h2>Náhled denního reportu</h2>
+  <p class="hint" style="margin-top:0">${quiet?'Klidový režim: e-mail přijde jen když je co řešit, jinak v pondělí souhrn týdne.':'Chodí každý večer ve 22:30.'}${multi?' <b>Každá pobočka chodí jako samostatný e-mail.</b>':''}</p>
+  ${own?`<div style="margin:-4px 0 10px"><button class="btn sm" data-act="rp-open">⚙ Co mi má v reportu chodit</button></div>`:''}${demoNote('report')}
+  ${multi?branches().map(b=>withBr(b.id,()=>reportMail(d))).join(''):reportMail(d)}
+  <p class="hint">V ostré verzi tohle přijde majiteli automaticky e-mailem na konci dne.</p>
+  <div class="actions"><button class="btn primary" data-act="close">Zavřít</button></div>`}
+/** Jeden e-mail reportu za jednu pobočku */
+function reportMail(d){
   const occ=occurrences(d), rm=recMap(), done=occ.filter(o=>rm[o.key]).length;
   const notDone=occ.filter(o=>!rm[o.key]), devs=occ.filter(o=>stat(o)==='dev'), parts=occ.filter(o=>stat(o)==='part'), iss=issuesB().filter(i=>i.date===d);
   const pct=occ.length?Math.round(done/occ.length*100):100;
   const bt=x=>curBr()==='all'&&multiBr()?`<span class="tag">${esc((orgN(brOf(x))||{}).name||'')}</span> `:'';
   const F=fireItems().filter(x=>x.lvl!=='info'), quiet=db.business.reportMode==='quiet';
   const to=['majitel',...actives().filter(e=>isMgr(e.id)).map(e=>e.name)].join(', ');
-  return `<h2>Náhled denního reportu</h2>
-  <p class="hint" style="margin-top:0">${quiet?'Klidový režim: e-mail přijde jen když je co řešit, jinak v pondělí souhrn týdne.':'Chodí každý večer ve 22:30.'} Změníš v Nastavení.</p>${demoNote('report')}
-  <div class="email"><div class="email-h"><div><b>Od:</b> HACCP deník</div><div><b>Komu:</b> ${esc(to)}</div>
+  return `<div class="email" style="margin-bottom:14px"><div class="email-h"><div><b>Od:</b> HACCP deník</div><div><b>Komu:</b> ${esc(to)}</div>
   <div><b>Předmět:</b> ${F.length?`⚠ ${esc(brName())} – ${F.length} ${F.length===1?'věc':F.length<5?'věci':'věcí'} k vyřešení`:`✅ ${esc(brName())} – vše v pořádku`} (${fmtShort(d)})</div></div>
   <div class="email-b">${rpOn('sum')?`<h4>Souhrn</h4><p style="margin:0">Splněno <b>${done} z ${occ.length}</b> úkolů (${pct} %) · připravenost na kontrolu <b>${readiness().score} %</b>.</p>`:''}
   ${F.length&&rpOn('fire')?`<h4>Co je potřeba vyřešit</h4><ul>${F.map(x=>`<li>${x.html}</li>`).join('')}</ul>`:''}
@@ -1967,8 +1976,7 @@ function reportHtml(d){
   ${rpOn('shifts')?(()=>{const t=addDays(d,1),br=curBr()==='all'?null:curBr(),on=rosterDay(t,br).on;return `<h4>📅 Zítra ve směně (${fmtShort(t)})</h4><p style="margin:0">${on.length?[...new Set(on.map(x=>empName(x.eid)+' – '+x.name+' '+tmL(x.from,x.to)))].map(esc).join('<br>'):'nikdo'}</p>`})():''}
   ${rpOn('cash')?(()=>{const BR=curBr()==='all'?branches().map(b=>b.id):[curBr()],one=br=>{const E=CASH().entries.filter(x=>x.branchId===br&&x.date===d);return `${BR.length>1?'<b>'+esc((orgN(br)||{}).name||'')+':</b> ':''}V pokladně <b>${kcS(cashBefore(br,'9999-12-31'))}</b>${E.length?' · dnes: '+E.map(x=>(x.dir==='in'?'+':'−')+kcS(x.amount)+' '+esc(x.desc)).join(', '):' · dnes žádný pohyb'}`};return `<h4>💰 Pokladna</h4><p style="margin:0">${BR.map(one).join('<br>')}</p>`})():''}
   ${rpOn('stock')?(()=>{const a=stockAlerts();return `<h4>❄ Mrazák</h4><p style="margin:0">${a.thaw.length||a.old.length?[a.thaw.length?vakuL(a.thaw.length)+' rozmrazených spotřebovat':'',a.old.length?vakuL(a.old.length)+' přes limit':''].filter(Boolean).join(' · '):'nic nehoří'}</p>`})():''}
-  </div></div><p class="hint">V ostré verzi tohle přijde majiteli automaticky e-mailem na konci dne.</p>
-  <div class="actions"><button class="btn primary" data-act="close">Zavřít</button></div>`;
+  </div></div>`;
 }
 
 /* ================= MAJITEL: Úkoly ================= */
@@ -4395,7 +4403,7 @@ Object.assign(A,{
     const MS=monthStats(d.slice(0,7),null),hh=id=>Math.round((MS[id]||{}).h||0),no=e=>onShift(e.id,d)||isUnav(e.id,d)?1:0;
     const P=actives().filter(e=>!busy.has(e.id)&&shCanEdit(e.id)).sort((a,b)=>no(a)-no(b)||(empBr(a)===br?0:1)-(empBr(b)===br?0:1)||hh(a.id)-hh(b.id)||a.name.localeCompare(b.name,'cs'));
     openModal(`<h2>Přidat do směny</h2><p style="margin:0 0 10px"><b>${fmtD(d)}</b> · ${esc(sl?sl.name:'Stálá směna – záskok')} ${tmL(tm.from,tm.to)}</p>
-      <label class="f">Kdo <small>– nahoře volní lidé s nejméně hodinami v měsíci</small><select name="eid">${P.map(e=>`<option value="${e.id}">${esc(e.name+posTx(e))}${empBr(e)!==br?' – '+esc(branchName(e)):''} · ${hh(e.id)} h${onShift(e.id,d)?' (ten den už má směnu)':''}${isUnav(e.id,d)?' (napsal(a), že nemůže)':''}</option>`).join('')}</select></label>
+      <label class="f">Kdo <small>– nahoře ti, kdo ten den můžou</small><select name="eid">${P.map(e=>`<option value="${e.id}">${esc(e.name+posTx(e))}${empBr(e)!==br?' – '+esc(branchName(e)):''}${onShift(e.id,d)?' (ten den už má směnu)':''}${isUnav(e.id,d)?' (napsal(a), že nemůže)':''}</option>`).join('')}</select></label>
       <label class="f">Příplatek<select name="bonus"><option value="0">bez příplatku</option>${BONUS.map(b=>`<option value="${b}">+${b} %</option>`).join('')}</select></label>
       <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="sh-add-save" data-d="${d}" data-l="${l}">Přidat</button></div>`)},
   'sh-edit':()=>{ui.shEdit=!ui.shEdit;render()},
@@ -4588,13 +4596,13 @@ C['iss-dev']=el=>{const b=$('#issDup');if(b)b.innerHTML=issDupHtml(el.value)};
 Object.assign(A,{
   'v2-info':()=>openModal(`<h2>Co je nového ve V2</h2><p class="hint" style="margin-top:0">Zkušební verze s úpravami, aby se méně klikalo a majitel víc viděl. Data jsou společná s původní verzí. Připomínky se vedou zvlášť a stahují se jako <b>pripominky-v2-….json</b>.</p>
     <ol class="v2-list">
-      <li><b>Přehled (majitel):</b> nahoře „🔥 Co je potřeba vyřešit“ – závady, teploty, po termínu, mrazák, neobsazené směny… s tlačítkem k vyřešení.</li>
+      <li><b>Přehled (majitel):</b> všechno důležité je vidět přímo v oknech – nově i okno Mrazák (co spotřebovat, co je přes limit).</li>
       <li><b>Směny:</b> neobsazená místa jsou tlačítka – klepnutím přidáš člověka, 🔥 vyhlásí volnou směnu.</li>
-      <li><b>Přidat do směny:</b> nahoře volní lidé s nejméně hodinami v měsíci, u každého hodiny.</li>
+      <li><b>Přidat do směny:</b> nahoře ti, kdo ten den můžou (nemají směnu, nenapsali, že nemůžou).</li>
       <li><b>Záznamy pro kontrolu:</b> když přijdeš z Přehledu, je vidět, že je zapnutý filtr, a jde jedním klepnutím zrušit (dřív zůstal i v PDF). Vybrané období je zvýrazněné.</li>
       <li><b>Nesplněné úkoly</b> jde vysvětlit naráz – zaškrtneš, vybereš důvod, hotovo.</li>
       <li><b>Výběr pobočky</b> ukazuje u pokladny zůstatek a poslední zápis, u směn neobsazená místa.</li>
-      <li><b>Report za všechny pobočky:</b> pokladna za každou pobočku, u úkolů a závad je vidět pobočka.</li>
+      <li><b>Report:</b> každá pobočka chodí jako samostatný e-mail. Co v něm chodí (třeba pokladna), si majitel zaškrtne v Nastavení – tlačítko je i přímo v náhledu reportu.</li>
       <li><b>Dnes (zaměstnanec):</b> „▶ Začít“ hned nahoře, otevřené závady sbalené do řádku, zkratky na volné směny a dokumenty k potvrzení.</li>
       <li><b>Hořící směna:</b> po „Beru ji“ jde 8 s vrátit (omylem klepnuto).</li>
       <li><b>Závada:</b> když na zařízení už otevřená je, nová nevznikne – text se k ní připíše.</li>

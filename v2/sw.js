@@ -1,6 +1,6 @@
 // Service worker V2 (zkušební verze, jen pro /v2/): aplikace funguje i bez internetu.
 // Stránka se bere ze sítě (aby se hned projevily nové verze), při výpadku z mezipaměti.
-const CACHE = 'haccp-v2-2';
+const CACHE = 'haccp-v2-3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   '../icons/icon-192.png', '../icons/icon-512.png', '../icons/maskable-512.png', '../icons/apple-touch-icon.png'];
 
