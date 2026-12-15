@@ -327,6 +327,7 @@ body.rv-on .toast{z-index:9999;bottom:86px}
 .rv-ph h2{margin:0;font-size:18px;flex:1}
 .rv-pf{padding:8px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rv-list{flex:1;overflow-y:auto;padding:4px 14px 12px}
+.demo-note{background:#fff6e0;border:1px dashed #e0a23a;color:#7a4a00;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.35;margin:8px 0}.demo-note b{color:#5c3700}
 .rv-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
 .rv-it{border-bottom:1px solid var(--line);padding:10px 0}
 .rv-it.hi{background:#fff4ec;margin:0 -14px;padding:10px 14px}
@@ -1353,10 +1354,10 @@ function viewSettings(){
   <div class="card"><h3>🧾 Účetní</h3><div class="meta">${esc(db.acct.name)} – vidí podklady pro mzdy a odškrtává podepsané papíry. V demu ji vyzkoušíš přepnutím role.</div></div>
   <div class="card"><h3>🔔 Upozornění a denní report</h3><div class="meta">Co a kdy chodí majiteli, vedoucím a zaměstnancům.</div>
     <label class="f" style="margin-top:8px">Denní report e-mailem<select data-change="report-mode"><option value="daily" ${db.business.reportMode!=='quiet'?'selected':''}>Každý večer ve 22:30</option><option value="quiet" ${db.business.reportMode==='quiet'?'selected':''}>Klidový režim – jen když je co řešit</option></select></label>
-    <div class="small" style="margin:2px 0 6px">V reportu: ${RPARTS.filter(([k])=>rpOn(k)).map(([,l])=>esc(l)).join(', ')||'<b>nic</b>'}</div>
+    ${demoNote('report')}<div class="small" style="margin:2px 0 6px">V reportu: ${RPARTS.filter(([k])=>rpOn(k)).map(([,l])=>esc(l)).join(', ')||'<b>nic</b>'}</div>
     <div class="actions"><button class="btn sm" data-act="rp-open">Co chci v reportu…</button><button class="btn sm" data-act="report-open">Náhled denního reportu</button><button class="btn sm" data-act="notif-open">Vyzkoušet notifikace</button></div></div>
   <div class="card"><h3>🧪 Ukázková data</h3><div class="meta">Připomínky k demu a návrat do původního stavu.</div>
-    <div class="actions"><button class="btn sm" data-act="rv-start">📝 Připomínkový režim</button><button class="btn sm" data-act="rv-list">📋 Seznam připomínek${rvS.items.length?` (${rvS.items.length})`:''}</button><button class="btn sm" data-act="wc-own">🏪 Začít s vlastní provozovnou</button><button class="btn sm ghost-bad" data-act="reset-demo">Obnovit ukázková data</button></div></div>
+    <div class="actions"><button class="btn sm" data-act="rv-start">📝 Připomínkový režim</button><button class="btn sm" data-act="rv-list">📋 Seznam připomínek${rvS.items.length?` (${rvS.items.length})`:''}</button>${rvS.items.length?`<button class="btn sm ghost-bad" data-act="rv-clear">🗑 Smazat všechny připomínky</button>`:''}<button class="btn sm" data-act="wc-own">🏪 Začít s vlastní provozovnou</button><button class="btn sm ghost-bad" data-act="reset-demo">Obnovit ukázková data</button></div></div>
   </div>`;
 }
 const isOnb=()=>location.hash.startsWith('#pozvanka');
@@ -1384,12 +1385,17 @@ function render(){
 /** 🔥 Hořící směna: zaměstnanci, který může, vyskočí okno. Zmizí, když si ji někdo vezme, vedoucí ji zruší nebo projde termín.
  *  V demu jen v tomhle prohlížeči při přepnutí na zaměstnance; v ostré verzi přijde push notifikace. */
 const fireSeen=new Set();
+/** Funkce, které v demu jen ukazujeme – naplno budou fungovat až v ostré verzi s backendem (tickety T-34, T-49 → T-57) */
+const DEMO_NOTE={
+  fire:'🚧 <b>V demu jen ukázka.</b> Okno vidíš jen tady v prohlížeči po přepnutí na zaměstnance. Upozornění do mobilu všem z pobočky a hlídání „kdo dřív“ bude fungovat až v ostré verzi.',
+  report:'🚧 <b>V demu jen ukázka.</b> Report se zatím nikam neposílá – tady vidíš jen náhled. E-mail začne chodit až v ostré verzi; tam si obsah nastaví i každý vedoucí zvlášť.'};
+const demoNote=k=>`<div class="demo-note">${DEMO_NOTE[k]}</div>`;
 function firePopCheck(){const m=$('#modal .firepop');
   if(m){if(ui.role!=='staff'||!offersFor(ui.me).some(o=>o.id===m.dataset.id))closeModal(true);return}
   if(ui.role!=='staff'||!ui.me||$('#modal .dialog'))return;
   const o=offersFor(ui.me).find(x=>!fireSeen.has(x.id));if(!o)return;fireSeen.add(o.id);
   openModal(`<div class="firepop" data-id="${o.id}"><h2>🔥 Hoří směna</h2><p style="font-size:18px;margin:0 0 6px"><b>${fmtD(o.date)}</b> · ${esc(o.name)} ${tmL(o.from,o.to)}</p>
-    ${o.bonus?`<p style="margin:0 0 6px">Příplatek <b>+${o.bonus} %</b> k hodinové sazbě</p>`:''}<p class="hint">Kdo dřív klepne, ten jde. Okno zmizí, jakmile si směnu někdo vezme nebo projde termín.</p>
+    ${o.bonus?`<p style="margin:0 0 6px">Příplatek <b>+${o.bonus} %</b> k hodinové sazbě</p>`:''}<p class="hint">Kdo dřív klepne, ten jde. Okno zmizí, jakmile si směnu někdo vezme nebo projde termín.</p>${demoNote('fire')}
     <div class="actions"><button class="btn" data-act="close">Teď ne</button><button class="btn primary" data-act="sh-take" data-id="${o.id}">Beru ji</button></div></div>`)}
 
 /* ================= ZAMĚSTNANEC: Dnes ================= */
@@ -1882,7 +1888,7 @@ function reportHtml(d){
   const F=fireItems().filter(x=>x.lvl!=='info'), quiet=db.business.reportMode==='quiet';
   const to=['majitel',...actives().filter(e=>isMgr(e.id)).map(e=>e.name)].join(', ');
   return `<h2>Náhled denního reportu</h2>
-  <p class="hint" style="margin-top:0">${quiet?'Klidový režim: e-mail přijde jen když je co řešit, jinak v pondělí souhrn týdne.':'Chodí každý večer ve 22:30.'} Změníš v Nastavení.</p>
+  <p class="hint" style="margin-top:0">${quiet?'Klidový režim: e-mail přijde jen když je co řešit, jinak v pondělí souhrn týdne.':'Chodí každý večer ve 22:30.'} Změníš v Nastavení.</p>${demoNote('report')}
   <div class="email"><div class="email-h"><div><b>Od:</b> HACCP deník</div><div><b>Komu:</b> ${esc(to)}</div>
   <div><b>Předmět:</b> ${F.length?`⚠ ${esc(brName())} – ${F.length} ${F.length===1?'věc':F.length<5?'věci':'věcí'} k vyřešení`:`✅ ${esc(brName())} – vše v pořádku`} (${fmtShort(d)})</div></div>
   <div class="email-b">${rpOn('sum')?`<h4>Souhrn</h4><p style="margin:0">Splněno <b>${done} z ${occ.length}</b> úkolů (${pct} %) · připravenost na kontrolu <b>${readiness().score} %</b>.</p>`:''}
@@ -2402,7 +2408,7 @@ function rvPanel(open){if(open!=null)rv.panel=open;rvRoot();const b=$('#rvPanelB
     <div class="rv-list">${L.length?L.map(rvItemHtml).join(''):`<p class="hint">${rvS.items.length?'Nic neodpovídá filtru.':'Zatím žádné připomínky. Zapni 🎯 Připomínkovat a klikni na cokoli v aplikaci.'}</p>`}</div>
     <div class="rv-foot"><button class="btn primary" data-rv="dl" ${rvS.items.length?'':'disabled'}>⬇ Stáhnout JSON</button><button class="btn" data-rv="imp">📂 Načíst JSON</button>
       ${rvS.on&&rvS.mode==='pick'?'':'<button class="btn" data-rv="start">🎯 Připomínkovat</button>'}<span style="flex:1"></span>
-      <button class="btn sm ghost-bad" data-rv="clear" ${rvS.items.length?'':'disabled'}>Smazat vše</button>
+      ${L.length&&L.length<rvS.items.length?`<button class="btn ghost-bad" data-rv="clear" data-scope="shown">🗑 Smazat zobrazené (${L.length})</button>`:''}<button class="btn ghost-bad" data-rv="clear" ${rvS.items.length?'':'disabled'}>🗑 Smazat všechny (${rvS.items.length})</button>
       <input type="file" id="rvFile" accept=".json,application/json" hidden></div></div>`;
   rvBar();
   if(rv.hi){const e=b.querySelector(`.rv-it[data-id="${CSS.escape(rv.hi)}"]`);if(e)e.scrollIntoView({block:'center'})}}
@@ -2450,6 +2456,12 @@ function rvExport(){const d=new Date();
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
     navigator.share({files:[file],title:fn}).catch(e=>{if(e.name!=='AbortError')dlBlob(blob,fn)});return}
   dlBlob(blob,fn);toast('Staženo: '+fn+' – pošli ho dál (mail, WhatsApp…)')}
+/** Smazat všechny připomínky najednou (nebo jen ty, co jsou v seznamu zrovna vidět podle filtru) */
+function rvClear(shown){const sc=rvScreen();let L=rvS.items;
+  if(shown){if(rv.filter==='open')L=L.filter(x=>RV_OPEN.includes(x.status));else if(rv.filter!=='all')L=L.filter(x=>x.status===rv.filter);if(rv.here)L=L.filter(x=>x.ctx&&x.ctx.screen===sc)}
+  if(!L.length)return;const n=L.length,ids=new Set(L.map(x=>x.id));
+  if(!confirm(`Smazat ${n===rvS.items.length?'všech ':''}${n} ${n===1?'připomínku':n<5?'připomínky':'připomínek'}? Nejdřív si je radši stáhni jako JSON – smazání nejde vrátit.`))return;
+  rvS.items=rvS.items.filter(x=>!ids.has(x.id));rvSave();if(rv.panel)rvPanel();rvApply();if(typeof render==='function'&&!rv.panel)render();toast(`Smazáno ${n} ${n===1?'připomínka':n<5?'připomínky':'připomínek'}`)}
 function rvImport(f){const rd=new FileReader();
   rd.onload=()=>{try{const d=JSON.parse(rd.result),arr=Array.isArray(d)?d:d&&d.items;if(!Array.isArray(arr))throw 0;
     let add=0,upd=0;arr.forEach(x=>{if(!x||!x.id||typeof x.text!=='string')return;if(!RV_ST[x.status])x.status='new';
@@ -2504,7 +2516,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     case 'dl':rvExport();break;
     case 'imp':$('#rvFile').click();break;
     case 'start':if(rvNarrow())rvPanel(false);rvStart();break;
-    case 'clear':if(confirm(`Smazat všech ${rvS.items.length} připomínek? Nejdřív si je radši stáhni jako JSON.`)){rvS.items=[];rvSave();rvPanel();rvApply()}break;
+    case 'clear':rvClear(b.dataset.scope==='shown');break;
   }});
 document.addEventListener('change',e=>{const t=e.target;if(!rvIsUi(t))return;
   if(t.dataset.rv==='st')rvSetSt(t.dataset.id,t.value);
@@ -2581,7 +2593,7 @@ const A={
   'h-tasks':el=>{if(el&&el.dataset&&el.dataset.cat==='ops'){ui.tab.owner='ops'}else{ui.tab.owner='haccp';ui.hTab='tasks'}saveUi();render()},
   'tr-all':()=>{ui.trAll=!ui.trAll;render()},
   'ppl-f':el=>{ui[el.dataset.k==='ctr'?'pplCtr':'pplDept']=el.dataset.v;render()},
-  'rp-open':()=>openModal(`<h2>Co chci v denním reportu</h2><p class="hint" style="margin-top:0">Zaškrtni, co ti má chodit. Ostatní se do e-mailu nedostane.</p>
+  'rp-open':()=>openModal(`<h2>Co chci v denním reportu</h2><p class="hint" style="margin-top:0">Zaškrtni, co ti má chodit. Ostatní se do e-mailu nedostane.</p>${demoNote('report')}
     <div class="radios">${RPARTS.map(([k,l])=>`<label><input type="checkbox" name="rp" value="${k}" ${rpOn(k)?'checked':''}> ${esc(l)}</label>`).join('')}</div>
     <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn" data-act="report-open">Náhled</button><button class="btn primary" data-act="rp-save">Uložit</button></div>`),
   'rp-save':()=>{const c=checked('rp');db.business.reportParts=Object.fromEntries(RPARTS.map(([k])=>[k,c.includes(k)]));save();closeModal();render();toast('Obsah reportu uložen')},
@@ -2825,6 +2837,7 @@ const A={
   'rec-print':el=>{if(isIOS&&isStandalone()){toast('Aplikace na ploše iPhonu tisknout neumí – otevírám PDF, v nabídce zvol Tisk');A['rec-pdf'](el.nextElementSibling||el);return}window.print()},
   'rv-start':()=>{if($('#modal .demo-menu'))closeModal(true);rvStart()},
   'rv-list':()=>{rvPanel(true)},
+  'rv-clear':()=>{rvClear(false);render()},
   'reset-demo':()=>{if(!confirm('Obnovit demo data? Všechny změny v úkolech, zařízeních a záznamech se smažou. Připomínky zůstanou.'))return;
     db=seed();save();ui.date=REAL_TODAY;closeModal();render();toast('Demo data obnovena')}
 };
@@ -4041,7 +4054,7 @@ function viewShiftsStaff(){
     ${shLead()?`<div class="head-actions"><button class="btn ${ui.shEdit?'primary':''}" data-act="sh-edit">${ui.shEdit?'✓ Hotovo':'✎ Upravit rozpis'}</button></div>`:''}</div>
     ${ui.shEdit?'<div class="card alert" style="padding:10px 14px"><b>Upravuješ rozpis</b> – můžeš měnit jen lidi ze svého týmu. Až budeš hotový(á), dej <b>✓ Hotovo</b>.</div>':''}`;
   const offs=offersFor(e.id);
-  if(offs.length) h+=`<div class="card fire-card"><h3>🔥 Hoří – volná směna s příplatkem</h3>${offs.map(o=>`<div class="tl"><div class="grow"><b>${fmtD(o.date)} · ${esc(o.name)} ${tmL(o.from,o.to)}</b><div class="small">${o.bonus?`příplatek <b>+${o.bonus} %</b> · `:''}kdo dřív klepne, ten jde</div></div><button class="btn primary" data-act="sh-take" data-id="${o.id}">Beru ji</button></div>`).join('')}</div>`;
+  if(offs.length) h+=`<div class="card fire-card"><h3>🔥 Hoří – volná směna s příplatkem</h3>${offs.map(o=>`<div class="tl"><div class="grow"><b>${fmtD(o.date)} · ${esc(o.name)} ${tmL(o.from,o.to)}</b><div class="small">${o.bonus?`příplatek <b>+${o.bonus} %</b> · `:''}kdo dřív klepne, ten jde</div></div><button class="btn primary" data-act="sh-take" data-id="${o.id}">Beru ji</button></div>`).join('')}${demoNote('fire')}</div>`;
   const next=[]; for(let i=0;i<45&&next.length<6;i++){const d=addDays(ui.date,i);rosterDay(d,br).on.filter(x=>x.eid===e.id).forEach(x=>next.push(x))}
   h+=`<div class="card"><div class="task-head"><h3>Moje další směny</h3>${next.length?'<button class="btn sm" data-act="sh-ics">📅 Přidat do kalendáře</button>':''}</div>${next.length?next.map(x=>myShiftRow(x,br)).join(''):`<div class="hint" style="padding:6px 0">${sign?'Zatím nejsi nikam zapsaný(á) – volné směny najdeš v rozpisu níže.':g&&g.sched!=='any'?'V příštích 45 dnech nemáš žádnou směnu.':'Bez rozpisu – chodíš podle domluvy s vedoucím.'}</div>`}
     ${next.length?(()=>{const m=dutyMgr(ui.date,br);return m&&m.id!==e.id?`<div class="hint" style="margin-top:8px">Nemůžeš přijít? Volej vedoucímu – ${esc(m.name)}, ${esc(hrOf(m).phone)}.</div>`:''})():''}
@@ -4321,7 +4334,7 @@ Object.assign(A,{
   'sh-offer':el=>{const d=el.dataset.d,l=el.dataset.l,sl=l==='g'?null:slotById(l);
     openModal(`<h2>🔥 Vyhlásit volnou směnu</h2><p style="margin:0 0 10px"><b>${fmtD(d)}</b> · ${esc(sl?sl.name:'Stálá směna – záskok')}</p>
       <label class="f">Příplatek k hodinové sazbě<select name="bonus">${[0,...BONUS].map(b=>`<option value="${b}" ${b===20?'selected':''}>${b?'+'+b+' %':'bez příplatku'}</option>`).join('')}</select></label>
-      <p class="hint">Nabídku uvidí všichni z pobočky, kdo ten den nemají směnu (v ostré verzi jim přijde i notifikace). Kdo dřív klepne na „Beru“, ten jde. Příplatek se objeví v Hodinách pro účetní.</p>
+      <p class="hint">Nabídku uvidí všichni z pobočky, kdo ten den nemají směnu (v ostré verzi jim přijde i notifikace). Kdo dřív klepne na „Beru“, ten jde. Příplatek se objeví v Hodinách pro účetní.</p>${demoNote('fire')}
       <div class="actions"><button class="btn" data-act="close">Zrušit</button><button class="btn primary" data-act="sh-offer-save" data-d="${d}" data-l="${l}">Vyhlásit</button></div>`)},
   'sh-offer-save':el=>{const S=SH(),d=el.dataset.d,l=el.dataset.l,br=shBr(),sl=l==='g'?null:slotById(l),tm=sl||grpTime(fixedGrp(br));
     const o={id:uid(),branchId:br,date:d,slotId:sl?sl.id:null,name:sl?sl.name:'Záskok',from:tm.from,to:tm.to,bonus:Number(val('bonus'))||0,d:ui.date,t:nowTime(),by:whoAmI()};
