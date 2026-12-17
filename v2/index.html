@@ -4594,20 +4594,20 @@ const CASH_DEF={'Tržba z kasy':'Tržby','Vklad majitele':'Vklady a odvody','Odv
 const DAYF=['pondělí','úterý','středa','čtvrtek','pátek','sobota','neděle'];
 C['iss-dev']=el=>{const b=$('#issDup');if(b)b.innerHTML=issDupHtml(el.value)};
 Object.assign(A,{
-  'v2-info':()=>openModal(`<h2>Co je nového ve V2</h2><p class="hint" style="margin-top:0">Zkušební verze s úpravami, aby se méně klikalo a majitel víc viděl. Data jsou společná s původní verzí. Připomínky se vedou zvlášť a stahují se jako <b>pripominky-v2-….json</b>.</p>
+  'v2-info':()=>openModal(`<h2>Co je nového ve V2</h2><p class="hint" style="margin-top:0">Zkušební verze s úpravami, aby se méně klikalo a majitel víc viděl. Schválené úpravy už jsou i v původní verzi – tady zůstává k vyzkoušení jen bod 8. Data jsou společná s původní verzí. Připomínky se vedou zvlášť a stahují se jako <b>pripominky-v2-….json</b>.</p>
     <ol class="v2-list">
-      <li><span class="v2st ok">✅ schváleno</span> <b>Přehled (majitel):</b> všechno důležité je vidět přímo v oknech – nově i okno Mrazák (co spotřebovat, co je přes limit).<div class="v2n">✎ Upraveno podle Kuby: místo karty „Co je potřeba vyřešit“ je všechno v oknech.</div></li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Směny:</b> neobsazená místa jsou tlačítka – klepnutím přidáš člověka, 🔥 vyhlásí volnou směnu.</li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Přidat do směny:</b> nahoře ti, kdo ten den můžou (nemají směnu, nenapsali, že nemůžou).<div class="v2n">✎ Upraveno podle Kuby: hodiny jsou pryč, řazení zůstalo.</div></li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Záznamy pro kontrolu:</b> když přijdeš z Přehledu, je vidět, že je zapnutý filtr, a jde jedním klepnutím zrušit (dřív zůstal i v PDF). Vybrané období je zvýrazněné.</li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Nesplněné úkoly</b> jde vysvětlit naráz – zaškrtneš, vybereš důvod, hotovo.</li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Výběr pobočky</b> ukazuje u pokladny zůstatek a poslední zápis, u směn neobsazená místa.</li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Report:</b> každá pobočka chodí jako samostatný e-mail. Co v něm chodí (třeba pokladna), si majitel zaškrtne v Nastavení – tlačítko je i přímo v náhledu reportu.<div class="v2n">✎ Upraveno podle Kuby: každá pobočka zvlášť, pokladna jen když si ji majitel zapne.</div></li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Přehled (majitel):</b> všechno důležité je vidět přímo v oknech – nově i okno Mrazák (co spotřebovat, co je přes limit).<div class="v2n">✎ Upraveno podle Kuby: místo karty „Co je potřeba vyřešit“ je všechno v oknech.</div></li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Směny:</b> neobsazená místa jsou tlačítka – klepnutím přidáš člověka, 🔥 vyhlásí volnou směnu.</li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Přidat do směny:</b> nahoře ti, kdo ten den můžou (nemají směnu, nenapsali, že nemůžou).<div class="v2n">✎ Upraveno podle Kuby: hodiny jsou pryč, řazení zůstalo.</div></li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Záznamy pro kontrolu:</b> když přijdeš z Přehledu, je vidět, že je zapnutý filtr, a jde jedním klepnutím zrušit (dřív zůstal i v PDF). Vybrané období je zvýrazněné.</li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Nesplněné úkoly</b> jde vysvětlit naráz – zaškrtneš, vybereš důvod, hotovo.</li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Výběr pobočky</b> ukazuje u pokladny zůstatek a poslední zápis, u směn neobsazená místa.</li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Report:</b> každá pobočka chodí jako samostatný e-mail. Co v něm chodí (třeba pokladna), si majitel zaškrtne v Nastavení – tlačítko je i přímo v náhledu reportu.<div class="v2n">✎ Upraveno podle Kuby: každá pobočka zvlášť, pokladna jen když si ji majitel zapne.</div></li>
       <li><span class="v2st wait">⏳ čeká na schválení</span> <b>Dnes (zaměstnanec):</b> „▶ Začít“ hned nahoře, otevřené závady sbalené do řádku, zkratky na volné směny a dokumenty k potvrzení.</li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Hořící směna:</b> po „Beru ji“ jde 8 s vrátit (omylem klepnuto).</li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Závada:</b> když na zařízení už otevřená je, nová nevznikne – text se k ní připíše.</li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Mrazák:</b> u skupiny vaků „Vše do mrazáku“, „Vyndat nejstarší“ a „Spotřebováno“ jedním klepnutím (s možností vrátit).</li>
-      <li><span class="v2st ok">✅ schváleno</span> <b>Pokladna:</b> rychlá volba vyplní i kategorii (a u tržby den v týdnu) a skočí rovnou na částku.</li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Hořící směna:</b> po „Beru ji“ jde 8 s vrátit (omylem klepnuto).</li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Závada:</b> když na zařízení už otevřená je, nová nevznikne – text se k ní připíše.</li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Mrazák:</b> u skupiny vaků „Vše do mrazáku“, „Vyndat nejstarší“ a „Spotřebováno“ jedním klepnutím (s možností vrátit).</li>
+      <li><span class="v2st ok">✅ schváleno · už je i ve V1</span> <b>Pokladna:</b> rychlá volba vyplní i kategorii (a u tržby den v týdnu) a skočí rovnou na částku.</li>
     </ol>
     <div class="actions"><a class="btn" href="../">Otevřít původní verzi</a><button class="btn primary" data-act="close">Rozumím</button></div>`),
   'rec-clear':()=>{recReset();render()},
