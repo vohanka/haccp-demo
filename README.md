@@ -135,7 +135,7 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - **Zdravotní průkazy** se ve výchozím stavu nehlídají (z registrace, upozornění, připravenosti i PDF zmizely). Zapnout jde v Nastavení → Zdravotní průkazy. *Zrušení povinnosti je třeba ověřit.*
 
 **Směny** (nová záložka pro majitele, vedoucí i zaměstnance)
-- Party mají **šablonu**: 🔁 dlouhý–krátký týden, 📌 pevné dny (rozpis se vyplní sám), ✍️ **zápis do směn** (vypsané směny, lidé se zapisují a označí dny, kdy nemůžou – brigádníci, bary), 🕊 bez rozpisu. Šablony jsou popsané v Směny → Nastavení, u party i čas směny.
+- Party mají **šablonu**: 🔁 dlouhý–krátký týden, 📌 pevné dny (rozpis se vyplní sám), ✍️ **zápis do směn** (vypsané směny, lidé se zapisují a označí dny, kdy nemůžou – brigádníci, bary). Šablony jsou popsané v Směny → Nastavení, u party i čas směny.
 - **Rozpis vidí všichni stejně** – po dnech (v buňce jména, volná místa) nebo po lidech (tabulka jako v Excelu se zkratkami a legendou). Měsíce šipkami.
 - Partu si zaměstnanec vybere sám při registraci nebo v Profilu, majitel ji změní kdykoli (i v seznamu Lidé).
 - **Rušení zápisu jen do 2 dnů od zapsání** (lhůta v Nastavení, nejpozději den před směnou). Potom jen přes vedoucího – ukáže se telefon na vedoucího, který má ten den službu.
@@ -143,6 +143,9 @@ Klikací proof of concept aplikace pro evidenci HACCP v gastru (kontrola teplot,
 - Vedoucí a majitel v rozpisu: klepnutím na jméno **odebrat ze směny** s důvodem (nemoc, OČR, pozdní zrušení…), **＋** přidat člověka, **🔥 volná směna s příplatkem** 0–100 % – kdo dřív klepne „Beru“, ten jde.
 - **Historie** každého zápisu a změny, přehled pozdních zrušení za 30 dní.
 - **Hodiny** za měsíc (majitel i účetní): směny, hodiny, víkendy, příplatky, nemoc / OČR / zrušení, odhad odměny pro DPP / DPČ / brigády. Sazba stejná, nebo jiná o víkendu (např. 140 / 170 Kč). Export do Excelu.
+- **Vlastní šablony směn** (Směny → Nastavení): klepnutím na šablonu ji upravíš podle sebe a uložíš pod vlastním názvem. Party, které ji používají, se při její změně změní s ní.
+- **Jiný čas v některé dny** (Upravit u party): třeba v neděli 10–19 místo 10–22. Klepnutím na den u party je vidět, kdo je ten den v práci.
+- **Na volnou směnu se zapíše každý zaměstnanec** (nejen brigádník): po dnech „＋ Zapsat se“, po lidech ＋ ve vlastním řádku. Když už ten den směnu má, aplikace ho upozorní. Na obsazenou směnu se zapsat nejde.
 - Ukázka: Skupiny A/B na dlouhý–krátký týden, brigádník Tomáš a Kavárna se zapisují, Lucie nemocná a záskok Olega za +10 %, otevřená 🔥 směna v sobotu.
 
 **Mrazák**
